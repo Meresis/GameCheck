@@ -155,8 +155,12 @@
       color: inherit;
     }
     html.light header h1 {
-      background-image: linear-gradient(to right, #1e1b4b, #4c1d95, #0e7490) !important;
-      color: transparent !important;
+      background: none !important;
+      background-image: none !important;
+      -webkit-background-clip: border-box !important;
+      background-clip: border-box !important;
+      -webkit-text-fill-color: #1e1b4b !important;
+      color: #1e1b4b !important;
     }
     html.light .text-slate-200 { color: #1e293b; }
     html.light .text-slate-300 { color: #334155; }
@@ -165,10 +169,13 @@
     html.light .text-violet-300,
     html.light .text-violet-200 { color: #6d28d9; }
     html.light .text-cyan-300,
+    html.light .text-cyan-300\/90,
     html.light .text-cyan-200 { color: #0e7490; }
     html.light .text-emerald-300,
+    html.light .text-emerald-300\/90,
     html.light .text-emerald-200 { color: #047857; }
     html.light .text-amber-300,
+    html.light .text-amber-300\/90,
     html.light .text-amber-200 { color: #b45309; }
     html.light .text-rose-300,
     html.light .text-rose-200 { color: #be123c; }
@@ -514,7 +521,7 @@
               v4.2
             </span>
           </div>
-          <p class="text-xs text-slate-400 hidden sm:block">Collection & Avancement Gaming synchronisé avec Google Sheets</p>
+          <p class="text-xs text-slate-400 hidden lg:block">Collection & Avancement Gaming synchronisé avec Google Sheets</p>
         </div>
       </div>
 
@@ -595,15 +602,16 @@
         >
           <span id="syncStatusDot" class="w-2 h-2 rounded-full bg-slate-400 shrink-0"></span>
           <i id="syncStatusIcon" data-lucide="settings" class="w-4 h-4 text-cyan-400 shrink-0"></i>
-          <span class="hidden md:inline">Paramètres</span>
+          <span class="hidden lg:inline">Paramètres</span>
         </button>
 
         <button
           onclick="openGameModal()"
-          class="hidden sm:inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-gradient-to-r from-violet-600 to-cyan-600 hover:from-violet-500 hover:to-cyan-500 text-white shadow-lg shadow-violet-600/25 active:scale-95 transition shrink-0"
+          aria-label="Ajouter un jeu"
+          class="hidden sm:inline-flex items-center gap-2 px-3 lg:px-4 py-2.5 rounded-xl text-sm font-semibold bg-gradient-to-r from-violet-600 to-cyan-600 hover:from-violet-500 hover:to-cyan-500 text-white shadow-lg shadow-violet-600/25 active:scale-95 transition shrink-0"
         >
           <i data-lucide="plus" class="w-4 h-4 shrink-0"></i>
-          <span class="hidden sm:inline">Ajouter un jeu</span>
+          <span class="hidden lg:inline">Ajouter un jeu</span>
         </button>
       </div>
     </div>
@@ -829,7 +837,7 @@
             <div class="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center shrink-0">
               <i data-lucide="plus" class="w-5 h-5 shrink-0"></i>
             </div>
-            <div class="min-w-0">
+            <div class="min-w-0 text-left">
               <p class="font-display font-bold text-sm">Commencer en local</p>
               <p class="text-[11px] text-white/85 mt-0.5 leading-snug">Ajoutez votre premier jeu — stockage hors-ligne immédiat sans compte.</p>
             </div>
@@ -842,7 +850,7 @@
             <div class="w-10 h-10 rounded-xl bg-cyan-500/15 border border-cyan-500/30 flex items-center justify-center text-cyan-300 shrink-0">
               <i data-lucide="cloud" class="w-5 h-5 shrink-0"></i>
             </div>
-            <div class="min-w-0">
+            <div class="min-w-0 text-left">
               <p class="font-display font-bold text-sm text-cyan-200">Connecter Google Sheets</p>
               <p class="text-[11px] text-slate-400 mt-0.5 leading-snug">Importez votre collection existante et synchronisez entre Web et mobile.</p>
             </div>
@@ -893,15 +901,15 @@
 
   <!-- BARRE DE NAVIGATION MOBILE FIXE EN BAS (zone du pouce, avec compteurs intégrés) -->
   <nav id="mobileBottomNav" class="bottom-nav sm:hidden fixed bottom-0 inset-x-0 z-30 glass-panel border-t border-white/10 px-2 pt-2 pb-2 grid grid-cols-5 items-end">
-    <button onclick="setStatusFilter('ALL')" data-nav-status="ALL" aria-label="Afficher tous les jeux" class="nav-item relative flex flex-col items-center justify-center gap-0.5 h-14 mx-1 rounded-2xl text-[11px] text-slate-400 active:scale-95 transition">
-      <span id="navCountAll" class="absolute top-1 right-1.5 px-1 rounded-full text-[9px] font-bold bg-white/15 text-slate-200 leading-tight">0</span>
+    <button onclick="setStatusFilter('ALL')" data-nav-status="ALL" aria-label="Afficher tous les jeux" class="nav-item relative flex flex-col items-center justify-center gap-0.5 h-14 mx-0.5 rounded-2xl text-[10px] text-slate-400 active:scale-95 transition">
+      <span id="navCountAll" class="absolute top-1 right-1 px-1 rounded-full text-[9px] font-bold bg-white/15 text-slate-200 leading-tight">0</span>
       <i data-lucide="layers" class="w-5 h-5 text-violet-400 shrink-0"></i>
-      <span>Tous</span>
+      <span class="whitespace-nowrap">Tous</span>
     </button>
-    <button onclick="setStatusFilter('À faire')" data-nav-status="À faire" aria-label="Afficher les jeux à faire" class="nav-item relative flex flex-col items-center justify-center gap-0.5 h-14 mx-1 rounded-2xl text-[11px] text-slate-400 active:scale-95 transition">
-      <span id="navCountTodo" class="absolute top-1 right-1.5 px-1 rounded-full text-[9px] font-bold bg-amber-500/20 text-amber-300 leading-tight">0</span>
+    <button onclick="setStatusFilter('À faire')" data-nav-status="À faire" aria-label="Afficher les jeux à faire" class="nav-item relative flex flex-col items-center justify-center gap-0.5 h-14 mx-0.5 rounded-2xl text-[10px] text-slate-400 active:scale-95 transition">
+      <span id="navCountTodo" class="absolute top-1 right-1 px-1 rounded-full text-[9px] font-bold bg-amber-500/20 text-amber-300 leading-tight">0</span>
       <i data-lucide="bookmark" class="w-5 h-5 text-amber-400 shrink-0"></i>
-      <span>À faire</span>
+      <span class="whitespace-nowrap">À faire</span>
     </button>
     <div class="flex items-center justify-center">
       <button
@@ -912,21 +920,21 @@
         <i data-lucide="plus" class="w-7 h-7 shrink-0"></i>
       </button>
     </div>
-    <button onclick="setStatusFilter('En cours')" data-nav-status="En cours" aria-label="Afficher les jeux en cours" class="nav-item relative flex flex-col items-center justify-center gap-0.5 h-14 mx-1 rounded-2xl text-[11px] text-slate-400 active:scale-95 transition">
-      <span id="navCountPlaying" class="absolute top-1 right-1.5 px-1 rounded-full text-[9px] font-bold bg-cyan-500/20 text-cyan-300 leading-tight">0</span>
+    <button onclick="setStatusFilter('En cours')" data-nav-status="En cours" aria-label="Afficher les jeux en cours" class="nav-item relative flex flex-col items-center justify-center gap-0.5 h-14 mx-0.5 rounded-2xl text-[10px] text-slate-400 active:scale-95 transition">
+      <span id="navCountPlaying" class="absolute top-1 right-1 px-1 rounded-full text-[9px] font-bold bg-cyan-500/20 text-cyan-300 leading-tight">0</span>
       <i data-lucide="flame" class="w-5 h-5 text-cyan-400 shrink-0"></i>
-      <span>En cours</span>
+      <span class="whitespace-nowrap">En cours</span>
     </button>
-    <button onclick="setStatusFilter('Terminé')" data-nav-status="Terminé" aria-label="Afficher les jeux terminés" class="nav-item relative flex flex-col items-center justify-center gap-0.5 h-14 mx-1 rounded-2xl text-[11px] text-slate-400 active:scale-95 transition">
-      <span id="navCountDone" class="absolute top-1 right-1.5 px-1 rounded-full text-[9px] font-bold bg-emerald-500/20 text-emerald-300 leading-tight">0</span>
+    <button onclick="setStatusFilter('Terminé')" data-nav-status="Terminé" aria-label="Afficher les jeux terminés" class="nav-item relative flex flex-col items-center justify-center gap-0.5 h-14 mx-0.5 rounded-2xl text-[10px] text-slate-400 active:scale-95 transition">
+      <span id="navCountDone" class="absolute top-1 right-1 px-1 rounded-full text-[9px] font-bold bg-emerald-500/20 text-emerald-300 leading-tight">0</span>
       <i data-lucide="trophy" class="w-5 h-5 text-emerald-400 shrink-0"></i>
-      <span>Terminés</span>
+      <span class="whitespace-nowrap">Terminés</span>
     </button>
   </nav>
 
   <!-- BARRE STICKY D'ACTIONS PAR LOT (MODE SÉLECTION MULTIPLE — LAISSE LES JEUX VISIBLES) -->
   <div id="batchActionBar" class="hidden fixed bottom-0 inset-x-0 z-40 modal-sticky-footer border-t border-violet-500/40 shadow-2xl px-3 py-2.5" style="padding-bottom: calc(10px + env(safe-area-inset-bottom));">
-    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+    <div class="max-w-7xl mx-auto flex items-center justify-between gap-2">
       <div class="flex items-center gap-1.5 shrink-0">
         <span id="batchCountBadge" class="px-2 py-1 rounded-lg text-[11px] font-bold bg-violet-600/35 text-violet-100 border border-violet-400/50">0 sél.</span>
         <button type="button" onclick="selectAllVisibleGames()" class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-white/10 hover:bg-white/15 text-slate-200 transition">Tout</button>
@@ -934,7 +942,7 @@
           <i data-lucide="x" class="w-4 h-4 shrink-0"></i>
         </button>
       </div>
-      <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar min-w-0 flex-1 sm:flex-none justify-end">
+      <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar min-w-0 flex-1 sm:flex-none sm:justify-end">
         <select id="batchStatusSelect" aria-label="Nouveau statut pour la sélection" class="bg-slate-900 border border-white/15 rounded-lg px-2 py-1.5 text-[11px] text-slate-200 shrink-0">
           <option value="À faire">⏳ À faire</option>
           <option value="En cours">🔥 En cours</option>
@@ -1794,7 +1802,11 @@
       if (Array.isArray(resultObj.games)) {
         state.games = resultObj.games;
       }
-      mergeAllCategories(Array.isArray(resultObj.categories) ? resultObj.categories : []);
+      if (Array.isArray(resultObj.categories) && resultObj.categories.length > 0) {
+        state.categories = resultObj.categories.slice();
+        try { localStorage.setItem('gamecheck_custom_categories', JSON.stringify(state.categories)); } catch (e) {}
+      }
+      mergeAllCategories([]);
       populateCategorySelect();
 
       renderAll();
@@ -1874,7 +1886,11 @@
           if (localPayloadJson) {
             const localPayload = JSON.parse(localPayloadJson);
             state.games = localPayload.games || [];
-            mergeAllCategories(localPayload.categories || []);
+            if (Array.isArray(localPayload.categories) && localPayload.categories.length > 0) {
+              state.categories = localPayload.categories.slice();
+              try { localStorage.setItem('gamecheck_custom_categories', JSON.stringify(state.categories)); } catch (e) {}
+            }
+            mergeAllCategories([]);
             state.webAppUrl = localPayload.savedUrl || '';
           }
         } catch (e) {}
