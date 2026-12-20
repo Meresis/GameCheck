@@ -1,0 +1,20 @@
+# Build artifacts & caches (Lightbuild / Gradle / Android)
+android-light/.lightbuild/
+android-light/build/
+android-light/**/build/
+*.perfetto-trace
+.gradle/
+**/local.properties
+*.iml
+.idea/
+captures/
+.externalNativeBuild/
+.cxx/
+
+# APK binaries (uploaded to GitHub Releases and Google Drive)
+*.apk
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+desktop.ini

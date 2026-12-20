@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Halo néon -->
+    <path
+        android:pathData="M34,38h40c8.8,0 16,7.2 16,16c0,6.8 -4.2,12.6 -10.2,14.9l-4.5,1.7l-5.8,-6.6H38.5l-5.8,6.6l-4.5,-1.7C22.2,66.6 18,60.8 18,54C18,45.2 25.2,38 34,38z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:startX="22"
+                android:startY="38"
+                android:endX="86"
+                android:endY="72"
+                android:type="linear">
+                <item android:color="#8B5CF6" android:offset="0.0" />
+                <item android:color="#06B6D4" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <!-- Croix directionnelle (D-Pad) -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M35,47h4v5h5v4h-5v5h-4v-5h-5v-4h5z" />
+    <!-- Boutons A/B/X/Y -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M71,48a2.6,2.6 0 1,1 0,5.2a2.6,2.6 0 1,1 0,-5.2z" />
+    <path
+        android:fillColor="#34D399"
+        android:pathData="M65,54a2.6,2.6 0 1,1 0,5.2a2.6,2.6 0 1,1 0,-5.2z" />
+    <path
+        android:fillColor="#FBBF24"
+        android:pathData="M77,54a2.6,2.6 0 1,1 0,5.2a2.6,2.6 0 1,1 0,-5.2z" />
+</vector>

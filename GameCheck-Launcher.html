@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>GameCheck — Ma Collection Gaming</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #070913;
+      font-family: system-ui, -apple-system, sans-serif;
+      color: #f8fafc;
+    }
+    /* Décale automatiquement les 38px du bandeau Google Apps Script hors de l'écran */
+    .iframe-wrapper {
+      position: fixed;
+      top: -38px;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      width: 100%;
+      height: calc(100vh + 38px);
+      overflow: hidden;
+    }
+    iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: block;
+    }
+    /* Écran de configuration initiale (affiché uniquement la 1ère fois si l'URL n'est pas renseignée) */
+    #setupModal {
+      position: fixed;
+      inset: 0;
+      background: #070913;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 50;
+    }
+    .card {
+      background: #0f1424;
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 20px;
+      padding: 28px;
+      max-width: 520px;
+      width: 100%;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+    }
+    h1 {
+      font-size: 20px;
+      margin-bottom: 8px;
+    }
+    p {
+      font-size: 13px;
+      color: #94a3b8;
+      margin-bottom: 18px;
+      line-height: 1.5;
+    }
+    input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.15);
+      background: #070913;
+      color: #fff;
+      font-size: 13px;
+      margin-bottom: 14px;
+    }
+    button {
+      width: 100%;
+      padding: 12px;
+      border-radius: 12px;
+      border: none;
+      background: linear-gradient(90deg, #7c3aed, #0891b2);
+      color: white;
+      font-weight: 600;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 1. Vous pouvez coller votre URL ".../exec" directement dans GAS_WEB_APP_URL ci-dessous -->
+  <div id="setupModal">
+    <div class="card">
+      <h1>Configuration du Lanceur GameCheck</h1>
+      <p>Collez une seule fois l'URL de déploiement Google Apps Script (<code>https://script.google.com/macros/s/.../exec</code>) pour ouvrir GameCheck en plein écran sans bandeau Google :</p>
+      <input id="urlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec" />
+      <button onclick="saveAndLaunch()">Lancer GameCheck sans bandeau</button>
+    </div>
+  </div>
+
+  <div class="iframe-wrapper">
+    <iframe id="appFrame" allow="clipboard-read; clipboard-write"></iframe>
+  </div>
+
+  <script>
+    // Optionnel : collez votre URL "/exec" directement ici entre les guillemets :
+    const HARDCODED_EXEC_URL = '';
+
+    function initLauncher() {
+      const savedUrl = HARDCODED_EXEC_URL || localStorage.getItem('gamecheck_exec_url');
+      if (savedUrl && savedUrl.indexOf('script.google.com') !== -1) {
+        document.getElementById('setupModal').style.display = 'none';
+        document.getElementById('appFrame').src = savedUrl;
+      } else {
+        document.getElementById('setupModal').style.display = 'flex';
+      }
+    }
+
+    function saveAndLaunch() {
+      const val = document.getElementById('urlInput').value.trim();
+      if (!val || val.indexOf('script.google.com') === -1) {
+        alert('Veuillez coller une URL Google Apps Script valide se terminant par /exec');
+        return;
+      }
+      localStorage.setItem('gamecheck_exec_url', val);
+      initLauncher();
+    }
+
+    initLauncher();
+  </script>
+</body>
+</html>

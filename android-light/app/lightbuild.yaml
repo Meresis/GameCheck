@@ -1,0 +1,23 @@
+platform: android
+type: application
+
+android:
+  namespace: com.gamecheck.app.app
+  compileSdk:
+    version:
+      release:
+        apiLevel: 36
+  minSdk:
+    version:
+      release:
+        apiLevel: 24
+  targetSdk:
+    version:
+      release:
+        apiLevel: 34
+  applicationId: com.gamecheck.app
+  dependencies:
+    module:
+      - //app-core
+  versionCode: 8
+  versionName: "4.2"
