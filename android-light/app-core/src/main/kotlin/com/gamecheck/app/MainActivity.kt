@@ -235,6 +235,7 @@ class MainActivity : ComponentActivity() {
       put("notes", g.notes)
       put("createdAt", g.createdAt)
       put("updatedAt", g.updatedAt)
+      put("completedAt", g.completedAt)
     }
   }
 
@@ -337,6 +338,30 @@ class MainActivity : ComponentActivity() {
         put("lastSyncFormatted", GoogleSheetSyncService.getLastSyncFormatted(context))
         put("lastSyncStatus", GoogleSheetSyncService.getLastSyncStatus(context))
       }.toString()
+    }
+
+    @JavascriptInterface
+    fun renameCategoryAndSync(oldName: String, newName: String) {
+      val cleanOld = oldName.trim()
+      val cleanNew = newName.trim()
+      if (cleanOld.isEmpty() || cleanNew.isEmpty() || cleanOld == cleanNew) return
+
+      db.renameCategory(cleanOld, cleanNew)
+      val cats = GoogleSheetSyncService.getCategories(context).map {
+        if (it.equals(cleanOld, ignoreCase = true)) cleanNew else it
+      }.distinct()
+      GoogleSheetSyncService.saveCategories(context, cats)
+
+      val savedUrl = GoogleSheetSyncService.getSavedUrl(context)
+      if (savedUrl.isNotBlank()) {
+        lifecycleScope.launch {
+          GoogleSheetSyncService.pushCategoriesToRemote(context, cats)
+          val res = GoogleSheetSyncService.pushRenameCategoryToRemote(context, cleanOld, cleanNew)
+          notifyWebSyncCompleted(res.success, res.message, res.hasChanges, res.mode)
+        }
+      } else {
+        notifyWebSyncCompleted(true, "", false, "LOCAL_ONLY")
+      }
     }
 
     @JavascriptInterface
@@ -478,6 +503,12 @@ class MainActivity : ComponentActivity() {
 
       val now = GameDatabaseHelper.nowIso()
       val existing = if (rawId.isNotEmpty()) db.getAllGames().find { it.id == rawId } else null
+      val incomingCompletedAt = obj.optString("completedAt", "").trim()
+      val finalCompletedAt = if (status == "Terminé") {
+        incomingCompletedAt.ifBlank { existing?.completedAt?.ifBlank { now } ?: now }
+      } else {
+        ""
+      }
       val finalGame = GameItem(
         id = rawId.ifBlank { UUID.randomUUID().toString() },
         title = userTitle,
@@ -491,6 +522,7 @@ class MainActivity : ComponentActivity() {
         notes = notes,
         createdAt = existing?.createdAt?.ifBlank { now } ?: now,
         updatedAt = now,
+        completedAt = finalCompletedAt,
         dirty = true
       )
 

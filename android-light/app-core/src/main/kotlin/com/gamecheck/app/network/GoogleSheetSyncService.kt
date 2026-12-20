@@ -106,6 +106,41 @@ object GoogleSheetSyncService {
       }
     }
 
+  suspend fun pushRenameCategoryToRemote(context: Context, oldName: String, newName: String): SyncResult =
+    withContext(Dispatchers.IO) {
+      val targetUrl = getSavedUrl(context).trim()
+      val db = GameDatabaseHelper.getInstance(context)
+      if (targetUrl.isEmpty() || !targetUrl.contains("script.google.com")) {
+        return@withContext SyncResult(
+          success = true,
+          message = "Liste renommée sur l'appareil.",
+          totalGames = db.getAllGames().size,
+          hasChanges = true,
+          mode = "LOCAL_ONLY"
+        )
+      }
+      val renameSuccess = syncMutex.withLock {
+        try {
+          val payload = JSONObject().apply {
+            put("oldName", oldName)
+            put("newName", newName)
+          }
+          callGasAction(targetUrl, "renameCategory", payload)
+          true
+        } catch (_: Exception) {
+          false
+        }
+      }
+      if (renameSuccess) {
+        val msg = "Liste « $oldName » renommée en « $newName » et synchronisée."
+        recordSyncSuccess(context, msg)
+        SyncResult(success = true, message = msg, totalGames = db.getAllGames().size, hasChanges = true, mode = "PUSH_CHANGE")
+      } else {
+        // Fallback rétrocompatible : les jeux renommés sont marqués dirty dans SQLite -> synchro standard
+        performSync(context, targetUrl, mode = "PUSH_CHANGE")
+      }
+    }
+
   suspend fun pushBatchToRemote(
     context: Context,
     mode: String,
@@ -333,6 +368,7 @@ object GoogleSheetSyncService {
       put("notes", game.notes)
       put("createdAt", game.createdAt)
       put("updatedAt", game.updatedAt)
+      put("completedAt", game.completedAt)
     }
   }
 
@@ -446,6 +482,7 @@ object GoogleSheetSyncService {
           notes = cellStr(9),
           createdAt = cellStr(10),
           updatedAt = cellStr(11),
+          completedAt = cellStr(12),
           dirty = false
         )
       )
@@ -474,6 +511,7 @@ object GoogleSheetSyncService {
           notes = obj.optString("notes", ""),
           createdAt = obj.optString("createdAt", ""),
           updatedAt = obj.optString("updatedAt", ""),
+          completedAt = obj.optString("completedAt", ""),
           dirty = false
         )
       )

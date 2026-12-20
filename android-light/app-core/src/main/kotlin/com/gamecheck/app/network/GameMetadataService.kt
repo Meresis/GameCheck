@@ -235,22 +235,10 @@ object GameMetadataService {
             var resolvedYear = cand.releaseYear
             val p577 = claims.optJSONArray("P577")
             if (p577 != null && p577.length() > 0) {
-              var minYear = 9999
-              for (j in 0 until p577.length()) {
-                val claimObj = p577.optJSONObject(j) ?: continue
-                if (claimObj.optString("rank") == "deprecated") continue
-                val timeStr = claimObj
-                  .optJSONObject("mainsnak")
-                  ?.optJSONObject("datavalue")
-                  ?.optJSONObject("value")
-                  ?.optString("time", "") ?: ""
-                val m = Regex("([12]\\d{3})").find(timeStr)
-                val yr = m?.groupValues?.get(1)?.toIntOrNull() ?: 9999
-                if (yr in 1970..2035 && yr < minYear) {
-                  minYear = yr
-                }
+              val wdYear = resolveBestWikidataYear(p577)
+              if (wdYear != null) {
+                resolvedYear = wdYear
               }
-              if (minYear != 9999) resolvedYear = minYear.toString()
             }
 
             val platNames = mutableListOf<String>()
@@ -304,12 +292,13 @@ object GameMetadataService {
               candidates[existingIdx] = ex.copy(coverUrl = steamCover)
             }
           } else {
+            val steamYear = if (added < 3) fetchSteamReleaseYear(appId) else "N/A"
             candidates.add(
               GameCandidate(
                 title = name,
                 coverUrl = steamCover,
                 synopsis = "",
-                releaseYear = "N/A",
+                releaseYear = steamYear,
                 platforms = "PC (Steam)",
                 source = "Steam"
               )
@@ -437,6 +426,67 @@ object GameMetadataService {
     if (clean.length <= 360) return clean
     val cut = clean.substring(0, 360).replace(Regex("\\s+\\S*$"), "").trimEnd('.', ',', ';', ':', ' ')
     return "$cut…"
+  }
+
+  /**
+   * Extrait la meilleure année de sortie Wikidata P577 :
+   * 1. Ignore les claims deprecated.
+   * 2. Priorise les claims de rang "preferred" (ex: date de sortie officielle vs date d'annonce).
+   * 3. Parmi les claims de même rang, priorise ceux ayant une précision au jour exact (precision >= 11, YYYY-MM-DD)
+   *    plutôt qu'une année approximative/prévisionnelle (precision == 9, ex: +2022-00-00 pour Tears of the Kingdom).
+   */
+  private fun resolveBestWikidataYear(p577: org.json.JSONArray): String? {
+    val preferredExact = mutableListOf<Int>()
+    val preferredAny = mutableListOf<Int>()
+    val normalExact = mutableListOf<Int>()
+    val normalAny = mutableListOf<Int>()
+
+    for (j in 0 until p577.length()) {
+      val claimObj = p577.optJSONObject(j) ?: continue
+      val rank = claimObj.optString("rank", "normal")
+      if (rank == "deprecated") continue
+      val valObj = claimObj.optJSONObject("mainsnak")?.optJSONObject("datavalue")?.optJSONObject("value") ?: continue
+      val timeStr = valObj.optString("time", "")
+      val precision = valObj.optInt("precision", 9)
+      val m = Regex("([12]\\d{3})").find(timeStr) ?: continue
+      val yr = m.groupValues[1].toIntOrNull() ?: continue
+      if (yr !in 1970..2035) continue
+
+      val isExactDay = precision >= 11 && !timeStr.contains("-00-00")
+      if (rank == "preferred") {
+        preferredAny.add(yr)
+        if (isExactDay) preferredExact.add(yr)
+      } else {
+        normalAny.add(yr)
+        if (isExactDay) normalExact.add(yr)
+      }
+    }
+
+    val chosen = when {
+      preferredExact.isNotEmpty() -> preferredExact.min()
+      preferredAny.isNotEmpty() -> preferredAny.min()
+      normalExact.isNotEmpty() -> normalExact.min()
+      normalAny.isNotEmpty() -> normalAny.min()
+      else -> null
+    }
+    return chosen?.toString()
+  }
+
+  /**
+   * Fallback Steam appdetails pour récupérer l'année de sortie réelle des jeux trouvés uniquement sur Steam (ex: Ni no Kuni).
+   */
+  private fun fetchSteamReleaseYear(appId: Int): String {
+    if (appId <= 0) return "N/A"
+    return try {
+      val url = "https://store.steampowered.com/api/appdetails?appids=$appId&filters=release_date&l=english"
+      val json = fetchJson(url) ?: return "N/A"
+      val appObj = json.optJSONObject(appId.toString()) ?: return "N/A"
+      if (!appObj.optBoolean("success", false)) return "N/A"
+      val dateStr = appObj.optJSONObject("data")?.optJSONObject("release_date")?.optString("date", "") ?: ""
+      extractYear(dateStr)
+    } catch (_: Exception) {
+      "N/A"
+    }
   }
 
   private fun extractYear(text: String): String {

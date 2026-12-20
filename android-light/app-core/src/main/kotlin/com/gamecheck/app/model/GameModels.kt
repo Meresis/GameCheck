@@ -29,6 +29,7 @@ data class GameItem(
   val notes: String = "",
   val createdAt: String = "",
   val updatedAt: String = "",
+  val completedAt: String = "",
   val dirty: Boolean = false
 )
 

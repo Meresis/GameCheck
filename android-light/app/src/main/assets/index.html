@@ -107,6 +107,130 @@
     }
 
     /* =====================================================================
+       THÈME CLAIR (Système / Manuel) — Contraste WCAG AA garanti
+       ===================================================================== */
+    html.light {
+      color-scheme: light;
+    }
+    html.light body {
+      background-color: #f1f5f9;
+      background-image:
+        radial-gradient(at 10% 10%, rgba(124, 58, 237, 0.10) 0px, transparent 48%),
+        radial-gradient(at 90% 15%, rgba(6, 182, 212, 0.10) 0px, transparent 48%),
+        radial-gradient(at 50% 95%, rgba(16, 185, 129, 0.08) 0px, transparent 52%);
+      color: #0f172a;
+    }
+    html.light select option {
+      background-color: #ffffff;
+      color: #0f172a;
+    }
+    html.light .glass-panel {
+      background: rgba(255, 255, 255, 0.90);
+      border-color: rgba(15, 23, 42, 0.10);
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
+    }
+    html.light .glass-card {
+      background: linear-gradient(165deg, #ffffff 0%, #f8fafc 100%);
+      border-color: rgba(15, 23, 42, 0.10);
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
+    }
+    html.light .modal-sticky-header,
+    html.light .modal-sticky-footer {
+      background-color: #ffffff;
+    }
+    html.light .text-white {
+      color: #0f172a;
+    }
+    html.light .bg-gradient-to-r,
+    html.light .bg-gradient-to-br,
+    html.light .bg-gradient-to-tr,
+    html.light .bg-violet-600,
+    html.light .card-category,
+    html.light .keep-white-text {
+      color: #ffffff !important;
+    }
+    html.light .bg-gradient-to-r *,
+    html.light .bg-gradient-to-br *,
+    html.light .bg-gradient-to-tr * {
+      color: inherit;
+    }
+    html.light header h1 {
+      background-image: linear-gradient(to right, #1e1b4b, #4c1d95, #0e7490) !important;
+      color: transparent !important;
+    }
+    html.light .text-slate-200 { color: #1e293b; }
+    html.light .text-slate-300 { color: #334155; }
+    html.light .text-slate-400 { color: #475569; }
+    html.light .text-slate-500 { color: #64748b; }
+    html.light .text-violet-300,
+    html.light .text-violet-200 { color: #6d28d9; }
+    html.light .text-cyan-300,
+    html.light .text-cyan-200 { color: #0e7490; }
+    html.light .text-emerald-300,
+    html.light .text-emerald-200 { color: #047857; }
+    html.light .text-amber-300,
+    html.light .text-amber-200 { color: #b45309; }
+    html.light .text-rose-300,
+    html.light .text-rose-200 { color: #be123c; }
+    html.light .text-indigo-200 { color: #4338ca; }
+    html.light .bg-slate-900\/80,
+    html.light .bg-slate-900\/90,
+    html.light .bg-slate-900\/70,
+    html.light .bg-slate-900 {
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+    html.light .bg-slate-950\/90,
+    html.light .bg-slate-950\/80,
+    html.light .bg-slate-950\/75,
+    html.light .bg-slate-950\/70,
+    html.light .bg-slate-950\/60,
+    html.light .bg-slate-950\/40 {
+      background-color: #f8fafc;
+    }
+    html.light .bg-white\/5,
+    html.light .bg-white\/10 {
+      background-color: rgba(15, 23, 42, 0.05);
+    }
+    html.light .border-white\/10,
+    html.light .border-white\/15 {
+      border-color: rgba(15, 23, 42, 0.12);
+    }
+    html.light .bg-slate-800 {
+      background-color: #e2e8f0;
+    }
+    html.light .nav-item.is-active {
+      background: rgba(124, 58, 237, 0.14);
+      border-color: rgba(124, 58, 237, 0.35);
+    }
+    html.light .nav-item.is-active span {
+      color: #5b21b6;
+    }
+    html.light #gameModal > div::before,
+    html.light #settingsModal > div::before,
+    html.light #randomizerModal > div::before,
+    html.light #analyticsModal > div::before,
+    html.light #categoriesModal > div::before,
+    html.light #filtersModal > div::before {
+      background: rgba(15, 23, 42, 0.20);
+    }
+    html.light #toastContainer > div {
+      background-color: rgba(255, 255, 255, 0.98) !important;
+      color: #0f172a !important;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.16);
+    }
+    html.light .card-cover .bg-black\/70,
+    html.light .card-cover .bg-black\/65 {
+      color: #f8fafc !important;
+    }
+    html.light .card-cover .text-amber-300 {
+      color: #fde68a !important;
+    }
+    html.light #detailModalContent h2 {
+      color: #ffffff !important;
+    }
+
+    /* =====================================================================
        ERGONOMIE SMARTPHONE (Application Android + Web mobile)  — v3.1
        ===================================================================== */
 
@@ -279,7 +403,8 @@
       #settingsModal,
       #randomizerModal,
       #analyticsModal,
-      #categoriesModal {
+      #categoriesModal,
+      #filtersModal {
         align-items: flex-end !important;
         padding: 0 !important;
       }
@@ -299,7 +424,8 @@
       #settingsModal > div,
       #randomizerModal > div,
       #analyticsModal > div,
-      #categoriesModal > div {
+      #categoriesModal > div,
+      #filtersModal > div {
         width: 100% !important;
         max-width: 100% !important;
         max-height: 94vh !important;
@@ -313,7 +439,8 @@
       #settingsModal > div::before,
       #randomizerModal > div::before,
       #analyticsModal > div::before,
-      #categoriesModal > div::before {
+      #categoriesModal > div::before,
+      #filtersModal > div::before {
         content: '';
         display: block;
         width: 42px;
@@ -590,6 +717,18 @@
           </select>
 
           <button
+            id="openFiltersBtn"
+            onclick="openFiltersModal()"
+            aria-label="Filtres avancés"
+            class="relative inline-flex items-center justify-center gap-1.5 min-w-[40px] h-[40px] sm:h-auto px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-900/90 hover:bg-slate-800 text-slate-300 border border-white/10 active:scale-95 transition shrink-0"
+            title="Filtres avancés (plateforme, décennie, note, fiches incomplètes)"
+          >
+            <i data-lucide="sliders-horizontal" class="w-4 h-4 text-cyan-400 shrink-0"></i>
+            <span class="hidden md:inline">Filtres</span>
+            <span id="activeFiltersBadge" class="hidden absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full text-[10px] font-extrabold bg-violet-600 text-white keep-white-text flex items-center justify-center shadow">0</span>
+          </button>
+
+          <button
             id="batchModeToggle"
             onclick="toggleBatchMode()"
             aria-label="Activer la sélection multiple"
@@ -613,6 +752,9 @@
         </div>
       </div>
     </section>
+
+    <!-- CHIPS DES FILTRES AVANCÉS ACTIFS (EFFAÇABLES EN 1 TAP) -->
+    <div id="activeFilterChips" class="hidden flex flex-wrap items-center gap-1.5"></div>
 
     <!-- COMPTEUR DE RÉSULTATS DE RECHERCHE / FILTRES -->
     <div id="searchResultsBar" class="hidden flex items-center justify-between gap-2 px-3.5 py-2 rounded-2xl bg-violet-500/10 border border-violet-500/25 text-xs">
@@ -1175,6 +1317,24 @@
           </div>
 
           <div class="pt-3 border-t border-white/10 space-y-2">
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Apparence / Thème</p>
+            <div class="grid grid-cols-3 gap-2" role="radiogroup" aria-label="Choix du thème">
+              <button type="button" id="themeBtnSystem" onclick="setThemePreference('system')" class="theme-opt-btn py-2 px-2.5 rounded-xl text-[11px] font-semibold border border-white/10 bg-white/5 text-slate-300 flex items-center justify-center gap-1.5 transition">
+                <i data-lucide="smartphone" class="w-3.5 h-3.5 shrink-0"></i>
+                <span>Système</span>
+              </button>
+              <button type="button" id="themeBtnDark" onclick="setThemePreference('dark')" class="theme-opt-btn py-2 px-2.5 rounded-xl text-[11px] font-semibold border border-white/10 bg-white/5 text-slate-300 flex items-center justify-center gap-1.5 transition">
+                <i data-lucide="moon" class="w-3.5 h-3.5 shrink-0"></i>
+                <span>Sombre</span>
+              </button>
+              <button type="button" id="themeBtnLight" onclick="setThemePreference('light')" class="theme-opt-btn py-2 px-2.5 rounded-xl text-[11px] font-semibold border border-white/10 bg-white/5 text-slate-300 flex items-center justify-center gap-1.5 transition">
+                <i data-lucide="sun" class="w-3.5 h-3.5 shrink-0"></i>
+                <span>Clair</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="pt-3 border-t border-white/10 space-y-2">
             <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Outils & Sauvegarde locale</p>
             <div class="grid grid-cols-2 gap-2">
               <button type="button" onclick="closeSettingsModal(); openCategoriesModal();" class="py-2.5 px-2.5 rounded-xl text-[11px] font-semibold bg-white/5 hover:bg-white/10 text-slate-200 border border-white/10 flex items-center justify-center gap-1.5 transition">
@@ -1307,6 +1467,75 @@
     </div>
   </div>
 
+  <!-- MODALE FILTRES AVANCÉS (PLATEFORME, DÉCENNIE, NOTE, FICHES INCOMPLÈTES) -->
+  <div id="filtersModal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6 bg-black/80 backdrop-blur-md">
+    <div class="glass-panel rounded-3xl w-full max-w-md max-h-[92vh] overflow-y-auto border border-cyan-500/30 shadow-2xl">
+      <div class="sticky top-0 z-20 modal-sticky-header px-5 py-4 border-b border-white/10 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-cyan-500/20 border border-cyan-500/35 flex items-center justify-center text-cyan-400 shrink-0">
+            <i data-lucide="sliders-horizontal" class="w-5 h-5 shrink-0"></i>
+          </div>
+          <div class="min-w-0">
+            <h3 class="font-display font-bold text-base sm:text-lg text-white truncate">Filtres avancés</h3>
+            <p class="text-xs text-slate-400 truncate">Affinez par console, époque, note ou complétude</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeFiltersModal()" aria-label="Fermer les filtres avancés" class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/10 transition shrink-0">
+          <i data-lucide="x" class="w-5 h-5 shrink-0"></i>
+        </button>
+      </div>
+      <div class="p-5 space-y-4">
+        <div>
+          <label for="filterPlatformSelect" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">Console / Plateforme</label>
+          <select id="filterPlatformSelect" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-white/15 text-sm text-white focus:outline-none focus:border-cyan-500">
+            <option value="ALL">Toutes les plateformes</option>
+          </select>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="filterDecadeSelect" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">Époque</label>
+            <select id="filterDecadeSelect" class="w-full px-3 py-2.5 rounded-xl bg-slate-900/90 border border-white/15 text-xs sm:text-sm text-white focus:outline-none focus:border-cyan-500">
+              <option value="ALL">Toutes années</option>
+              <option value="2020s">2020 et +</option>
+              <option value="2010s">2010 – 2019</option>
+              <option value="2000s">2000 – 2009</option>
+              <option value="retro">Rétro (&lt; 2000)</option>
+              <option value="unknown">Année N/A</option>
+            </select>
+          </div>
+          <div>
+            <label for="filterRatingSelect" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">Note</label>
+            <select id="filterRatingSelect" class="w-full px-3 py-2.5 rounded-xl bg-slate-900/90 border border-white/15 text-xs sm:text-sm text-white focus:outline-none focus:border-cyan-500">
+              <option value="ALL">Toutes notes</option>
+              <option value="5">★ 5 étoiles</option>
+              <option value="4">★ 4 et +</option>
+              <option value="3">★ 3 et +</option>
+              <option value="unrated">Non notés</option>
+            </select>
+          </div>
+        </div>
+
+        <label class="flex items-center justify-between gap-3 p-3 rounded-2xl bg-slate-950/75 border border-white/10 cursor-pointer">
+          <div class="min-w-0">
+            <p class="text-xs font-semibold text-white">Fiches incomplètes uniquement</p>
+            <p class="text-[11px] text-slate-400">Jaquette manquante ou année N/A</p>
+          </div>
+          <input id="filterIncompleteCheck" type="checkbox" class="w-5 h-5 rounded accent-violet-500 shrink-0" />
+        </label>
+
+        <div class="flex items-center justify-between gap-2.5 pt-2 border-t border-white/10">
+          <button type="button" onclick="resetAdvancedFilters(); closeFiltersModal();" class="px-4 py-2.5 rounded-xl text-xs font-semibold text-slate-300 hover:text-white bg-white/5 hover:bg-white/10 transition">
+            Réinitialiser
+          </button>
+          <button type="button" onclick="applyFiltersFromModal()" class="flex-1 py-2.5 px-5 rounded-xl text-xs sm:text-sm font-bold bg-gradient-to-r from-violet-600 to-cyan-600 text-white shadow-lg shadow-violet-600/25 transition">
+            Appliquer les filtres
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- CONTENEUR DE NOTIFICATIONS TOAST -->
   <div id="toastContainer" class="fixed top-3 sm:top-4 right-3 sm:right-6 z-[60] flex flex-col gap-2.5 max-w-sm w-full pointer-events-none"></div>
 
@@ -1325,9 +1554,16 @@
       ],
       selectedCategory: 'ALL',
       selectedStatus: 'ALL',
+      selectedPlatform: 'ALL',
+      selectedDecade: 'ALL',
+      selectedMinRating: 'ALL',
+      onlyIncomplete: false,
       searchQuery: '',
       sortBy: 'recent',
       viewMode: 'grid',
+      themePref: 'system',
+      androidSystemDark: null,
+      editingCategoryIdx: -1,
       lastCandidates: [],
       selectedCandidateIndex: -1,
       webAppUrl: '',
@@ -1355,6 +1591,7 @@
     }
 
     document.addEventListener('DOMContentLoaded', function() {
+      initTheme();
       safeCreateIcons();
       populateCategorySelect();
       renderCategoryTabs();
@@ -1362,6 +1599,87 @@
       setupHeaderScrollBehavior();
       loadInitialData();
     });
+
+    // --- GESTION DU THÈME CLAIR / SOMBRE / SYSTÈME ---
+    function initTheme() {
+      try {
+        const saved = localStorage.getItem('gamecheck_theme_pref');
+        if (saved === 'dark' || saved === 'light' || saved === 'system') {
+          state.themePref = saved;
+        }
+      } catch (e) {}
+      if (isAndroidApk() && typeof window.AndroidBridge.isSystemDarkMode === 'function') {
+        try {
+          state.androidSystemDark = Boolean(window.AndroidBridge.isSystemDarkMode());
+        } catch (e) {}
+      }
+      if (window.matchMedia) {
+        const mq = window.matchMedia('(prefers-color-scheme: dark)');
+        const onMqChange = function() {
+          if (state.themePref === 'system') applyResolvedTheme();
+        };
+        if (typeof mq.addEventListener === 'function') mq.addEventListener('change', onMqChange);
+        else if (typeof mq.addListener === 'function') mq.addListener(onMqChange);
+      }
+      applyResolvedTheme();
+    }
+
+    window.onAndroidSystemThemeChanged = function(isDark) {
+      state.androidSystemDark = Boolean(isDark);
+      if (state.themePref === 'system') {
+        applyResolvedTheme();
+      }
+    };
+
+    function setThemePreference(pref) {
+      state.themePref = (pref === 'light' || pref === 'dark') ? pref : 'system';
+      try { localStorage.setItem('gamecheck_theme_pref', state.themePref); } catch (e) {}
+      applyResolvedTheme();
+      updateThemeButtonsUI();
+    }
+
+    function applyResolvedTheme() {
+      let useDark = true;
+      if (state.themePref === 'light') {
+        useDark = false;
+      } else if (state.themePref === 'dark') {
+        useDark = true;
+      } else {
+        if (state.androidSystemDark !== null) {
+          useDark = state.androidSystemDark;
+        } else if (window.matchMedia) {
+          useDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        }
+      }
+
+      const root = document.documentElement;
+      if (useDark) {
+        root.classList.add('dark');
+        root.classList.remove('light');
+      } else {
+        root.classList.remove('dark');
+        root.classList.add('light');
+      }
+      const themeMeta = document.querySelector('meta[name="theme-color"]');
+      if (themeMeta) themeMeta.setAttribute('content', useDark ? '#070913' : '#f1f5f9');
+      if (isAndroidApk() && typeof window.AndroidBridge.setNativeSystemBarTheme === 'function') {
+        try { window.AndroidBridge.setNativeSystemBarTheme(useDark); } catch (e) {}
+      }
+      updateThemeButtonsUI();
+    }
+
+    function updateThemeButtonsUI() {
+      const map = { system: 'themeBtnSystem', dark: 'themeBtnDark', light: 'themeBtnLight' };
+      Object.keys(map).forEach(function(k) {
+        const el = document.getElementById(map[k]);
+        if (!el) return;
+        const active = state.themePref === k;
+        el.className = 'theme-opt-btn py-2 px-2.5 rounded-xl text-[11px] font-semibold border flex items-center justify-center gap-1.5 transition ' +
+          (active
+            ? 'bg-gradient-to-r from-violet-600 to-cyan-600 text-white border-violet-400 shadow'
+            : 'border-white/10 bg-white/5 text-slate-300 hover:bg-white/10');
+      });
+    }
 
     function setupHeaderScrollBehavior() {
       let lastY = 0;
@@ -1418,6 +1736,11 @@
       const categoriesModal = document.getElementById('categoriesModal');
       if (categoriesModal && !categoriesModal.classList.contains('hidden')) {
         closeCategoriesModal();
+        return true;
+      }
+      const filtersModal = document.getElementById('filtersModal');
+      if (filtersModal && !filtersModal.classList.contains('hidden')) {
+        closeFiltersModal();
         return true;
       }
       if (state.batchMode) {
@@ -1693,23 +2016,208 @@
       });
     }
 
+    function normalizePlatformName(raw) {
+      const clean = String(raw || '').trim();
+      if (!clean || clean.toLowerCase() === 'non spécifié') return '';
+      if (/^(pc\s*\(.*\)|microsoft windows|windows|steam|pc)$/i.test(clean)) return 'PC';
+      if (/^super nintendo(\s*\(snes\))?$/i.test(clean) || /^snes$/i.test(clean)) return 'Super Nintendo (SNES)';
+      return clean;
+    }
+
+    function getNormalizedGamePlatforms(game) {
+      const out = [];
+      String(game && game.platforms || '').split(',').forEach(function(part) {
+        const norm = normalizePlatformName(part);
+        if (norm && out.indexOf(norm) === -1) out.push(norm);
+      });
+      return out;
+    }
+
+    function isGameIncomplete(g) {
+      return !g.coverUrl || g.coverUrl.indexOf('placehold.co') !== -1 || !g.releaseYear || g.releaseYear === 'N/A';
+    }
+
+    function countAdvancedFilters() {
+      let c = 0;
+      if (state.selectedPlatform !== 'ALL') c++;
+      if (state.selectedDecade !== 'ALL') c++;
+      if (state.selectedMinRating !== 'ALL') c++;
+      if (state.onlyIncomplete) c++;
+      return c;
+    }
+
     function hasActiveFilters() {
       return Boolean(
         (state.searchQuery && state.searchQuery.trim().length > 0) ||
         state.selectedCategory !== 'ALL' ||
-        state.selectedStatus !== 'ALL'
+        state.selectedStatus !== 'ALL' ||
+        countAdvancedFilters() > 0
       );
+    }
+
+    function resetAdvancedFilters() {
+      state.selectedPlatform = 'ALL';
+      state.selectedDecade = 'ALL';
+      state.selectedMinRating = 'ALL';
+      state.onlyIncomplete = false;
+      renderAll();
     }
 
     function resetAllFilters() {
       state.searchQuery = '';
       state.selectedCategory = 'ALL';
       state.selectedStatus = 'ALL';
+      state.selectedPlatform = 'ALL';
+      state.selectedDecade = 'ALL';
+      state.selectedMinRating = 'ALL';
+      state.onlyIncomplete = false;
       const input = document.getElementById('searchInput');
       if (input) input.value = '';
       const clearBtn = document.getElementById('clearSearchBtn');
       if (clearBtn) clearBtn.classList.add('hidden');
       renderAll();
+    }
+
+    function openFiltersModal() {
+      const modal = document.getElementById('filtersModal');
+      const platSelect = document.getElementById('filterPlatformSelect');
+      if (platSelect) {
+        const counts = {};
+        state.games.forEach(function(g) {
+          getNormalizedGamePlatforms(g).forEach(function(p) {
+            counts[p] = (counts[p] || 0) + 1;
+          });
+        });
+        const sortedPlats = Object.keys(counts).sort(function(a, b) { return counts[b] - counts[a] || a.localeCompare(b); });
+        platSelect.innerHTML = '<option value="ALL">Toutes les plateformes</option>' +
+          sortedPlats.map(function(p) {
+            return '<option value="' + escapeHtml(p) + '">' + escapeHtml(p) + ' (' + counts[p] + ')</option>';
+          }).join('');
+        platSelect.value = state.selectedPlatform;
+      }
+      const decEl = document.getElementById('filterDecadeSelect');
+      if (decEl) decEl.value = state.selectedDecade;
+      const ratEl = document.getElementById('filterRatingSelect');
+      if (ratEl) ratEl.value = state.selectedMinRating;
+      const incEl = document.getElementById('filterIncompleteCheck');
+      if (incEl) incEl.checked = Boolean(state.onlyIncomplete);
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      safeCreateIcons();
+    }
+
+    function closeFiltersModal() {
+      const modal = document.getElementById('filtersModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function applyFiltersFromModal() {
+      const platEl = document.getElementById('filterPlatformSelect');
+      const decEl = document.getElementById('filterDecadeSelect');
+      const ratEl = document.getElementById('filterRatingSelect');
+      const incEl = document.getElementById('filterIncompleteCheck');
+      state.selectedPlatform = platEl ? platEl.value : 'ALL';
+      state.selectedDecade = decEl ? decEl.value : 'ALL';
+      state.selectedMinRating = ratEl ? ratEl.value : 'ALL';
+      state.onlyIncomplete = incEl ? Boolean(incEl.checked) : false;
+      closeFiltersModal();
+      renderAll();
+    }
+
+    function clearSingleAdvancedFilter(key) {
+      if (key === 'platform') state.selectedPlatform = 'ALL';
+      if (key === 'decade') state.selectedDecade = 'ALL';
+      if (key === 'rating') state.selectedMinRating = 'ALL';
+      if (key === 'incomplete') state.onlyIncomplete = false;
+      renderAll();
+    }
+
+    function filterByPlatformFromAnalytics(platformName) {
+      state.selectedPlatform = platformName;
+      closeAnalyticsModal();
+      renderAll();
+      showToast('Filtré sur la plateforme : ' + platformName, 'info', 2200);
+    }
+
+    function renderActiveFilterChips() {
+      const badge = document.getElementById('activeFiltersBadge');
+      const advCount = countAdvancedFilters();
+      if (badge) {
+        if (advCount > 0) {
+          badge.textContent = String(advCount);
+          badge.classList.remove('hidden');
+        } else {
+          badge.classList.add('hidden');
+        }
+      }
+      const container = document.getElementById('activeFilterChips');
+      if (!container) return;
+      if (advCount === 0) {
+        container.classList.add('hidden');
+        container.innerHTML = '';
+        return;
+      }
+      const chips = [];
+      if (state.selectedPlatform !== 'ALL') {
+        chips.push({ key: 'platform', label: 'Console : ' + state.selectedPlatform });
+      }
+      if (state.selectedDecade !== 'ALL') {
+        const labels = { '2020s': '2020+', '2010s': '2010–2019', '2000s': '2000–2009', 'retro': 'Rétro (<2000)', 'unknown': 'Année N/A' };
+        chips.push({ key: 'decade', label: 'Époque : ' + (labels[state.selectedDecade] || state.selectedDecade) });
+      }
+      if (state.selectedMinRating !== 'ALL') {
+        const rLabel = state.selectedMinRating === 'unrated' ? 'Non notés' : ('Note ≥ ' + state.selectedMinRating + '★');
+        chips.push({ key: 'rating', label: rLabel });
+      }
+      if (state.onlyIncomplete) {
+        chips.push({ key: 'incomplete', label: 'Fiches incomplètes' });
+      }
+
+      container.classList.remove('hidden');
+      container.innerHTML = chips.map(function(c) {
+        return '<button type="button" onclick="clearSingleAdvancedFilter(\'' + c.key + '\')" ' +
+          'class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-[11px] font-semibold bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-200 border border-cyan-500/35 transition">' +
+          '<span>' + escapeHtml(c.label) + '</span><i data-lucide="x" class="w-3 h-3 shrink-0"></i></button>';
+      }).join('');
+    }
+
+    function matchesCurrentFilters(g) {
+      const matchCat = state.selectedCategory === 'ALL' || g.category === state.selectedCategory;
+      const matchStatus = state.selectedStatus === 'ALL' || g.status === state.selectedStatus;
+      const q = state.searchQuery.toLowerCase().trim();
+      const matchQuery = !q ||
+        (g.title && g.title.toLowerCase().indexOf(q) !== -1) ||
+        (g.platforms && g.platforms.toLowerCase().indexOf(q) !== -1) ||
+        (g.synopsis && g.synopsis.toLowerCase().indexOf(q) !== -1) ||
+        (g.notes && g.notes.toLowerCase().indexOf(q) !== -1) ||
+        (g.category && g.category.toLowerCase().indexOf(q) !== -1);
+
+      let matchPlat = true;
+      if (state.selectedPlatform !== 'ALL') {
+        matchPlat = getNormalizedGamePlatforms(g).indexOf(state.selectedPlatform) !== -1;
+      }
+
+      let matchDecade = true;
+      if (state.selectedDecade !== 'ALL') {
+        const yr = parseInt(g.releaseYear, 10);
+        if (state.selectedDecade === 'unknown') matchDecade = isNaN(yr);
+        else if (state.selectedDecade === '2020s') matchDecade = !isNaN(yr) && yr >= 2020;
+        else if (state.selectedDecade === '2010s') matchDecade = !isNaN(yr) && yr >= 2010 && yr <= 2019;
+        else if (state.selectedDecade === '2000s') matchDecade = !isNaN(yr) && yr >= 2000 && yr <= 2009;
+        else if (state.selectedDecade === 'retro') matchDecade = !isNaN(yr) && yr < 2000;
+      }
+
+      let matchRating = true;
+      if (state.selectedMinRating !== 'ALL') {
+        const r = Number(g.rating || 0);
+        if (state.selectedMinRating === 'unrated') matchRating = r === 0;
+        else matchRating = r >= Number(state.selectedMinRating);
+      }
+
+      const matchIncomplete = !state.onlyIncomplete || isGameIncomplete(g);
+      return matchCat && matchStatus && matchQuery && matchPlat && matchDecade && matchRating && matchIncomplete;
     }
 
     function renderGames() {
@@ -1721,19 +2229,9 @@
       const resultsBar = document.getElementById('searchResultsBar');
       const resultsCountText = document.getElementById('searchResultsCountText');
 
-      let filtered = state.games.filter(function(g) {
-        const matchCat = state.selectedCategory === 'ALL' || g.category === state.selectedCategory;
-        const matchStatus = state.selectedStatus === 'ALL' || g.status === state.selectedStatus;
-        const q = state.searchQuery.toLowerCase().trim();
-        const matchQuery = !q ||
-          (g.title && g.title.toLowerCase().indexOf(q) !== -1) ||
-          (g.platforms && g.platforms.toLowerCase().indexOf(q) !== -1) ||
-          (g.synopsis && g.synopsis.toLowerCase().indexOf(q) !== -1) ||
-          (g.notes && g.notes.toLowerCase().indexOf(q) !== -1) ||
-          (g.category && g.category.toLowerCase().indexOf(q) !== -1);
+      renderActiveFilterChips();
 
-        return matchCat && matchStatus && matchQuery;
-      });
+      let filtered = state.games.filter(matchesCurrentFilters);
 
       filtered.sort(function(a, b) {
         if (state.sortBy === 'alpha') {
@@ -1988,7 +2486,9 @@
       if (!game) return;
 
       const previousStatus = game.status;
+      const previousCompletedAt = game.completedAt || '';
       game.status = newStatus;
+      game.completedAt = newStatus === 'Terminé' ? (game.completedAt || new Date().toISOString()) : '';
       renderAll();
 
       if (typeof google !== 'undefined' && google.script && google.script.run) {
@@ -2233,17 +2733,20 @@
       }
 
       const id = document.getElementById('fieldId').value.trim();
+      const existingGame = id ? state.games.find(function(g) { return g.id === id; }) : null;
+      const nextStatusVal = document.getElementById('fieldStatus').value;
       const payload = {
         id: id,
         title: rawTitle,
         category: document.getElementById('fieldCategory').value,
-        status: document.getElementById('fieldStatus').value,
+        status: nextStatusVal,
         releaseYear: document.getElementById('fieldReleaseYear').value.trim(),
         platforms: document.getElementById('fieldPlatforms').value.trim(),
         coverUrl: document.getElementById('fieldCoverUrl').value.trim(),
         synopsis: document.getElementById('fieldSynopsis').value.trim(),
         rating: Number(document.getElementById('fieldRating').value || 0),
-        notes: document.getElementById('fieldNotes').value.trim()
+        notes: document.getElementById('fieldNotes').value.trim(),
+        completedAt: nextStatusVal === 'Terminé' ? ((existingGame && existingGame.completedAt) || new Date().toISOString()) : ''
       };
 
       const submitBtn = document.getElementById('submitGameBtn');
@@ -2407,6 +2910,7 @@
     function openSettingsModal() {
       const modal = document.getElementById('settingsModal');
       refreshSettingsModalStats();
+      updateThemeButtonsUI();
       modal.classList.remove('hidden');
       modal.classList.add('flex');
       safeCreateIcons();
@@ -2861,18 +3365,7 @@
     }
 
     function selectAllVisibleGames() {
-      const q = state.searchQuery.toLowerCase().trim();
-      state.selectedIds = state.games.filter(function(g) {
-        const matchCat = state.selectedCategory === 'ALL' || g.category === state.selectedCategory;
-        const matchStatus = state.selectedStatus === 'ALL' || g.status === state.selectedStatus;
-        const matchQuery = !q ||
-          (g.title && g.title.toLowerCase().indexOf(q) !== -1) ||
-          (g.platforms && g.platforms.toLowerCase().indexOf(q) !== -1) ||
-          (g.synopsis && g.synopsis.toLowerCase().indexOf(q) !== -1) ||
-          (g.notes && g.notes.toLowerCase().indexOf(q) !== -1) ||
-          (g.category && g.category.toLowerCase().indexOf(q) !== -1);
-        return matchCat && matchStatus && matchQuery;
-      }).map(function(g) { return g.id; });
+      state.selectedIds = state.games.filter(matchesCurrentFilters).map(function(g) { return g.id; });
       updateBatchActionBar();
       renderGames();
       safeCreateIcons();
@@ -2914,7 +3407,13 @@
       if (mode === 'delete') {
         state.games = state.games.filter(function(g) { return ids.indexOf(g.id) === -1; });
       } else if (mode === 'status') {
-        state.games.forEach(function(g) { if (ids.indexOf(g.id) !== -1) g.status = targetStatus; });
+        const nowIso = new Date().toISOString();
+        state.games.forEach(function(g) {
+          if (ids.indexOf(g.id) !== -1) {
+            g.status = targetStatus;
+            g.completedAt = targetStatus === 'Terminé' ? (g.completedAt || nowIso) : '';
+          }
+        });
       } else if (mode === 'category') {
         state.games.forEach(function(g) { if (ids.indexOf(g.id) !== -1) g.category = targetCategory; });
       }
@@ -3085,20 +3584,17 @@
         );
       }).join('');
 
-      // 2. Top plateformes
+      // 2. Top plateformes (normalisées : PC (Steam) / PC (Windows) -> PC, cliquables)
       const platformCounts = {};
       games.forEach(function(g) {
-        String(g.platforms || '').split(',').forEach(function(p) {
-          const clean = p.trim();
-          if (clean && clean !== 'Non spécifié') {
-            platformCounts[clean] = (platformCounts[clean] || 0) + 1;
-          }
+        getNormalizedGamePlatforms(g).forEach(function(clean) {
+          platformCounts[clean] = (platformCounts[clean] || 0) + 1;
         });
       });
       const topPlatforms = Object.keys(platformCounts)
         .map(function(k) { return { name: k, count: platformCounts[k] }; })
-        .sort(function(a, b) { return b.count - a.count; })
-        .slice(0, 8);
+        .sort(function(a, b) { return b.count - a.count || a.name.localeCompare(b.name); })
+        .slice(0, 10);
 
       // 3. Note moyenne & Hall of Fame (5 étoiles)
       const rated = games.filter(function(g) { return Number(g.rating) > 0; });
@@ -3107,10 +3603,50 @@
         : '—';
       const hallOfFame = games.filter(function(g) { return Number(g.rating) >= 5; }).slice(0, 6);
 
-      // 4. Fiches incomplètes (jaquette placeholder ou année N/A)
-      const incomplete = games.filter(function(g) {
-        return !g.coverUrl || g.coverUrl.indexOf('placehold.co') !== -1 || !g.releaseYear || g.releaseYear === 'N/A';
+      // 4. Bilan annuel (Gaming Wrapped) basé sur completedAt (fallback updatedAt)
+      const finishedGames = games.filter(function(g) { return g.status === 'Terminé'; });
+      const byYear = {};
+      finishedGames.forEach(function(g) {
+        const rawDate = g.completedAt || g.updatedAt || '';
+        const yrMatch = String(rawDate).match(/^(\d{4})/);
+        const yrKey = yrMatch ? yrMatch[1] : 'Autres';
+        if (!byYear[yrKey]) byYear[yrKey] = [];
+        byYear[yrKey].push(g);
       });
+      const recapYears = Object.keys(byYear).sort(function(a, b) {
+        if (a === 'Autres') return 1;
+        if (b === 'Autres') return -1;
+        return Number(b) - Number(a);
+      });
+      const annualRecapHtml = recapYears.map(function(yr) {
+        const yrGames = byYear[yr];
+        const yrRated = yrGames.filter(function(g) { return Number(g.rating) > 0; });
+        const yrAvg = yrRated.length > 0
+          ? (yrRated.reduce(function(acc, g) { return acc + Number(g.rating); }, 0) / yrRated.length).toFixed(1) + ' ★'
+          : '';
+        const topTitles = yrGames.slice(0, 4).map(function(g) {
+          return '<button type="button" onclick="closeAnalyticsModal(); openDetailModal(\'' + escapeQuotes(g.id) + '\')" class="px-2 py-0.5 rounded-lg text-[11px] bg-white/5 hover:bg-white/15 text-slate-200 border border-white/10 transition truncate max-w-[160px]">' + escapeHtml(g.title) + '</button>';
+        }).join('');
+        return (
+          '<div class="p-3 rounded-xl bg-white/5 border border-white/10 space-y-2">' +
+            '<div class="flex items-center justify-between gap-2">' +
+              '<span class="font-display font-bold text-sm text-white">' + escapeHtml(yr) + '</span>' +
+              '<div class="flex items-center gap-2 text-xs">' +
+                (yrAvg ? '<span class="text-amber-300 font-semibold">' + yrAvg + '</span>' : '') +
+                '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">' +
+                  yrGames.length + (yrGames.length > 1 ? ' terminés' : ' terminé') +
+                '</span>' +
+              '</div>' +
+            '</div>' +
+            '<div class="flex flex-wrap gap-1.5">' + topTitles +
+              (yrGames.length > 4 ? '<span class="text-[11px] text-slate-400 self-center">+' + (yrGames.length - 4) + ' autres</span>' : '') +
+            '</div>' +
+          '</div>'
+        );
+      }).join('');
+
+      // 5. Fiches incomplètes (jaquette placeholder ou année N/A)
+      const incomplete = games.filter(isGameIncomplete);
 
       container.innerHTML =
         '<div class="grid grid-cols-3 gap-2.5">' +
@@ -3128,17 +3664,32 @@
           '</div>' +
         '</div>' +
 
+        '<div class="p-4 rounded-2xl bg-slate-950/60 border border-white/10 space-y-2.5">' +
+          '<div class="flex items-center justify-between">' +
+            '<h4 class="text-xs font-bold uppercase tracking-wider text-emerald-300">📅 Bilan annuel</h4>' +
+            '<span class="text-[11px] text-slate-400">' + finishedGames.length + ' jeu(x) terminé(s)</span>' +
+          '</div>' +
+          (annualRecapHtml || '<p class="text-xs text-slate-400">Cochez un jeu comme « Terminé » pour démarrer votre bilan annuel.</p>') +
+        '</div>' +
+
         '<div class="p-4 rounded-2xl bg-slate-950/60 border border-white/10 space-y-3">' +
           '<h4 class="text-xs font-bold uppercase tracking-wider text-violet-300">Progression par liste</h4>' +
           (catStatsHtml || '<p class="text-xs text-slate-400">Aucune donnée.</p>') +
         '</div>' +
 
         '<div class="p-4 rounded-2xl bg-slate-950/60 border border-white/10 space-y-2.5">' +
-          '<h4 class="text-xs font-bold uppercase tracking-wider text-cyan-300">Top Consoles & Plateformes</h4>' +
+          '<div class="flex items-center justify-between gap-2">' +
+            '<h4 class="text-xs font-bold uppercase tracking-wider text-cyan-300">Top Consoles & Plateformes</h4>' +
+            '<span class="text-[10px] text-slate-400">Touchez pour filtrer</span>' +
+          '</div>' +
           '<div class="flex flex-wrap gap-1.5">' +
             (topPlatforms.length > 0
               ? topPlatforms.map(function(p) {
-                  return '<span class="px-2.5 py-1 rounded-xl text-xs font-semibold bg-cyan-500/15 text-cyan-200 border border-cyan-500/30">' + escapeHtml(p.name) + ' <strong class="text-white">' + p.count + '</strong></span>';
+                  return '<button type="button" onclick="filterByPlatformFromAnalytics(\'' + escapeQuotes(p.name) + '\')" ' +
+                    'class="inline-flex items-center gap-1.5 pl-2.5 pr-1.5 py-1 rounded-xl text-xs font-semibold bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-200 border border-cyan-500/30 transition active:scale-95">' +
+                    '<span>' + escapeHtml(p.name) + '</span>' +
+                    '<span class="px-1.5 py-0.5 rounded-lg text-[10px] font-extrabold bg-violet-600 text-white keep-white-text leading-none">' + p.count + '</span>' +
+                  '</button>';
                 }).join('')
               : '<span class="text-xs text-slate-400">Aucune plateforme enregistrée.</span>') +
           '</div>' +
@@ -3182,6 +3733,7 @@
 
     // --- GESTIONNAIRE DE LISTES / CATÉGORIES PERSONNALISÉES ---
     function openCategoriesModal() {
+      state.editingCategoryIdx = -1;
       const modal = document.getElementById('categoriesModal');
       renderCategoriesManager();
       modal.classList.remove('hidden');
@@ -3190,6 +3742,7 @@
     }
 
     function closeCategoriesModal() {
+      state.editingCategoryIdx = -1;
       const modal = document.getElementById('categoriesModal');
       modal.classList.add('hidden');
       modal.classList.remove('flex');
@@ -3198,22 +3751,117 @@
     function renderCategoriesManager() {
       const listEl = document.getElementById('categoriesManagerList');
       if (!listEl) return;
-      listEl.innerHTML = state.categories.map(function(cat) {
+      listEl.innerHTML = state.categories.map(function(cat, idx) {
         const count = state.games.filter(function(g) { return g.category === cat; }).length;
+        const isEditing = state.editingCategoryIdx === idx;
+        if (isEditing) {
+          return (
+            '<div class="flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-slate-950/75 border border-violet-500/60">' +
+              '<input id="renameCategoryInput_' + idx + '" type="text" value="' + escapeHtml(cat) + '" ' +
+                'onkeydown="if(event.key===\'Enter\'){ event.preventDefault(); confirmRenameCategory(' + idx + '); }" ' +
+                'class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-slate-900 border border-white/15 text-xs text-white focus:outline-none focus:border-violet-400" />' +
+              '<button type="button" onclick="confirmRenameCategory(' + idx + ')" aria-label="Valider le nouveau nom" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-gradient-to-r from-violet-600 to-cyan-600 text-white shrink-0">OK</button>' +
+              '<button type="button" onclick="cancelRenameCategory()" aria-label="Annuler le renommage" class="p-1.5 rounded-lg text-slate-400 hover:text-white bg-white/5 shrink-0"><i data-lucide="x" class="w-3.5 h-3.5 shrink-0"></i></button>' +
+            '</div>'
+          );
+        }
         return (
           '<div class="flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl bg-slate-950/75 border border-white/10">' +
-            '<div class="flex items-center gap-2 min-w-0">' +
+            '<div class="flex items-center gap-2 min-w-0 flex-1">' +
               '<i data-lucide="' + getCategoryIcon(cat) + '" class="w-4 h-4 text-violet-400 shrink-0"></i>' +
               '<span class="text-xs font-semibold text-white truncate">' + escapeHtml(cat) + '</span>' +
-              '<span class="px-1.5 py-0.5 rounded-md text-[10px] bg-white/10 text-slate-300">' + count + '</span>' +
+              '<span class="px-1.5 py-0.5 rounded-md text-[10px] bg-white/10 text-slate-300 shrink-0">' + count + '</span>' +
             '</div>' +
-            (state.categories.length > 1 && count === 0
-              ? '<button type="button" onclick="removeCustomCategory(\'' + escapeQuotes(cat) + '\')" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 transition" title="Supprimer cette liste vide"><i data-lucide="trash-2" class="w-4 h-4"></i></button>'
-              : '<span class="text-[10px] text-slate-500">' + (count > 0 ? 'Utilisée' : '') + '</span>') +
+            '<div class="flex items-center gap-1 shrink-0">' +
+              '<button type="button" onclick="moveCategory(' + idx + ', -1)" ' + (idx === 0 ? 'disabled ' : '') + 'aria-label="Monter la liste" title="Monter" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 disabled:opacity-30 transition"><i data-lucide="arrow-up" class="w-3.5 h-3.5 shrink-0"></i></button>' +
+              '<button type="button" onclick="moveCategory(' + idx + ', 1)" ' + (idx === state.categories.length - 1 ? 'disabled ' : '') + 'aria-label="Descendre la liste" title="Descendre" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 disabled:opacity-30 transition"><i data-lucide="arrow-down" class="w-3.5 h-3.5 shrink-0"></i></button>' +
+              '<button type="button" onclick="startRenameCategory(' + idx + ')" aria-label="Renommer ' + escapeHtml(cat) + '" title="Renommer cette liste" class="p-1.5 rounded-lg text-slate-400 hover:text-cyan-300 hover:bg-cyan-500/10 transition"><i data-lucide="pencil" class="w-3.5 h-3.5 shrink-0"></i></button>' +
+              (state.categories.length > 1 && count === 0
+                ? '<button type="button" onclick="removeCustomCategory(\'' + escapeQuotes(cat) + '\')" aria-label="Supprimer ' + escapeHtml(cat) + '" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 transition" title="Supprimer cette liste vide"><i data-lucide="trash-2" class="w-3.5 h-3.5 shrink-0"></i></button>'
+                : '') +
+            '</div>' +
           '</div>'
         );
       }).join('');
       safeCreateIcons();
+      if (state.editingCategoryIdx >= 0) {
+        const inp = document.getElementById('renameCategoryInput_' + state.editingCategoryIdx);
+        if (inp) {
+          inp.focus();
+          inp.select();
+        }
+      }
+    }
+
+    function moveCategory(idx, delta) {
+      const target = idx + delta;
+      if (target < 0 || target >= state.categories.length) return;
+      const tmp = state.categories[idx];
+      state.categories[idx] = state.categories[target];
+      state.categories[target] = tmp;
+      populateCategorySelect();
+      renderCategoriesManager();
+      renderAll();
+      persistCategories();
+    }
+
+    function startRenameCategory(idx) {
+      state.editingCategoryIdx = idx;
+      renderCategoriesManager();
+    }
+
+    function cancelRenameCategory() {
+      state.editingCategoryIdx = -1;
+      renderCategoriesManager();
+    }
+
+    function confirmRenameCategory(idx) {
+      const oldName = state.categories[idx];
+      const inp = document.getElementById('renameCategoryInput_' + idx);
+      const newName = inp ? inp.value.trim() : '';
+      if (!oldName || !newName) {
+        showToast('Saisissez un nom de liste valide.', 'error');
+        return;
+      }
+      if (newName === oldName) {
+        cancelRenameCategory();
+        return;
+      }
+      if (state.categories.some(function(c, i) { return i !== idx && c.toLowerCase() === newName.toLowerCase(); })) {
+        showToast('Une liste porte déjà ce nom.', 'error');
+        return;
+      }
+
+      state.categories[idx] = newName;
+      state.games.forEach(function(g) {
+        if (g.category === oldName) g.category = newName;
+      });
+      if (state.selectedCategory === oldName) {
+        state.selectedCategory = newName;
+      }
+      state.editingCategoryIdx = -1;
+      try { localStorage.setItem('gamecheck_custom_categories', JSON.stringify(state.categories)); } catch (e) {}
+      populateCategorySelect();
+      renderCategoriesManager();
+      renderAll();
+
+      if (typeof google !== 'undefined' && google.script && google.script.run) {
+        google.script.run
+          .withSuccessHandler(function() {
+            showToast('Liste renommée en « ' + newName + ' » !', 'success');
+          })
+          .withFailureHandler(function(err) {
+            showToast('Erreur renommage : ' + err.message, 'error');
+          })
+          .renameCategory(oldName, newName);
+      } else if (isAndroidApk() && typeof window.AndroidBridge.renameCategoryAndSync === 'function') {
+        const synced = hasRemoteSyncConfigured();
+        setSyncIndicatorState(synced ? 'syncing' : 'local');
+        window.AndroidBridge.renameCategoryAndSync(oldName, newName);
+        showToast('Liste renommée en « ' + newName + ' »' + (synced ? ' — synchro…' : ' sur l\'appareil !'), 'success');
+      } else {
+        persistCategories();
+      }
     }
 
     function addCustomCategory() {
@@ -3414,7 +4062,7 @@
       if (format === 'csv') {
         mime = 'text/csv';
         ext = 'csv';
-        const cols = ['title', 'category', 'status', 'releaseYear', 'platforms', 'rating', 'notes', 'coverUrl'];
+        const cols = ['title', 'category', 'status', 'releaseYear', 'platforms', 'rating', 'notes', 'completedAt', 'coverUrl'];
         const csvEsc = function(v) { return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; };
         content = '\uFEFF' + cols.join(';') + '\n' + state.games.map(function(g) {
           return cols.map(function(c) { return csvEsc(g[c]); }).join(';');
