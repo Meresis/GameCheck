@@ -14,6 +14,10 @@ captures/
 # APK binaries (uploaded to GitHub Releases and Google Drive)
 *.apk
 
+# Local QA / Audit artifacts & temporary CLI binaries
+.audit_tmp/
+.audit_verify/
+
 # OS / Editor
 .DS_Store
 Thumbs.db

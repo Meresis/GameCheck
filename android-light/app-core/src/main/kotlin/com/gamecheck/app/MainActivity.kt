@@ -1,14 +1,19 @@
 package com.gamecheck.app
 
 import android.annotation.SuppressLint
+import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
 import android.graphics.Color
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
+import android.os.Environment
+import android.provider.MediaStore
 import android.view.ViewGroup
 import android.webkit.CookieManager
 import android.webkit.JavascriptInterface
+import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebSettings
@@ -17,6 +22,7 @@ import android.webkit.WebViewClient
 import android.widget.FrameLayout
 import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.lifecycle.lifecycleScope
 import com.gamecheck.app.data.GameDatabaseHelper
 import com.gamecheck.app.model.DEFAULT_CATEGORIES
@@ -27,16 +33,26 @@ import com.gamecheck.app.network.GoogleSheetSyncService
 import com.gamecheck.app.sync.PeriodicSyncJobService
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
+import java.io.File
+import java.io.FileOutputStream
 import java.util.UUID
 
 class MainActivity : ComponentActivity() {
 
   private lateinit var webView: WebView
   private var isFirstResume = true
+  private var filePathCallback: ValueCallback<Array<Uri>>? = null
+
+  private val openFileLauncher = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+    val cb = filePathCallback
+    filePathCallback = null
+    if (cb != null) {
+      if (uri != null) cb.onReceiveValue(arrayOf(uri)) else cb.onReceiveValue(null)
+    }
+  }
 
   @SuppressLint("SetJavaScriptEnabled")
   override fun onCreate(savedInstanceState: Bundle?) {
@@ -75,7 +91,7 @@ class MainActivity : ComponentActivity() {
         allowFileAccess = true
         allowContentAccess = true
         @Suppress("DEPRECATION")
-        allowUniversalAccessFromFileURLs = true
+        allowUniversalAccessFromFileURLs = false
         @Suppress("DEPRECATION")
         allowFileAccessFromFileURLs = true
         useWideViewPort = true
@@ -84,7 +100,7 @@ class MainActivity : ComponentActivity() {
         displayZoomControls = false
         setSupportZoom(false)
         textZoom = 100
-        mixedContentMode = WebSettings.MIXED_CONTENT_ALWAYS_ALLOW
+        mixedContentMode = WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE
         cacheMode = WebSettings.LOAD_DEFAULT
       }
 
@@ -94,7 +110,24 @@ class MainActivity : ComponentActivity() {
 
       addJavascriptInterface(AndroidWebBridge(this@MainActivity), "AndroidBridge")
 
-      webChromeClient = WebChromeClient()
+      webChromeClient = object : WebChromeClient() {
+        override fun onShowFileChooser(
+          webView: WebView?,
+          filePathCallback: ValueCallback<Array<Uri>>?,
+          fileChooserParams: FileChooserParams?
+        ): Boolean {
+          this@MainActivity.filePathCallback?.onReceiveValue(null)
+          this@MainActivity.filePathCallback = filePathCallback
+          return try {
+            openFileLauncher.launch(arrayOf("application/json", "text/plain", "*/*"))
+            true
+          } catch (_: Exception) {
+            this@MainActivity.filePathCallback = null
+            false
+          }
+        }
+      }
+
       webViewClient = object : WebViewClient() {
         override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
           val targetUrl = request?.url?.toString() ?: return false
@@ -132,7 +165,6 @@ class MainActivity : ComponentActivity() {
 
   override fun onResume() {
     super.onResume()
-    // À chaque réouverture / retour sur l'application Android, vérifier le Google Sheet et synchroniser automatiquement
     if (isFirstResume) {
       isFirstResume = false
     } else if (::webView.isInitialized) {
@@ -223,15 +255,98 @@ class MainActivity : ComponentActivity() {
       }.toString()
     }
 
+    @JavascriptInterface
+    fun saveCategories(categoriesJson: String) {
+      try {
+        val arr = JSONArray(categoriesJson)
+        val list = mutableListOf<String>()
+        for (i in 0 until arr.length()) {
+          val cat = arr.optString(i, "").trim()
+          if (cat.isNotEmpty()) list.add(cat)
+        }
+        if (list.isNotEmpty()) {
+          GoogleSheetSyncService.saveCategories(context, list)
+          if (GoogleSheetSyncService.getSavedUrl(context).isNotBlank()) {
+            lifecycleScope.launch {
+              GoogleSheetSyncService.pushCategoriesToRemote(context, list)
+            }
+          }
+        }
+      } catch (_: Exception) {}
+    }
+
     /**
-     * Déclenche une vérification et synchronisation automatique avec le Google Sheet
-     * à chaque ouverture de l'application Android.
+     * Exporte un fichier (JSON ou CSV) directement dans le dossier Téléchargements (Downloads)
+     * via MediaStore (API 29+) ou stockage public (API 24-28), avec option de partage Android.
      */
+    @JavascriptInterface
+    fun exportFileToDownloads(filename: String, mimeType: String, content: String, openShare: Boolean): String {
+      return try {
+        val safeName = filename.replace(Regex("[^a-zA-Z0-9._-]"), "_")
+        var savedUri: Uri? = null
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+          val resolver = context.contentResolver
+          val values = ContentValues().apply {
+            put(MediaStore.Downloads.DISPLAY_NAME, safeName)
+            put(MediaStore.Downloads.MIME_TYPE, mimeType)
+            put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS)
+            put(MediaStore.Downloads.IS_PENDING, 1)
+          }
+          val uri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
+            ?: throw IllegalStateException("Impossible de créer le fichier dans Téléchargements.")
+          resolver.openOutputStream(uri)?.use { out ->
+            out.write(content.toByteArray(Charsets.UTF_8))
+            out.flush()
+          } ?: throw IllegalStateException("Flux d'écriture indisponible.")
+          values.clear()
+          values.put(MediaStore.Downloads.IS_PENDING, 0)
+          resolver.update(uri, values, null, null)
+          savedUri = uri
+        } else {
+          @Suppress("DEPRECATION")
+          val dir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
+          if (!dir.exists()) dir.mkdirs()
+          val outFile = File(dir, safeName)
+          FileOutputStream(outFile).use { fos ->
+            fos.write(content.toByteArray(Charsets.UTF_8))
+            fos.flush()
+          }
+          savedUri = Uri.fromFile(outFile)
+        }
+
+        if (openShare && savedUri != null) {
+          runOnUiThread {
+            try {
+              val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                type = mimeType
+                putExtra(Intent.EXTRA_STREAM, savedUri)
+                putExtra(Intent.EXTRA_SUBJECT, safeName)
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+              }
+              startActivity(Intent.createChooser(shareIntent, "Partager $safeName"))
+            } catch (_: Exception) {}
+          }
+        }
+
+        JSONObject().apply {
+          put("ok", true)
+          put("filename", safeName)
+          put("uri", savedUri?.toString() ?: "")
+        }.toString()
+      } catch (e: Exception) {
+        JSONObject().apply {
+          put("ok", false)
+          put("error", e.message ?: "Échec de l'export.")
+        }.toString()
+      }
+    }
+
     @JavascriptInterface
     fun triggerAutoSyncOnOpen() {
       val savedUrl = GoogleSheetSyncService.getSavedUrl(context)
       if (savedUrl.isBlank()) {
-        notifyWebSyncCompleted(false, "", false, "AUTO_OPEN")
+        notifyWebSyncCompleted(false, "", false, "LOCAL_ONLY")
         return
       }
       lifecycleScope.launch {
@@ -240,13 +355,14 @@ class MainActivity : ComponentActivity() {
       }
     }
 
-    /**
-     * Enregistre le lien de l'application Web (/exec) ou du Google Sheet depuis la fenêtre Paramètres
-     * et lance immédiatement la synchronisation.
-     */
     @JavascriptInterface
     fun saveUrlAndRunSync(url: String, mode: String) {
       val cleanUrl = url.trim()
+      val err = GoogleSheetSyncService.validateSyncUrl(cleanUrl)
+      if (err != null) {
+        notifyWebSyncCompleted(false, err, false, mode)
+        return
+      }
       GoogleSheetSyncService.saveUrl(context, cleanUrl)
       PeriodicSyncJobService.scheduleOrCancel24hSync(context, cleanUrl.isNotBlank())
 
@@ -257,45 +373,30 @@ class MainActivity : ComponentActivity() {
     }
 
     /**
-     * À chaque ajout ou modification d'un jeu dans l'application Android :
-     * 1. Enregistre immédiatement dans la base SQLite interne (avec enrichissement auto si besoin).
-     * 2. Lance immédiatement une synchronisation avec le Google Sheet pour mettre à jour l'application Web.
+     * Enregistrement NON-BLOQUANT (sans runBlocking) :
+     * 1. Enregistre immédiatement dans SQLite avec le titre exact saisi par l'utilisateur.
+     * 2. Enrichit les métadonnées manquantes en tâche de fond (sans écraser le titre si pertinence < 85).
+     * 3. Synchronise ensuite avec Google Sheets si une URL est configurée.
      */
     @JavascriptInterface
     fun upsertGameAndSync(payloadJson: String): String {
       val obj = JSONObject(payloadJson)
       val rawId = obj.optString("id", "").trim()
-      var title = obj.optString("title", "").trim()
+      val userTitle = obj.optString("title", "").trim()
       val category = obj.optString("category", DEFAULT_CATEGORIES[0]).ifBlank { DEFAULT_CATEGORIES[0] }
       val status = obj.optString("status", DEFAULT_STATUSES[0]).ifBlank { DEFAULT_STATUSES[0] }
-      var coverUrl = obj.optString("coverUrl", "").trim()
-      var synopsis = obj.optString("synopsis", "").trim()
-      var releaseYear = obj.optString("releaseYear", "").trim().ifBlank { "N/A" }
-      var platforms = obj.optString("platforms", "").trim().ifBlank { "Non spécifié" }
+      val coverUrl = obj.optString("coverUrl", "").trim()
+      val synopsis = obj.optString("synopsis", "").trim()
+      val releaseYear = obj.optString("releaseYear", "").trim().ifBlank { "N/A" }
+      val platforms = obj.optString("platforms", "").trim().ifBlank { "Non spécifié" }
       val rating = obj.optInt("rating", 0).coerceIn(0, 5)
       val notes = obj.optString("notes", "").trim()
-
-      // Si pas de jaquette pré-remplie, enrichir automatiquement
-      if (coverUrl.isEmpty() || coverUrl.contains("placehold.co")) {
-        try {
-          val best = runBlocking(Dispatchers.IO) {
-            GameMetadataService.searchCandidates(title).firstOrNull()
-          }
-          if (best != null) {
-            title = best.title.ifBlank { title }
-            if (coverUrl.isEmpty() || coverUrl.contains("placehold.co")) coverUrl = best.coverUrl
-            if (synopsis.isEmpty()) synopsis = best.synopsis
-            if (releaseYear == "N/A" && best.releaseYear.isNotBlank()) releaseYear = best.releaseYear
-            if (platforms == "Non spécifié" && best.platforms.isNotBlank()) platforms = best.platforms
-          }
-        } catch (_: Exception) {}
-      }
 
       val now = GameDatabaseHelper.nowIso()
       val existing = if (rawId.isNotEmpty()) db.getAllGames().find { it.id == rawId } else null
       val finalGame = GameItem(
         id = rawId.ifBlank { UUID.randomUUID().toString() },
-        title = title,
+        title = userTitle,
         category = category,
         status = status,
         coverUrl = coverUrl,
@@ -311,23 +412,55 @@ class MainActivity : ComponentActivity() {
 
       db.upsertGame(finalGame, markDirty = true)
 
-      // Synchroniser immédiatement avec le Google Sheet en tâche de fond
+      // Persister localement toute nouvelle catégorie immédiatement
+      val cats = GoogleSheetSyncService.getCategories(context).toMutableList()
+      if (category.isNotBlank() && cats.none { it.equals(category, ignoreCase = true) }) {
+        cats.add(category)
+        GoogleSheetSyncService.saveCategories(context, cats)
+      }
+
+      val needsEnrich = coverUrl.isEmpty() || coverUrl.contains("placehold.co") || synopsis.isEmpty()
       val savedUrl = GoogleSheetSyncService.getSavedUrl(context)
-      if (savedUrl.isNotBlank()) {
-        lifecycleScope.launch {
+
+      lifecycleScope.launch {
+        var current = finalGame
+        if (needsEnrich && userTitle.isNotBlank()) {
+          try {
+            val best = withContext(Dispatchers.IO) {
+              GameMetadataService.searchCandidates(userTitle).firstOrNull()
+            }
+            if (best != null) {
+              val sim = GameMetadataService.computeTitleSimilarity(userTitle, best.title)
+              if (sim >= 55) {
+                val safeTitle = if (sim >= 85 && best.title.isNotBlank()) best.title else current.title
+                val enrichedGame = current.copy(
+                  title = safeTitle,
+                  coverUrl = if (current.coverUrl.isEmpty() || current.coverUrl.contains("placehold.co")) best.coverUrl else current.coverUrl,
+                  synopsis = if (current.synopsis.isEmpty()) best.synopsis else current.synopsis,
+                  releaseYear = if (current.releaseYear == "N/A" && best.releaseYear.isNotBlank()) best.releaseYear else current.releaseYear,
+                  platforms = if (current.platforms == "Non spécifié" && best.platforms.isNotBlank()) best.platforms else current.platforms,
+                  updatedAt = GameDatabaseHelper.nowIso()
+                )
+                db.upsertGame(enrichedGame, markDirty = true)
+                current = enrichedGame
+              }
+            }
+          } catch (_: Exception) {}
+        }
+
+        if (savedUrl.isNotBlank()) {
           val res = GoogleSheetSyncService.performSync(context, savedUrl, mode = "PUSH_CHANGE")
           notifyWebSyncCompleted(res.success, res.message, res.hasChanges, "PUSH_CHANGE")
+        } else if (current != finalGame) {
+          notifyWebSyncCompleted(true, "", true, "LOCAL_ENRICHED")
+        } else {
+          notifyWebSyncCompleted(true, "", false, "LOCAL_ONLY")
         }
       }
 
       return gameToJsonObject(finalGame).toString()
     }
 
-    /**
-     * À chaque changement de statut / case cochée dans l'application Android :
-     * 1. Met à jour la base SQLite interne.
-     * 2. Synchronise immédiatement avec le Google Sheet.
-     */
     @JavascriptInterface
     fun updateStatusAndSync(gameId: String, newStatus: String) {
       db.updateStatus(gameId, newStatus)
@@ -337,14 +470,11 @@ class MainActivity : ComponentActivity() {
           val res = GoogleSheetSyncService.performSync(context, savedUrl, mode = "PUSH_CHANGE")
           notifyWebSyncCompleted(res.success, res.message, res.hasChanges, "PUSH_CHANGE")
         }
+      } else {
+        notifyWebSyncCompleted(true, "", false, "LOCAL_ONLY")
       }
     }
 
-    /**
-     * À chaque suppression d'un jeu dans l'application Android :
-     * 1. Supprime de la base SQLite interne.
-     * 2. Synchronise immédiatement avec le Google Sheet.
-     */
     @JavascriptInterface
     fun deleteGameAndSync(gameId: String) {
       db.deleteGame(gameId, recordDeletionForSync = true)
@@ -354,12 +484,56 @@ class MainActivity : ComponentActivity() {
           val res = GoogleSheetSyncService.performSync(context, savedUrl, mode = "PUSH_CHANGE")
           notifyWebSyncCompleted(res.success, res.message, res.hasChanges, "PUSH_CHANGE")
         }
+      } else {
+        notifyWebSyncCompleted(true, "", false, "LOCAL_ONLY")
       }
     }
 
-    /**
-     * Recherche approximative multi-sources (Wikipedia FR/EN + Wikidata + Steam)
-     */
+    @JavascriptInterface
+    fun batchUpdateAndSync(payloadJson: String) {
+      try {
+        val obj = JSONObject(payloadJson)
+        val mode = obj.optString("mode", "")
+        val idsArr = obj.optJSONArray("ids") ?: return
+        val ids = mutableListOf<String>()
+        for (i in 0 until idsArr.length()) {
+          val id = idsArr.optString(i, "").trim()
+          if (id.isNotEmpty()) ids.add(id)
+        }
+        if (ids.isEmpty()) return
+
+        val targetStatus = obj.optString("status", "").trim()
+        val targetCategory = obj.optString("category", "").trim()
+
+        if (mode == "delete") {
+          ids.forEach { db.deleteGame(it, recordDeletionForSync = true) }
+        } else if (mode == "status" && targetStatus.isNotEmpty()) {
+          ids.forEach { db.updateStatus(it, targetStatus) }
+        } else if (mode == "category" && targetCategory.isNotEmpty()) {
+          val all = db.getAllGames().associateBy { it.id }
+          ids.forEach { id ->
+            all[id]?.let { db.upsertGame(it.copy(category = targetCategory, updatedAt = GameDatabaseHelper.nowIso()), markDirty = true) }
+          }
+        }
+
+        val savedUrl = GoogleSheetSyncService.getSavedUrl(context)
+        if (savedUrl.isNotBlank()) {
+          lifecycleScope.launch {
+            val res = GoogleSheetSyncService.pushBatchToRemote(
+              context,
+              mode,
+              ids,
+              status = targetStatus.ifEmpty { null },
+              category = targetCategory.ifEmpty { null }
+            )
+            notifyWebSyncCompleted(res.success, res.message, res.hasChanges, res.mode)
+          }
+        } else {
+          notifyWebSyncCompleted(true, "", false, "LOCAL_ONLY")
+        }
+      } catch (_: Exception) {}
+    }
+
     @JavascriptInterface
     fun searchCandidatesAsync(query: String) {
       lifecycleScope.launch {

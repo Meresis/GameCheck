@@ -6,41 +6,11 @@
   <meta name="theme-color" content="#070913" />
   <title>GameCheck — Ma Collection Gaming</title>
 
-  <!-- Tailwind CSS via CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Tailwind CSS statique embarqué (100% hors-ligne) -->
+  <link rel="stylesheet" href="tailwind.min.css" />
 
-  <!-- Google Fonts : Outfit & Plus Jakarta Sans -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-
-  <!-- Lucide Icons -->
-  <script src="https://unpkg.com/lucide@latest"></script>
-
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            display: ['Outfit', 'sans-serif'],
-            sans: ['Plus Jakarta Sans', 'sans-serif'],
-          },
-          colors: {
-            obsidian: '#070913',
-            surface: '#0f1424',
-            neon: {
-              purple: '#8b5cf6',
-              cyan: '#06b6d4',
-              emerald: '#10b981',
-              amber: '#f59e0b',
-              rose: '#f43f5e'
-            }
-          }
-        }
-      }
-    };
-  </script>
+  <!-- Lucide Icons local (100% hors-ligne) -->
+  <script src="lucide.min.js"></script>
 
   <style>
     :root {
@@ -50,6 +20,10 @@
     select option {
       background-color: #0f172a;
       color: #f8fafc;
+    }
+
+    html, body {
+      overflow-x: clip;
     }
 
     body {
@@ -224,7 +198,9 @@
         width: 100%;
       }
       .filters-panel #sortSelect {
-        flex: 1;
+        flex: 1 1 0%;
+        min-width: 0;
+        width: 0;
         min-height: 38px;
       }
 
@@ -367,7 +343,7 @@
   <!-- TOP NAVIGATION BAR -->
   <header class="app-header sticky top-0 z-30 glass-panel border-b border-white/10">
     <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2.5 sm:py-0 sm:h-20 flex flex-wrap sm:flex-nowrap items-center justify-between gap-x-3 gap-y-2.5 sm:gap-4">
-      <div class="flex items-center gap-2.5 sm:gap-3.5 order-1 min-w-0">
+      <div class="flex items-center gap-2.5 sm:gap-3.5 order-1 sm:order-none min-w-0">
         <div class="w-9 h-9 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl bg-gradient-to-br from-violet-600 via-indigo-600 to-cyan-500 flex items-center justify-center shadow-lg shadow-violet-500/30 ring-1 ring-white/20 shrink-0">
           <i data-lucide="gamepad-2" class="w-5 h-5 sm:w-6 sm:h-6 text-white"></i>
         </div>
@@ -552,26 +528,26 @@
           </button>
         </div>
 
-        <div class="flex items-center gap-2.5 ml-auto">
+        <div class="flex items-center gap-2 sm:gap-2.5 ml-auto w-full sm:w-auto min-w-0">
           <button
             id="mobileViewToggle"
             onclick="setViewMode(state.viewMode === 'grid' ? 'list' : 'grid')"
             class="sm:hidden inline-flex items-center justify-center gap-1.5 h-[38px] px-3 rounded-xl text-xs font-semibold bg-slate-900/90 text-slate-200 border border-white/10 active:scale-95 transition shrink-0"
             title="Changer l'affichage"
           >
-            <i data-lucide="list" class="w-4 h-4 text-emerald-400"></i>
+            <i data-lucide="list" class="w-4 h-4 text-emerald-400 shrink-0"></i>
             <span>Liste</span>
           </button>
           <select
             id="sortSelect"
             onchange="handleSortChange(this.value)"
-            class="bg-slate-900/90 border border-white/10 rounded-xl px-3 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-violet-500"
+            class="min-w-0 w-0 flex-1 sm:w-auto sm:flex-none bg-slate-900/90 border border-white/10 rounded-xl px-2.5 sm:px-3 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-violet-500"
           >
-            <option value="recent">Tri : Ajout récent</option>
-            <option value="alpha">Tri : Ordre A → Z</option>
-            <option value="year_desc">Tri : Année (Récent → Ancien)</option>
-            <option value="year_asc">Tri : Année (Ancien → Récent)</option>
-            <option value="rating">Tri : Meilleure note</option>
+            <option value="recent">Tri : Récent</option>
+            <option value="alpha">Tri : A → Z</option>
+            <option value="year_desc">Tri : Année ↓</option>
+            <option value="year_asc">Tri : Année ↑</option>
+            <option value="rating">Tri : Note ↓</option>
           </select>
 
           <button
@@ -1066,20 +1042,25 @@
 
           <div class="pt-3 border-t border-white/10 space-y-2">
             <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Outils & Sauvegarde locale</p>
-            <div class="grid grid-cols-3 gap-2">
-              <button type="button" onclick="closeSettingsModal(); openCategoriesModal();" class="py-2 px-2.5 rounded-xl text-[11px] font-semibold bg-white/5 hover:bg-white/10 text-slate-200 border border-white/10 flex items-center justify-center gap-1.5 transition">
-                <i data-lucide="folder-plus" class="w-3.5 h-3.5 text-violet-400"></i>
-                <span>Listes</span>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" onclick="closeSettingsModal(); openCategoriesModal();" class="py-2.5 px-2.5 rounded-xl text-[11px] font-semibold bg-white/5 hover:bg-white/10 text-slate-200 border border-white/10 flex items-center justify-center gap-1.5 transition">
+                <i data-lucide="folder-plus" class="w-3.5 h-3.5 text-violet-400 shrink-0"></i>
+                <span>Gérer les listes</span>
               </button>
-              <button type="button" onclick="exportCollection('json')" class="py-2 px-2.5 rounded-xl text-[11px] font-semibold bg-white/5 hover:bg-white/10 text-slate-200 border border-white/10 flex items-center justify-center gap-1.5 transition">
-                <i data-lucide="file-json" class="w-3.5 h-3.5 text-cyan-400"></i>
+              <button type="button" onclick="triggerImportJson()" class="py-2.5 px-2.5 rounded-xl text-[11px] font-semibold bg-white/5 hover:bg-white/10 text-slate-200 border border-white/10 flex items-center justify-center gap-1.5 transition">
+                <i data-lucide="upload" class="w-3.5 h-3.5 text-amber-400 shrink-0"></i>
+                <span>Import JSON</span>
+              </button>
+              <button type="button" onclick="exportCollection('json')" class="py-2.5 px-2.5 rounded-xl text-[11px] font-semibold bg-white/5 hover:bg-white/10 text-slate-200 border border-white/10 flex items-center justify-center gap-1.5 transition">
+                <i data-lucide="file-json" class="w-3.5 h-3.5 text-cyan-400 shrink-0"></i>
                 <span>Export JSON</span>
               </button>
-              <button type="button" onclick="exportCollection('csv')" class="py-2 px-2.5 rounded-xl text-[11px] font-semibold bg-white/5 hover:bg-white/10 text-slate-200 border border-white/10 flex items-center justify-center gap-1.5 transition">
-                <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 text-emerald-400"></i>
+              <button type="button" onclick="exportCollection('csv')" class="py-2.5 px-2.5 rounded-xl text-[11px] font-semibold bg-white/5 hover:bg-white/10 text-slate-200 border border-white/10 flex items-center justify-center gap-1.5 transition">
+                <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 text-emerald-400 shrink-0"></i>
                 <span>Export CSV</span>
               </button>
             </div>
+            <input id="importJsonInput" type="file" accept=".json,application/json" class="hidden" onchange="handleImportJsonFile(event)" />
           </div>
         </div>
       </div>
@@ -1226,8 +1207,20 @@
       return typeof window.AndroidBridge !== 'undefined';
     }
 
+    function hasRemoteSyncConfigured() {
+      return Boolean(state.webAppUrl && state.webAppUrl.trim().length > 0);
+    }
+
+    function safeCreateIcons() {
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        try {
+          window.safeCreateIcons();
+        } catch (e) {}
+      }
+    }
+
     document.addEventListener('DOMContentLoaded', function() {
-      lucide.createIcons();
+      safeCreateIcons();
       populateCategorySelect();
       renderCategoryTabs();
       renderStatusPills();
@@ -1322,19 +1315,24 @@
       renderAll();
       refreshSettingsModalStats();
 
-      if (resultObj.success) {
+      if (resultObj.mode === 'LOCAL_ONLY' || resultObj.mode === 'LOCAL_ENRICHED') {
+        setSyncIndicatorState('local');
+        if (resultObj.mode === 'LOCAL_ENRICHED' && resultObj.hasChanges) {
+          showToast('Métadonnées et jaquette complétées automatiquement !', 'info');
+        }
+      } else if (resultObj.success) {
         setSyncIndicatorState('synced');
         if (resultObj.mode === 'AUTO_OPEN') {
           if (resultObj.hasChanges) {
-            showToast('🔄 Synchronisation auto : collection mise à jour depuis le Google Sheet !', 'success');
+            showToast('🔄 Synchronisation auto : collection mise à jour depuis Google Sheets !', 'success');
           }
         } else if (resultObj.mode === 'PUSH_CHANGE') {
-          showToast('☁️ Synchronisé avec le Google Sheet !', 'success');
+          showToast('☁️ Synchronisé avec Google Sheets !', 'success');
         } else if (resultObj.message) {
           showToast(resultObj.message, 'success');
         }
       } else {
-        setSyncIndicatorState('warning');
+        setSyncIndicatorState(hasRemoteSyncConfigured() ? 'warning' : 'local');
         if (resultObj.mode !== 'AUTO_OPEN' && resultObj.message) {
           showToast(resultObj.message, 'error');
         }
@@ -1343,15 +1341,22 @@
 
     function setSyncIndicatorState(status) {
       const dot = document.getElementById('syncStatusDot');
+      const btn = document.getElementById('settingsSyncBtn');
       if (!dot) return;
       if (status === 'syncing') {
-        dot.className = 'w-2 h-2 rounded-full bg-cyan-400 animate-ping';
+        dot.className = 'w-2 h-2 rounded-full bg-cyan-400 animate-ping shrink-0';
+        if (btn) btn.title = 'Synchronisation en cours…';
       } else if (status === 'synced') {
-        dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-400 shrink-0';
+        if (btn) btn.title = 'Synchronisé avec Google Sheets';
+      } else if (status === 'local') {
+        dot.className = 'w-2 h-2 rounded-full bg-slate-400 shrink-0';
+        if (btn) btn.title = 'Mode local uniquement (cliquez pour lier Google Sheets)';
       } else if (status === 'warning') {
-        dot.className = 'w-2 h-2 rounded-full bg-amber-400';
+        dot.className = 'w-2 h-2 rounded-full bg-amber-400 shrink-0';
+        if (btn) btn.title = 'Synchronisation en attente ou erreur';
       } else {
-        dot.className = 'w-2 h-2 rounded-full bg-slate-400';
+        dot.className = 'w-2 h-2 rounded-full bg-slate-400 shrink-0';
       }
     }
 
@@ -1398,7 +1403,7 @@
           setSyncIndicatorState('syncing');
           window.AndroidBridge.triggerAutoSyncOnOpen();
         } else {
-          setSyncIndicatorState('warning');
+          setSyncIndicatorState('local');
         }
       } else {
         setLoading(false);
@@ -1411,7 +1416,7 @@
       renderCategoryTabs();
       renderStatusPills();
       renderGames();
-      lucide.createIcons();
+      safeCreateIcons();
     }
 
     function updateStats() {
@@ -1771,7 +1776,8 @@
           })
           .updateGame({ id: gameId, status: newStatus });
       } else if (isAndroidApk()) {
-        setSyncIndicatorState('syncing');
+        if (hasRemoteSyncConfigured()) setSyncIndicatorState('syncing');
+        else setSyncIndicatorState('local');
         showToast('« ' + game.title + ' » passé en ' + newStatus, 'success');
         window.AndroidBridge.updateStatusAndSync(gameId, newStatus);
       }
@@ -1818,7 +1824,7 @@
 
       modal.classList.remove('hidden');
       modal.classList.add('flex');
-      lucide.createIcons();
+      safeCreateIcons();
     }
 
     function closeGameModal() {
@@ -1833,7 +1839,7 @@
         btn.disabled = false;
         btn.innerHTML = '<i data-lucide="search-check" class="w-4 h-4 text-violet-300"></i><span>Chercher & Auto-remplir</span>';
       }
-      lucide.createIcons();
+      safeCreateIcons();
 
       const list = Array.isArray(candidatesList) ? candidatesList : [];
       state.lastCandidates = list;
@@ -1849,7 +1855,7 @@
       if (list.length > 1) {
         renderCandidatesList();
         document.getElementById('candidatesPanel').classList.remove('hidden');
-        lucide.createIcons();
+        safeCreateIcons();
         showToast(list.length + ' possibilités trouvées ! Cliquez sur celle de votre choix.', 'success');
       } else {
         hideCandidatesPanel();
@@ -1873,14 +1879,14 @@
       const originalHtml = btn.innerHTML;
       btn.disabled = true;
       btn.innerHTML = '<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>Recherche...</span>';
-      lucide.createIcons();
+      safeCreateIcons();
 
       if (typeof google !== 'undefined' && google.script && google.script.run) {
         google.script.run
           .withSuccessHandler(function(res) {
             btn.disabled = false;
             btn.innerHTML = originalHtml;
-            lucide.createIcons();
+            safeCreateIcons();
 
             const list = (res && res.candidates) ? res.candidates : [];
             window.onAndroidCandidatesFound(list, query);
@@ -1888,7 +1894,7 @@
           .withFailureHandler(function(err) {
             btn.disabled = false;
             btn.innerHTML = originalHtml;
-            lucide.createIcons();
+            safeCreateIcons();
             showToast('Erreur de recherche : ' + err.message, 'error');
           })
           .searchGameCandidates(query);
@@ -1989,7 +1995,7 @@
       const originalHtml = submitBtn.innerHTML;
       submitBtn.disabled = true;
       submitBtn.innerHTML = '<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>Enregistrement...</span>';
-      lucide.createIcons();
+      safeCreateIcons();
 
       if (typeof google !== 'undefined' && google.script && google.script.run) {
         if (id) {
@@ -2006,7 +2012,7 @@
             .withFailureHandler(function(err) {
               submitBtn.disabled = false;
               submitBtn.innerHTML = originalHtml;
-              lucide.createIcons();
+              safeCreateIcons();
               showToast('Erreur : ' + err.message, 'error');
             })
             .updateGame(payload);
@@ -2023,20 +2029,22 @@
             .withFailureHandler(function(err) {
               submitBtn.disabled = false;
               submitBtn.innerHTML = originalHtml;
-              lucide.createIcons();
+              safeCreateIcons();
               showToast('Erreur : ' + err.message, 'error');
             })
             .addGame(payload);
         }
       } else if (isAndroidApk()) {
-        // Enregistrement immédiat dans la base SQLite interne + Synchronisation automatique avec le Google Sheet
-        setSyncIndicatorState('syncing');
+        const synced = hasRemoteSyncConfigured();
+        setSyncIndicatorState(synced ? 'syncing' : 'local');
         const savedJson = window.AndroidBridge.upsertGameAndSync(JSON.stringify(payload));
         submitBtn.disabled = false;
         submitBtn.innerHTML = originalHtml;
+        let finalTitle = payload.title;
         if (savedJson) {
           try {
             const savedGame = JSON.parse(savedJson);
+            if (savedGame && savedGame.title) finalTitle = savedGame.title;
             if (id) {
               const idx = state.games.findIndex(function(g) { return g.id === id; });
               if (idx !== -1) state.games[idx] = savedGame;
@@ -2047,7 +2055,8 @@
         }
         closeGameModal();
         renderAll();
-        showToast(id ? '« ' + payload.title + ' » mis à jour et synchronisé !' : '« ' + payload.title + ' » ajouté et synchronisé !', 'success');
+        const suffix = synced ? ' et en cours de synchro…' : ' sur l\'appareil !';
+        showToast((id ? '« ' + finalTitle + ' » mis à jour' : '« ' + finalTitle + ' » enregistré') + suffix, 'success');
       }
     }
 
@@ -2072,9 +2081,10 @@
           })
           .deleteGame(gameId);
       } else if (isAndroidApk()) {
-        setSyncIndicatorState('syncing');
+        const synced = hasRemoteSyncConfigured();
+        setSyncIndicatorState(synced ? 'syncing' : 'local');
         window.AndroidBridge.deleteGameAndSync(gameId);
-        showToast('« ' + game.title + ' » supprimé et synchronisé.', 'info');
+        showToast('« ' + game.title + ' » supprimé' + (synced ? ' et synchronisé.' : ' sur l\'appareil.'), 'info');
       }
     }
 
@@ -2083,7 +2093,7 @@
       refreshSettingsModalStats();
       modal.classList.remove('hidden');
       modal.classList.add('flex');
-      lucide.createIcons();
+      safeCreateIcons();
     }
 
     function closeSettingsModal() {
@@ -2141,7 +2151,7 @@
         if (saveBtn) {
           saveBtn.disabled = true;
           saveBtn.innerHTML = '<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>Synchronisation en cours...</span>';
-          lucide.createIcons();
+          safeCreateIcons();
         }
         setSyncIndicatorState('syncing');
         window.AndroidBridge.saveUrlAndRunSync(url, mode || 'SYNC');
@@ -2222,7 +2232,7 @@
 
       modal.classList.remove('hidden');
       modal.classList.add('flex');
-      lucide.createIcons();
+      safeCreateIcons();
     }
 
     function closeDetailModal() {
@@ -2250,7 +2260,7 @@
         clearBtn.classList.add('hidden');
       }
       renderGames();
-      lucide.createIcons();
+      safeCreateIcons();
     }
 
     function clearSearch() {
@@ -2262,7 +2272,7 @@
     function handleSortChange(sortValue) {
       state.sortBy = sortValue;
       renderGames();
-      lucide.createIcons();
+      safeCreateIcons();
     }
 
     function setViewMode(mode) {
@@ -2287,7 +2297,7 @@
         }
       }
       renderGames();
-      lucide.createIcons();
+      safeCreateIcons();
     }
 
     function populateCategorySelect() {
@@ -2391,7 +2401,7 @@
       if (match) {
         textEl.textContent = 'Déjà dans votre collection : « ' + match.title + ' » (' + match.category + ' • ' + match.status + ')';
         banner.classList.remove('hidden');
-        lucide.createIcons();
+        safeCreateIcons();
       } else {
         banner.classList.add('hidden');
       }
@@ -2409,7 +2419,7 @@
       }
       updateBatchActionBar();
       renderGames();
-      lucide.createIcons();
+      safeCreateIcons();
     }
 
     function toggleGameSelection(gameId) {
@@ -2418,7 +2428,7 @@
       else state.selectedIds.splice(idx, 1);
       updateBatchActionBar();
       renderGames();
-      lucide.createIcons();
+      safeCreateIcons();
     }
 
     function selectAllVisibleGames() {
@@ -2436,14 +2446,14 @@
       }).map(function(g) { return g.id; });
       updateBatchActionBar();
       renderGames();
-      lucide.createIcons();
+      safeCreateIcons();
     }
 
     function clearBatchSelection() {
       state.selectedIds = [];
       updateBatchActionBar();
       renderGames();
-      lucide.createIcons();
+      safeCreateIcons();
     }
 
     function updateBatchActionBar() {
@@ -2504,18 +2514,26 @@
           })
           .batchUpdateGames({ mode: mode, ids: ids, status: targetStatus, category: targetCategory });
       } else if (isAndroidApk()) {
-        setSyncIndicatorState('syncing');
-        ids.forEach(function(id) {
-          if (mode === 'delete') {
-            window.AndroidBridge.deleteGameAndSync(id);
-          } else if (mode === 'status') {
-            window.AndroidBridge.updateStatusAndSync(id, targetStatus);
-          } else if (mode === 'category') {
-            const game = state.games.find(function(g) { return g.id === id; });
-            if (game) window.AndroidBridge.upsertGameAndSync(JSON.stringify(game));
-          }
-        });
-        showToast('Action par lot synchronisée (' + ids.length + ' jeu(x)) !', 'success');
+        const synced = hasRemoteSyncConfigured();
+        setSyncIndicatorState(synced ? 'syncing' : 'local');
+        if (typeof window.AndroidBridge.batchUpdateAndSync === 'function') {
+          window.AndroidBridge.batchUpdateAndSync(JSON.stringify({
+            mode: mode,
+            ids: ids,
+            status: targetStatus,
+            category: targetCategory
+          }));
+        } else {
+          ids.forEach(function(id) {
+            if (mode === 'delete') window.AndroidBridge.deleteGameAndSync(id);
+            else if (mode === 'status') window.AndroidBridge.updateStatusAndSync(id, targetStatus);
+            else if (mode === 'category') {
+              const game = state.games.find(function(g) { return g.id === id; });
+              if (game) window.AndroidBridge.upsertGameAndSync(JSON.stringify(game));
+            }
+          });
+        }
+        showToast('Action par lot appliquée (' + ids.length + ' jeu(x))' + (synced ? ' — synchro…' : ' sur l\'appareil.'), 'success');
       } else {
         showToast('Action par lot appliquée (' + ids.length + ' jeu(x)).', 'success');
       }
@@ -2529,7 +2547,7 @@
       if (actions) actions.classList.add('hidden');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
-      lucide.createIcons();
+      safeCreateIcons();
     }
 
     function closeRandomizerModal() {
@@ -2583,7 +2601,7 @@
           state.randomizerResult = pick;
           if (btn) btn.disabled = false;
           if (actions) actions.classList.remove('hidden');
-          lucide.createIcons();
+          safeCreateIcons();
         }
       }, 70);
     }
@@ -2712,7 +2730,7 @@
 
       modal.classList.remove('hidden');
       modal.classList.add('flex');
-      lucide.createIcons();
+      safeCreateIcons();
     }
 
     function closeAnalyticsModal() {
@@ -2727,7 +2745,7 @@
       renderCategoriesManager();
       modal.classList.remove('hidden');
       modal.classList.add('flex');
-      lucide.createIcons();
+      safeCreateIcons();
     }
 
     function closeCategoriesModal() {
@@ -2754,7 +2772,7 @@
           '</div>'
         );
       }).join('');
-      lucide.createIcons();
+      safeCreateIcons();
     }
 
     function addCustomCategory() {
@@ -2784,7 +2802,7 @@
           input.value = '';
           setTimeout(function() { input.focus(); }, 30);
         }
-        lucide.createIcons();
+        safeCreateIcons();
       } else {
         row.classList.add('hidden');
         if (input) input.value = '';
@@ -2807,7 +2825,7 @@
         state.categories.push(finalName);
         populateCategorySelect();
         renderCategoryTabs();
-        lucide.createIcons();
+        safeCreateIcons();
         persistCategories();
       } else {
         showToast('Catégorie « ' + finalName + ' » sélectionnée.', 'info');
@@ -2931,23 +2949,26 @@
             showToast('Erreur sauvegarde listes : ' + err.message, 'error');
           })
           .saveCategories(state.categories);
+      } else if (isAndroidApk() && typeof window.AndroidBridge.saveCategories === 'function') {
+        window.AndroidBridge.saveCategories(JSON.stringify(state.categories));
+        showToast(hasRemoteSyncConfigured() ? 'Liste mise à jour et synchronisée !' : 'Liste enregistrée sur l\'appareil !', 'success');
       } else {
         showToast('Liste mise à jour !', 'success');
       }
     }
 
-    // --- EXPORT & SAUVEGARDE LOCALE (JSON / CSV) ---
+    // --- EXPORT & IMPORT LOCAL (JSON / CSV) ---
     function exportCollection(format) {
       if (state.games.length === 0) {
         showToast('Aucun jeu à exporter.', 'info');
         return;
       }
       let content = '';
-      let mime = 'application/json;charset=utf-8';
+      let mime = 'application/json';
       let ext = 'json';
 
       if (format === 'csv') {
-        mime = 'text/csv;charset=utf-8';
+        mime = 'text/csv';
         ext = 'csv';
         const cols = ['title', 'category', 'status', 'releaseYear', 'platforms', 'rating', 'notes', 'coverUrl'];
         const csvEsc = function(v) { return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; };
@@ -2958,16 +2979,86 @@
         content = JSON.stringify({ version: APP_VERSION, exportedAt: new Date().toISOString(), categories: state.categories, games: state.games }, null, 2);
       }
 
-      const blob = new Blob([content], { type: mime });
+      const filename = 'GameCheck-backup-' + new Date().toISOString().slice(0, 10) + '.' + ext;
+
+      if (isAndroidApk() && typeof window.AndroidBridge.exportFileToDownloads === 'function') {
+        try {
+          const rawRes = window.AndroidBridge.exportFileToDownloads(filename, mime, content, false);
+          const res = JSON.parse(rawRes || '{}');
+          if (res.ok) {
+            showToast('Fichier enregistré dans Téléchargements : ' + (res.filename || filename), 'success');
+          } else {
+            showToast('Échec de l\'export : ' + (res.error || 'erreur inconnue'), 'error');
+          }
+        } catch (e) {
+          showToast('Échec de l\'export : ' + e.message, 'error');
+        }
+        return;
+      }
+
+      const blob = new Blob([content], { type: mime + ';charset=utf-8' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = 'GameCheck-backup-' + new Date().toISOString().slice(0, 10) + '.' + ext;
+      a.download = filename;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
       setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
       showToast('Export ' + ext.toUpperCase() + ' téléchargé (' + state.games.length + ' jeux) !', 'success');
+    }
+
+    function triggerImportJson() {
+      const inp = document.getElementById('importJsonInput');
+      if (inp) {
+        inp.value = '';
+        inp.click();
+      }
+    }
+
+    function handleImportJsonFile(event) {
+      const file = event && event.target && event.target.files ? event.target.files[0] : null;
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(ev) {
+        try {
+          const parsed = JSON.parse(String(ev.target.result || ''));
+          const importedGames = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.games) ? parsed.games : []);
+          const importedCats = Array.isArray(parsed.categories) ? parsed.categories : [];
+          if (importedGames.length === 0) {
+            showToast('Aucun jeu trouvé dans ce fichier JSON.', 'error');
+            return;
+          }
+          if (importedCats.length > 0) {
+            mergeAllCategories(importedCats);
+            persistCategories();
+          }
+          let added = 0;
+          importedGames.forEach(function(g) {
+            if (!g || !g.title) return;
+            const exists = state.games.some(function(ex) {
+              return (g.id && ex.id === g.id) || normalizeForMatch(ex.title) === normalizeForMatch(g.title);
+            });
+            if (!exists) {
+              if (isAndroidApk()) {
+                const savedJson = window.AndroidBridge.upsertGameAndSync(JSON.stringify(g));
+                if (savedJson) {
+                  try { state.games.unshift(JSON.parse(savedJson)); } catch (e) {}
+                }
+              } else {
+                state.games.unshift(g);
+              }
+              added++;
+            }
+          });
+          renderAll();
+          closeSettingsModal();
+          showToast(added + ' jeu(x) importé(s) depuis le fichier JSON !', 'success');
+        } catch (err) {
+          showToast('Fichier JSON invalide : ' + err.message, 'error');
+        }
+      };
+      reader.readAsText(file, 'UTF-8');
     }
 
     function escapeHtml(str) {
