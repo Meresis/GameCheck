@@ -1,9 +1,11 @@
 package com.gamecheck.app
 
 import android.annotation.SuppressLint
+import android.content.ClipboardManager
 import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
+import android.content.res.Configuration
 import android.graphics.Color
 import android.net.Uri
 import android.os.Build
@@ -22,7 +24,11 @@ import android.webkit.WebViewClient
 import android.widget.FrameLayout
 import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
+import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.lifecycleScope
 import com.gamecheck.app.data.GameDatabaseHelper
 import com.gamecheck.app.model.DEFAULT_CATEGORIES
@@ -42,6 +48,7 @@ import java.util.UUID
 
 class MainActivity : ComponentActivity() {
 
+  private lateinit var rootLayout: FrameLayout
   private lateinit var webView: WebView
   private var isFirstResume = true
   private var filePathCallback: ValueCallback<Array<Uri>>? = null
@@ -54,25 +61,46 @@ class MainActivity : ComponentActivity() {
     }
   }
 
+  private fun isSystemNightMode(config: Configuration = resources.configuration): Boolean {
+    return (config.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+  }
+
+  private fun applySystemBarAppearance(isDark: Boolean) {
+    val bgColor = if (isDark) Color.parseColor("#060913") else Color.parseColor("#F1F5F9")
+    if (::rootLayout.isInitialized) rootLayout.setBackgroundColor(bgColor)
+    if (::webView.isInitialized) webView.setBackgroundColor(bgColor)
+    val controller = WindowCompat.getInsetsController(window, window.decorView)
+    controller.isAppearanceLightStatusBars = !isDark
+    controller.isAppearanceLightNavigationBars = !isDark
+  }
+
+  private fun applyFontScale(config: Configuration = resources.configuration) {
+    if (!::webView.isInitialized) return
+    val zoom = (config.fontScale * 100f).toInt().coerceIn(85, 200)
+    webView.settings.textZoom = zoom
+  }
+
   @SuppressLint("SetJavaScriptEnabled")
   override fun onCreate(savedInstanceState: Bundle?) {
+    enableEdgeToEdge()
     super.onCreate(savedInstanceState)
-
-    @Suppress("DEPRECATION")
-    window.statusBarColor = Color.parseColor("#060913")
-    @Suppress("DEPRECATION")
-    window.navigationBarColor = Color.parseColor("#060913")
 
     // Planifier la synchronisation périodique 24h en tâche de fond si une URL est configurée
     val hasUrl = GoogleSheetSyncService.getSavedUrl(this).isNotBlank()
     PeriodicSyncJobService.scheduleOrCancel24hSync(this, hasUrl)
 
-    val rootLayout = FrameLayout(this).apply {
+    rootLayout = FrameLayout(this).apply {
       setBackgroundColor(Color.parseColor("#060913"))
       layoutParams = ViewGroup.LayoutParams(
         ViewGroup.LayoutParams.MATCH_PARENT,
         ViewGroup.LayoutParams.MATCH_PARENT
       )
+    }
+
+    ViewCompat.setOnApplyWindowInsetsListener(rootLayout) { view, insets ->
+      val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.ime())
+      view.setPadding(bars.left, bars.top, bars.right, bars.bottom)
+      insets
     }
 
     webView = WebView(this).apply {
@@ -93,13 +121,13 @@ class MainActivity : ComponentActivity() {
         @Suppress("DEPRECATION")
         allowUniversalAccessFromFileURLs = false
         @Suppress("DEPRECATION")
-        allowFileAccessFromFileURLs = true
+        allowFileAccessFromFileURLs = false
         useWideViewPort = true
         loadWithOverviewMode = true
         builtInZoomControls = false
         displayZoomControls = false
-        setSupportZoom(false)
-        textZoom = 100
+        setSupportZoom(true)
+        textZoom = (resources.configuration.fontScale * 100f).toInt().coerceIn(85, 200)
         mixedContentMode = WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE
         cacheMode = WebSettings.LOAD_DEFAULT
       }
@@ -144,6 +172,7 @@ class MainActivity : ComponentActivity() {
 
     rootLayout.addView(webView)
     setContentView(rootLayout)
+    applySystemBarAppearance(isSystemNightMode())
 
     // Charger l'application Web exacte (Index.html) embarquée dans l'APK
     webView.loadUrl("file:///android_asset/index.html")
@@ -161,6 +190,18 @@ class MainActivity : ComponentActivity() {
         }
       }
     })
+  }
+
+  override fun onConfigurationChanged(newConfig: Configuration) {
+    super.onConfigurationChanged(newConfig)
+    applyFontScale(newConfig)
+    val dark = isSystemNightMode(newConfig)
+    if (::webView.isInitialized) {
+      webView.evaluateJavascript(
+        "if(typeof window.onAndroidSystemThemeChanged === 'function'){ window.onAndroidSystemThemeChanged(${if (dark) "true" else "false"}); }",
+        null
+      )
+    }
   }
 
   override fun onResume() {
@@ -244,6 +285,49 @@ class MainActivity : ComponentActivity() {
         put("categories", catArr)
         put("savedUrl", savedUrl)
       }.toString()
+    }
+
+    @JavascriptInterface
+    fun getClipboardText(): String {
+      return try {
+        val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+        val clip = cm?.primaryClip
+        if (clip != null && clip.itemCount > 0) {
+          clip.getItemAt(0).coerceToText(context)?.toString()?.trim() ?: ""
+        } else {
+          ""
+        }
+      } catch (_: Exception) {
+        ""
+      }
+    }
+
+    @JavascriptInterface
+    fun isSystemDarkMode(): Boolean {
+      return isSystemNightMode()
+    }
+
+    @JavascriptInterface
+    fun setNativeSystemBarTheme(isDark: Boolean) {
+      runOnUiThread {
+        applySystemBarAppearance(isDark)
+      }
+    }
+
+    @JavascriptInterface
+    fun updateRatingAndSync(gameId: String, newRating: Int) {
+      val clamped = newRating.coerceIn(0, 5)
+      val existing = db.getAllGames().find { it.id == gameId } ?: return
+      db.upsertGame(existing.copy(rating = clamped, updatedAt = GameDatabaseHelper.nowIso()), markDirty = true)
+      val savedUrl = GoogleSheetSyncService.getSavedUrl(context)
+      if (savedUrl.isNotBlank()) {
+        lifecycleScope.launch {
+          val res = GoogleSheetSyncService.performSync(context, savedUrl, mode = "PUSH_CHANGE")
+          notifyWebSyncCompleted(res.success, res.message, res.hasChanges, "PUSH_CHANGE")
+        }
+      } else {
+        notifyWebSyncCompleted(true, "", false, "LOCAL_ONLY")
+      }
     }
 
     @JavascriptInterface

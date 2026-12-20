@@ -2,7 +2,7 @@
 <html lang="fr" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#070913" />
   <title>GameCheck — Ma Collection Gaming</title>
 
@@ -203,19 +203,12 @@
         min-height: 36px;
       }
       .filters-panel #statusPills {
-        display: grid !important;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 6px;
-        width: 100%;
-        overflow: visible !important;
-      }
-      .filters-panel #statusPills button {
-        width: 100%;
-        min-height: 40px;
+        display: none !important;
       }
       .filters-panel .filters-bottom-row {
-        flex-direction: column;
-        align-items: stretch !important;
+        flex-direction: row;
+        align-items: center !important;
+        padding-top: 8px !important;
       }
       .filters-panel .filters-bottom-row > div:last-child {
         margin-left: 0 !important;
@@ -412,6 +405,7 @@
           <button
             id="clearSearchBtn"
             onclick="clearSearch()"
+            aria-label="Effacer la recherche"
             class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white p-1"
             title="Effacer la recherche"
           >
@@ -426,6 +420,7 @@
           <button
             id="viewGridBtn"
             onclick="setViewMode('grid')"
+            aria-label="Affichage en grille"
             class="p-2 rounded-lg text-xs font-medium transition bg-violet-600 text-white shadow"
             title="Affichage en grille"
           >
@@ -434,6 +429,7 @@
           <button
             id="viewListBtn"
             onclick="setViewMode('list')"
+            aria-label="Affichage en liste"
             class="p-2 rounded-lg text-xs font-medium text-slate-400 hover:text-white transition"
             title="Affichage en liste compacte"
           >
@@ -444,7 +440,8 @@
         <button
           id="randomizerBtn"
           onclick="openRandomizerModal()"
-          class="inline-flex items-center justify-center gap-1.5 min-w-[36px] sm:min-w-[40px] h-9 sm:h-auto px-2 sm:px-3 py-1.5 sm:py-2.5 rounded-xl text-xs font-semibold bg-amber-500/15 hover:bg-amber-500/25 text-amber-200 border border-amber-500/30 active:scale-95 transition shrink-0"
+          aria-label="Roulette : choisir un jeu au hasard"
+          class="inline-flex items-center justify-center gap-1.5 min-w-[40px] h-10 sm:h-auto px-2 sm:px-3 py-1.5 sm:py-2.5 rounded-xl text-xs font-semibold bg-amber-500/15 hover:bg-amber-500/25 text-amber-200 border border-amber-500/30 active:scale-95 transition shrink-0"
           title="Roulette : Quel jeu lancer ? (Raccourci : R)"
         >
           <i data-lucide="dices" class="w-4 h-4 text-amber-400 shrink-0"></i>
@@ -454,7 +451,8 @@
         <button
           id="analyticsBtn"
           onclick="openAnalyticsModal()"
-          class="inline-flex items-center justify-center gap-1.5 min-w-[36px] sm:min-w-[40px] h-9 sm:h-auto px-2 sm:px-3 py-1.5 sm:py-2.5 rounded-xl text-xs font-semibold bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-200 border border-emerald-500/30 active:scale-95 transition shrink-0"
+          aria-label="Statistiques et progression"
+          class="inline-flex items-center justify-center gap-1.5 min-w-[40px] h-10 sm:h-auto px-2 sm:px-3 py-1.5 sm:py-2.5 rounded-xl text-xs font-semibold bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-200 border border-emerald-500/30 active:scale-95 transition shrink-0"
           title="Statistiques & Progression détaillée"
         >
           <i data-lucide="bar-chart-3" class="w-4 h-4 text-emerald-400 shrink-0"></i>
@@ -464,7 +462,8 @@
         <button
           id="settingsSyncBtn"
           onclick="openSettingsModal()"
-          class="inline-flex items-center justify-center gap-1.5 sm:gap-2 min-w-[42px] sm:min-w-[44px] h-9 sm:h-auto px-2 sm:px-3 py-1.5 sm:py-2.5 rounded-xl text-xs font-semibold bg-slate-900/90 hover:bg-slate-800 text-slate-200 border border-white/10 active:scale-95 transition shrink-0"
+          aria-label="Paramètres et synchronisation Google Sheets"
+          class="inline-flex items-center justify-center gap-1.5 sm:gap-2 min-w-[44px] h-10 sm:h-auto px-2 sm:px-3 py-1.5 sm:py-2.5 rounded-xl text-xs font-semibold bg-slate-900/90 hover:bg-slate-800 text-slate-200 border border-white/10 active:scale-95 transition shrink-0"
           title="Paramètres & Synchronisation Google Sheet"
         >
           <span id="syncStatusDot" class="w-2 h-2 rounded-full bg-slate-400 shrink-0"></span>
@@ -537,8 +536,8 @@
     <section id="filtersSection" class="filters-panel glass-panel rounded-2xl p-3.5 sm:p-4 space-y-3.5">
       <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" id="categoryTabs"></div>
 
-      <div class="filters-bottom-row flex flex-wrap items-center justify-between gap-2.5 sm:gap-3 pt-2 border-t border-white/10">
-        <div class="grid grid-cols-2 sm:flex sm:items-center gap-1.5 w-full sm:w-auto" id="statusPills">
+      <div class="filters-bottom-row flex flex-wrap items-center justify-between gap-2 sm:gap-3 pt-2 border-t border-white/10">
+        <div class="hidden sm:flex sm:items-center gap-1.5 w-full sm:w-auto" id="statusPills">
           <button onclick="setStatusFilter('ALL')" data-status="ALL" class="status-pill shrink-0 px-3 py-2 sm:py-1.5 rounded-xl text-xs font-semibold bg-white/10 text-white border border-white/15 transition flex items-center justify-between sm:justify-start gap-2">
             <span>Tous les statuts</span>
             <span id="statusCountAll" class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-white/15 text-slate-200 leading-none">0</span>
@@ -566,11 +565,12 @@
           </button>
         </div>
 
-        <div class="flex items-center gap-2 sm:gap-2.5 ml-auto w-full sm:w-auto min-w-0">
+        <div class="flex items-center gap-1.5 sm:gap-2.5 ml-auto w-full sm:w-auto min-w-0">
           <button
             id="mobileViewToggle"
             onclick="setViewMode(state.viewMode === 'grid' ? 'list' : 'grid')"
-            class="sm:hidden inline-flex items-center justify-center gap-1.5 h-[38px] px-3 rounded-xl text-xs font-semibold bg-slate-900/90 text-slate-200 border border-white/10 active:scale-95 transition shrink-0"
+            aria-label="Basculer l'affichage grille ou liste"
+            class="sm:hidden inline-flex items-center justify-center gap-1.5 h-[40px] px-2.5 rounded-xl text-xs font-semibold bg-slate-900/90 text-slate-200 border border-white/10 active:scale-95 transition shrink-0"
             title="Changer l'affichage"
           >
             <i data-lucide="list" class="w-4 h-4 text-emerald-400 shrink-0"></i>
@@ -578,8 +578,9 @@
           </button>
           <select
             id="sortSelect"
+            aria-label="Trier les jeux"
             onchange="handleSortChange(this.value)"
-            class="min-w-0 w-0 flex-1 sm:w-auto sm:flex-none bg-slate-900/90 border border-white/10 rounded-xl px-2.5 sm:px-3 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-violet-500"
+            class="min-w-0 w-0 flex-1 sm:w-auto sm:flex-none h-[40px] sm:h-auto bg-slate-900/90 border border-white/10 rounded-xl px-2.5 sm:px-3 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-violet-500"
           >
             <option value="recent">Tri : Récent</option>
             <option value="alpha">Tri : A → Z</option>
@@ -591,10 +592,11 @@
           <button
             id="batchModeToggle"
             onclick="toggleBatchMode()"
-            class="inline-flex items-center justify-center gap-1.5 h-[38px] sm:h-auto px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-900/90 hover:bg-slate-800 text-slate-300 border border-white/10 active:scale-95 transition shrink-0"
+            aria-label="Activer la sélection multiple"
+            class="inline-flex items-center justify-center gap-1.5 min-w-[40px] h-[40px] sm:h-auto px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-900/90 hover:bg-slate-800 text-slate-300 border border-white/10 active:scale-95 transition shrink-0"
             title="Sélection multiple (actions par lot)"
           >
-            <i data-lucide="list-checks" class="w-4 h-4 text-violet-400"></i>
+            <i data-lucide="list-checks" class="w-4 h-4 text-violet-400 shrink-0"></i>
             <span class="hidden md:inline">Sélection</span>
           </button>
 
@@ -605,32 +607,23 @@
             class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium bg-emerald-500/10 text-emerald-300 border border-emerald-500/25 hover:bg-emerald-500/20 transition"
             title="Ouvrir la base Google Sheets associée"
           >
-            <i data-lucide="table" class="w-3.5 h-3.5"></i>
+            <i data-lucide="table" class="w-3.5 h-3.5 shrink-0"></i>
             <span>Sheet</span>
           </a>
         </div>
       </div>
-
-      <!-- BARRE D'ACTIONS PAR LOT (MODE SÉLECTION MULTIPLE) -->
-      <div id="batchActionBar" class="hidden pt-2.5 border-t border-violet-500/30 flex flex-wrap items-center justify-between gap-2">
-        <div class="flex items-center gap-2">
-          <span id="batchCountBadge" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-violet-600/30 text-violet-200 border border-violet-400/40">0 sélectionné</span>
-          <button type="button" onclick="selectAllVisibleGames()" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white/10 hover:bg-white/15 text-slate-200 transition">Tout cocher</button>
-          <button type="button" onclick="clearBatchSelection()" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-white transition">Effacer</button>
-        </div>
-        <div class="flex flex-wrap items-center gap-1.5">
-          <select id="batchStatusSelect" class="bg-slate-900 border border-white/15 rounded-lg px-2 py-1.5 text-xs text-slate-200">
-            <option value="À faire">⏳ À faire</option>
-            <option value="En cours">🔥 En cours</option>
-            <option value="Terminé">✅ Terminé</option>
-          </select>
-          <button type="button" onclick="runBatchAction('status')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-200 border border-cyan-500/35 transition">Appliquer statut</button>
-          <select id="batchCategorySelect" class="bg-slate-900 border border-white/15 rounded-lg px-2 py-1.5 text-xs text-slate-200 max-w-[140px]"></select>
-          <button type="button" onclick="runBatchAction('category')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-violet-500/20 hover:bg-violet-500/30 text-violet-200 border border-violet-500/35 transition">Déplacer</button>
-          <button type="button" onclick="runBatchAction('delete')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-rose-500/20 hover:bg-rose-500/30 text-rose-200 border border-rose-500/35 transition">Supprimer</button>
-        </div>
-      </div>
     </section>
+
+    <!-- COMPTEUR DE RÉSULTATS DE RECHERCHE / FILTRES -->
+    <div id="searchResultsBar" class="hidden flex items-center justify-between gap-2 px-3.5 py-2 rounded-2xl bg-violet-500/10 border border-violet-500/25 text-xs">
+      <div class="flex items-center gap-2 min-w-0">
+        <i data-lucide="filter" class="w-3.5 h-3.5 text-violet-300 shrink-0"></i>
+        <span id="searchResultsCountText" class="text-slate-200 font-semibold truncate">0 résultat</span>
+      </div>
+      <button type="button" onclick="resetAllFilters()" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white/10 hover:bg-white/20 text-white shrink-0 transition">
+        Réinitialiser
+      </button>
+    </div>
 
     <!-- 3. SQUELETTE DE CHARGEMENT -->
     <section id="loadingSection" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
@@ -672,30 +665,82 @@
       </div>
     </section>
 
-    <!-- 4. ÉTAT VIDE -->
-    <section id="emptyState" class="hidden glass-panel rounded-3xl p-8 sm:p-12 text-center max-w-2xl mx-auto my-6">
-      <div class="w-16 h-16 rounded-2xl bg-violet-500/15 border border-violet-500/30 flex items-center justify-center mx-auto mb-5 text-violet-400">
-        <i data-lucide="joystick" class="w-8 h-8"></i>
+    <!-- 4. ÉTATS VIDES CONTEXTUALISÉS (ONBOARDING BIENVENUE VS FILTRE SANS RÉSULTAT) -->
+    <section id="emptyState" class="hidden max-w-2xl mx-auto my-4 sm:my-8">
+      <!-- 4a. Carte de bienvenue (0 jeu dans la collection) -->
+      <div id="welcomeEmptyCard" class="glass-panel rounded-3xl p-6 sm:p-10 text-center space-y-5 border border-violet-500/25">
+        <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-violet-600/30 to-cyan-500/20 border border-violet-500/35 flex items-center justify-center mx-auto text-violet-300 shadow-lg shadow-violet-600/15">
+          <i data-lucide="gamepad-2" class="w-8 h-8 shrink-0"></i>
+        </div>
+        <div class="space-y-2">
+          <h2 class="font-display text-xl sm:text-2xl font-extrabold text-white">Bienvenue sur GameCheck</h2>
+          <p class="text-xs sm:text-sm text-slate-300 max-w-md mx-auto leading-relaxed">
+            Suivez votre backlog gaming, notez vos jeux terminés et retrouvez automatiquement jaquettes, années et plateformes.
+          </p>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1 text-left">
+          <button
+            type="button"
+            onclick="openGameModal()"
+            class="p-4 rounded-2xl bg-gradient-to-br from-violet-600 to-cyan-600 hover:from-violet-500 hover:to-cyan-500 text-white shadow-lg shadow-violet-600/25 transition flex items-start gap-3 active:scale-[0.98]"
+          >
+            <div class="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center shrink-0">
+              <i data-lucide="plus" class="w-5 h-5 shrink-0"></i>
+            </div>
+            <div class="min-w-0">
+              <p class="font-display font-bold text-sm">Commencer en local</p>
+              <p class="text-[11px] text-white/85 mt-0.5 leading-snug">Ajoutez votre premier jeu — stockage hors-ligne immédiat sans compte.</p>
+            </div>
+          </button>
+          <button
+            type="button"
+            onclick="openSettingsModal()"
+            class="p-4 rounded-2xl bg-slate-900/90 hover:bg-slate-800/90 text-white border border-cyan-500/35 transition flex items-start gap-3 active:scale-[0.98]"
+          >
+            <div class="w-10 h-10 rounded-xl bg-cyan-500/15 border border-cyan-500/30 flex items-center justify-center text-cyan-300 shrink-0">
+              <i data-lucide="cloud" class="w-5 h-5 shrink-0"></i>
+            </div>
+            <div class="min-w-0">
+              <p class="font-display font-bold text-sm text-cyan-200">Connecter Google Sheets</p>
+              <p class="text-[11px] text-slate-400 mt-0.5 leading-snug">Importez votre collection existante et synchronisez entre Web et mobile.</p>
+            </div>
+          </button>
+        </div>
+        <p class="text-[11px] text-slate-400 flex items-center justify-center gap-1.5">
+          <i data-lucide="shield-check" class="w-3.5 h-3.5 text-emerald-400 shrink-0"></i>
+          <span>Fonctionne 100 % hors-ligne • Sauvegarde locale automatique</span>
+        </p>
       </div>
-      <h2 class="font-display text-xl sm:text-2xl font-bold text-white">Aucun jeu dans cette vue</h2>
-      <p class="text-sm text-slate-400 mt-2 max-w-md mx-auto">
-        Votre liste est vide pour le moment. Cliquez sur « Ajouter un jeu » pour rechercher et enrichir automatiquement votre premier titre.
-      </p>
-      <div class="flex flex-wrap items-center justify-center gap-3 mt-6">
-        <button
-          onclick="openGameModal()"
-          class="inline-flex items-center gap-2 px-5 py-3 rounded-xl text-sm font-semibold bg-gradient-to-r from-violet-600 to-cyan-600 hover:from-violet-500 hover:to-cyan-500 text-white shadow-lg shadow-violet-600/25 transition"
-        >
-          <i data-lucide="plus" class="w-4 h-4"></i>
-          <span>Ajouter un jeu</span>
-        </button>
-        <button
-          onclick="openSettingsModal()"
-          class="inline-flex items-center gap-2 px-5 py-3 rounded-xl text-sm font-semibold bg-slate-900/90 hover:bg-slate-800 text-cyan-300 border border-cyan-500/30 transition"
-        >
-          <i data-lucide="settings" class="w-4 h-4"></i>
-          <span>Paramètres & Synchro</span>
-        </button>
+
+      <!-- 4b. État vide contextuel (collection non vide mais filtres/recherche sans résultat) -->
+      <div id="filteredEmptyCard" class="hidden glass-panel rounded-3xl p-7 sm:p-10 text-center space-y-4">
+        <div class="w-14 h-14 rounded-2xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center mx-auto text-amber-400">
+          <i data-lucide="search-x" class="w-7 h-7 shrink-0"></i>
+        </div>
+        <div>
+          <h2 class="font-display text-lg sm:text-xl font-bold text-white">Aucun jeu ne correspond à vos filtres</h2>
+          <p id="filteredEmptyHint" class="text-xs sm:text-sm text-slate-400 mt-1.5 max-w-md mx-auto">
+            Essayez de modifier votre recherche ou de réinitialiser les filtres actifs.
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center justify-center gap-2.5 pt-1">
+          <button
+            type="button"
+            onclick="resetAllFilters()"
+            class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-gradient-to-r from-violet-600 to-cyan-600 text-white shadow-lg shadow-violet-600/25 transition"
+          >
+            <i data-lucide="rotate-ccw" class="w-4 h-4 shrink-0"></i>
+            <span>Réinitialiser les filtres</span>
+          </button>
+          <button
+            type="button"
+            onclick="openGameModal()"
+            class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-slate-900/90 hover:bg-slate-800 text-slate-200 border border-white/15 transition"
+          >
+            <i data-lucide="plus" class="w-4 h-4 shrink-0"></i>
+            <span>Ajouter ce jeu</span>
+          </button>
+        </div>
       </div>
     </section>
 
@@ -704,14 +749,16 @@
 
   </main>
 
-  <!-- BARRE DE NAVIGATION MOBILE FIXE EN BAS (zone du pouce) -->
-  <nav class="bottom-nav sm:hidden fixed bottom-0 inset-x-0 z-30 glass-panel border-t border-white/10 px-2 pt-2 pb-2 grid grid-cols-5 items-end">
-    <button onclick="setStatusFilter('ALL')" data-nav-status="ALL" class="nav-item flex flex-col items-center justify-center gap-1 h-14 mx-1 rounded-2xl text-[11px] text-slate-400 active:scale-95 transition">
-      <i data-lucide="layers" class="w-5 h-5 text-violet-400"></i>
+  <!-- BARRE DE NAVIGATION MOBILE FIXE EN BAS (zone du pouce, avec compteurs intégrés) -->
+  <nav id="mobileBottomNav" class="bottom-nav sm:hidden fixed bottom-0 inset-x-0 z-30 glass-panel border-t border-white/10 px-2 pt-2 pb-2 grid grid-cols-5 items-end">
+    <button onclick="setStatusFilter('ALL')" data-nav-status="ALL" aria-label="Afficher tous les jeux" class="nav-item relative flex flex-col items-center justify-center gap-0.5 h-14 mx-1 rounded-2xl text-[11px] text-slate-400 active:scale-95 transition">
+      <span id="navCountAll" class="absolute top-1 right-1.5 px-1 rounded-full text-[9px] font-bold bg-white/15 text-slate-200 leading-tight">0</span>
+      <i data-lucide="layers" class="w-5 h-5 text-violet-400 shrink-0"></i>
       <span>Tous</span>
     </button>
-    <button onclick="setStatusFilter('À faire')" data-nav-status="À faire" class="nav-item flex flex-col items-center justify-center gap-1 h-14 mx-1 rounded-2xl text-[11px] text-slate-400 active:scale-95 transition">
-      <i data-lucide="bookmark" class="w-5 h-5 text-amber-400"></i>
+    <button onclick="setStatusFilter('À faire')" data-nav-status="À faire" aria-label="Afficher les jeux à faire" class="nav-item relative flex flex-col items-center justify-center gap-0.5 h-14 mx-1 rounded-2xl text-[11px] text-slate-400 active:scale-95 transition">
+      <span id="navCountTodo" class="absolute top-1 right-1.5 px-1 rounded-full text-[9px] font-bold bg-amber-500/20 text-amber-300 leading-tight">0</span>
+      <i data-lucide="bookmark" class="w-5 h-5 text-amber-400 shrink-0"></i>
       <span>À faire</span>
     </button>
     <div class="flex items-center justify-center">
@@ -720,18 +767,44 @@
         aria-label="Ajouter un jeu"
         class="w-14 h-14 -mt-7 rounded-2xl bg-gradient-to-tr from-violet-600 to-cyan-500 text-white flex items-center justify-center shadow-xl shadow-violet-600/50 border border-white/25 active:scale-90 transition"
       >
-        <i data-lucide="plus" class="w-7 h-7"></i>
+        <i data-lucide="plus" class="w-7 h-7 shrink-0"></i>
       </button>
     </div>
-    <button onclick="setStatusFilter('En cours')" data-nav-status="En cours" class="nav-item flex flex-col items-center justify-center gap-1 h-14 mx-1 rounded-2xl text-[11px] text-slate-400 active:scale-95 transition">
-      <i data-lucide="flame" class="w-5 h-5 text-cyan-400"></i>
+    <button onclick="setStatusFilter('En cours')" data-nav-status="En cours" aria-label="Afficher les jeux en cours" class="nav-item relative flex flex-col items-center justify-center gap-0.5 h-14 mx-1 rounded-2xl text-[11px] text-slate-400 active:scale-95 transition">
+      <span id="navCountPlaying" class="absolute top-1 right-1.5 px-1 rounded-full text-[9px] font-bold bg-cyan-500/20 text-cyan-300 leading-tight">0</span>
+      <i data-lucide="flame" class="w-5 h-5 text-cyan-400 shrink-0"></i>
       <span>En cours</span>
     </button>
-    <button onclick="setStatusFilter('Terminé')" data-nav-status="Terminé" class="nav-item flex flex-col items-center justify-center gap-1 h-14 mx-1 rounded-2xl text-[11px] text-slate-400 active:scale-95 transition">
-      <i data-lucide="trophy" class="w-5 h-5 text-emerald-400"></i>
+    <button onclick="setStatusFilter('Terminé')" data-nav-status="Terminé" aria-label="Afficher les jeux terminés" class="nav-item relative flex flex-col items-center justify-center gap-0.5 h-14 mx-1 rounded-2xl text-[11px] text-slate-400 active:scale-95 transition">
+      <span id="navCountDone" class="absolute top-1 right-1.5 px-1 rounded-full text-[9px] font-bold bg-emerald-500/20 text-emerald-300 leading-tight">0</span>
+      <i data-lucide="trophy" class="w-5 h-5 text-emerald-400 shrink-0"></i>
       <span>Terminés</span>
     </button>
   </nav>
+
+  <!-- BARRE STICKY D'ACTIONS PAR LOT (MODE SÉLECTION MULTIPLE — LAISSE LES JEUX VISIBLES) -->
+  <div id="batchActionBar" class="hidden fixed bottom-0 inset-x-0 z-40 modal-sticky-footer border-t border-violet-500/40 shadow-2xl px-3 py-2.5" style="padding-bottom: calc(10px + env(safe-area-inset-bottom));">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-1.5 shrink-0">
+        <span id="batchCountBadge" class="px-2 py-1 rounded-lg text-[11px] font-bold bg-violet-600/35 text-violet-100 border border-violet-400/50">0 sél.</span>
+        <button type="button" onclick="selectAllVisibleGames()" class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-white/10 hover:bg-white/15 text-slate-200 transition">Tout</button>
+        <button type="button" onclick="toggleBatchMode()" aria-label="Quitter la sélection multiple" class="p-1.5 rounded-lg text-slate-400 hover:text-white bg-white/5 transition" title="Quitter la sélection">
+          <i data-lucide="x" class="w-4 h-4 shrink-0"></i>
+        </button>
+      </div>
+      <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar min-w-0 flex-1 sm:flex-none justify-end">
+        <select id="batchStatusSelect" aria-label="Nouveau statut pour la sélection" class="bg-slate-900 border border-white/15 rounded-lg px-2 py-1.5 text-[11px] text-slate-200 shrink-0">
+          <option value="À faire">⏳ À faire</option>
+          <option value="En cours">🔥 En cours</option>
+          <option value="Terminé">✅ Terminé</option>
+        </select>
+        <button type="button" onclick="runBatchAction('status')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-200 border border-cyan-500/35 shrink-0 transition">Statut</button>
+        <select id="batchCategorySelect" aria-label="Nouvelle liste pour la sélection" class="bg-slate-900 border border-white/15 rounded-lg px-2 py-1.5 text-[11px] text-slate-200 max-w-[115px] shrink-0"></select>
+        <button type="button" onclick="runBatchAction('category')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-violet-500/20 hover:bg-violet-500/30 text-violet-200 border border-violet-500/35 shrink-0 transition">Déplacer</button>
+        <button type="button" onclick="runBatchAction('delete')" aria-label="Supprimer les jeux sélectionnés" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-rose-500/20 hover:bg-rose-500/30 text-rose-200 border border-rose-500/35 shrink-0 transition">Suppr.</button>
+      </div>
+    </div>
+  </div>
 
   <!-- MODALE D'AJOUT / MODIFICATION DE JEU (AVEC SÉLECTEUR DE CANDIDATS) -->
   <div id="gameModal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6 bg-black/75 backdrop-blur-md">
@@ -747,7 +820,7 @@
             <p class="text-xs text-slate-400 truncate">Tapez même un nom approximatif pour auto-remplir</p>
           </div>
         </div>
-        <button type="button" onclick="closeGameModal()" class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/10 transition shrink-0">
+        <button type="button" onclick="closeGameModal()" aria-label="Fermer la modale" class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/10 transition shrink-0">
           <i data-lucide="x" class="w-5 h-5 shrink-0"></i>
         </button>
       </div>
@@ -1016,7 +1089,7 @@
             <p class="text-xs text-slate-400 truncate">Synchronisation Google Sheets et sauvegarde locale</p>
           </div>
         </div>
-        <button type="button" onclick="closeSettingsModal()" class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/10 transition shrink-0">
+        <button type="button" onclick="closeSettingsModal()" aria-label="Fermer les paramètres" class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/10 transition shrink-0">
           <i data-lucide="x" class="w-5 h-5 shrink-0"></i>
         </button>
       </div>
@@ -1040,12 +1113,29 @@
           <label for="settingsWebAppUrlInput" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-2">
             Lien de synchro Google Sheets
           </label>
-          <input
-            id="settingsWebAppUrlInput"
-            type="url"
-            placeholder="https://script.google.com/macros/s/.../exec"
-            class="w-full px-4 py-3 rounded-xl bg-slate-900/90 border border-white/15 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/25"
-          />
+          <div class="flex items-center gap-2">
+            <input
+              id="settingsWebAppUrlInput"
+              type="url"
+              oninput="clearSettingsUrlError()"
+              placeholder="https://script.google.com/macros/s/.../exec"
+              class="flex-1 min-w-0 px-3.5 py-3 rounded-xl bg-slate-900/90 border border-white/15 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/25"
+            />
+            <button
+              type="button"
+              onclick="pasteSyncUrlFromClipboard()"
+              aria-label="Coller le lien depuis le presse-papiers"
+              class="inline-flex items-center justify-center gap-1.5 px-3 py-3 rounded-xl text-xs font-semibold bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-200 border border-cyan-500/35 shrink-0 transition"
+              title="Coller depuis le presse-papiers"
+            >
+              <i data-lucide="clipboard-paste" class="w-4 h-4 shrink-0"></i>
+              <span>Coller</span>
+            </button>
+          </div>
+          <p id="settingsUrlError" class="hidden mt-1.5 text-xs font-semibold text-rose-400 flex items-center gap-1.5" role="alert">
+            <i data-lucide="alert-circle" class="w-3.5 h-3.5 shrink-0"></i>
+            <span id="settingsUrlErrorText"></span>
+          </p>
           <p class="text-[11px] text-slate-400 mt-1.5 leading-relaxed">
             Collez l'URL <code class="text-cyan-300">/exec</code> de votre Web App Google Apps Script ou le lien de votre Google Sheet.
           </p>
@@ -1124,7 +1214,7 @@
             <p class="text-xs text-slate-400 truncate">Laissez le hasard choisir votre prochaine partie</p>
           </div>
         </div>
-        <button type="button" onclick="closeRandomizerModal()" class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/10 transition shrink-0">
+        <button type="button" onclick="closeRandomizerModal()" aria-label="Fermer la roulette" class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/10 transition shrink-0">
           <i data-lucide="x" class="w-5 h-5 shrink-0"></i>
         </button>
       </div>
@@ -1182,7 +1272,7 @@
             <p class="text-xs text-slate-400 truncate">Vue analytique de votre collection gaming</p>
           </div>
         </div>
-        <button type="button" onclick="closeAnalyticsModal()" class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/10 transition shrink-0">
+        <button type="button" onclick="closeAnalyticsModal()" aria-label="Fermer les statistiques" class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/10 transition shrink-0">
           <i data-lucide="x" class="w-5 h-5 shrink-0"></i>
         </button>
       </div>
@@ -1203,7 +1293,7 @@
             <p class="text-xs text-slate-400 truncate">Organisez vos collections (ex : Switch 2, Indés)</p>
           </div>
         </div>
-        <button type="button" onclick="closeCategoriesModal()" class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/10 transition shrink-0">
+        <button type="button" onclick="closeCategoriesModal()" aria-label="Fermer la gestion des listes" class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/10 transition shrink-0">
           <i data-lucide="x" class="w-5 h-5 shrink-0"></i>
         </button>
       </div>
@@ -1244,7 +1334,8 @@
       isSyncing: false,
       batchMode: false,
       selectedIds: [],
-      randomizerResult: null
+      randomizerResult: null,
+      pendingDeletes: {}
     };
 
     function isAndroidApk() {
@@ -1327,6 +1418,10 @@
       const categoriesModal = document.getElementById('categoriesModal');
       if (categoriesModal && !categoriesModal.classList.contains('hidden')) {
         closeCategoriesModal();
+        return true;
+      }
+      if (state.batchMode) {
+        toggleBatchMode();
         return true;
       }
       return false;
@@ -1563,6 +1658,15 @@
       if (elPlaying) elPlaying.textContent = countPlaying;
       if (elDone) elDone.textContent = countDone;
 
+      const navAll = document.getElementById('navCountAll');
+      const navTodo = document.getElementById('navCountTodo');
+      const navPlaying = document.getElementById('navCountPlaying');
+      const navDone = document.getElementById('navCountDone');
+      if (navAll) navAll.textContent = countAll;
+      if (navTodo) navTodo.textContent = countTodo;
+      if (navPlaying) navPlaying.textContent = countPlaying;
+      if (navDone) navDone.textContent = countDone;
+
       const pills = document.querySelectorAll('.status-pill');
       pills.forEach(function(btn) {
         const st = btn.getAttribute('data-status');
@@ -1589,9 +1693,33 @@
       });
     }
 
+    function hasActiveFilters() {
+      return Boolean(
+        (state.searchQuery && state.searchQuery.trim().length > 0) ||
+        state.selectedCategory !== 'ALL' ||
+        state.selectedStatus !== 'ALL'
+      );
+    }
+
+    function resetAllFilters() {
+      state.searchQuery = '';
+      state.selectedCategory = 'ALL';
+      state.selectedStatus = 'ALL';
+      const input = document.getElementById('searchInput');
+      if (input) input.value = '';
+      const clearBtn = document.getElementById('clearSearchBtn');
+      if (clearBtn) clearBtn.classList.add('hidden');
+      renderAll();
+    }
+
     function renderGames() {
       const container = document.getElementById('gamesContainer');
       const emptyState = document.getElementById('emptyState');
+      const welcomeCard = document.getElementById('welcomeEmptyCard');
+      const filteredCard = document.getElementById('filteredEmptyCard');
+      const filteredHint = document.getElementById('filteredEmptyHint');
+      const resultsBar = document.getElementById('searchResultsBar');
+      const resultsCountText = document.getElementById('searchResultsCountText');
 
       let filtered = state.games.filter(function(g) {
         const matchCat = state.selectedCategory === 'ALL' || g.category === state.selectedCategory;
@@ -1623,9 +1751,34 @@
         return 0;
       });
 
+      const showResultsBar = state.games.length > 0 && hasActiveFilters();
+      if (resultsBar && resultsCountText) {
+        if (showResultsBar) {
+          resultsBar.classList.remove('hidden');
+          const q = state.searchQuery.trim();
+          const base = filtered.length + (filtered.length > 1 ? ' résultats' : ' résultat');
+          resultsCountText.textContent = q ? (base + ' pour « ' + q + ' »') : (base + ' affiché(s)');
+        } else {
+          resultsBar.classList.add('hidden');
+        }
+      }
+
       if (filtered.length === 0) {
         container.classList.add('hidden');
         emptyState.classList.remove('hidden');
+        if (state.games.length === 0) {
+          if (welcomeCard) welcomeCard.classList.remove('hidden');
+          if (filteredCard) filteredCard.classList.add('hidden');
+        } else {
+          if (welcomeCard) welcomeCard.classList.add('hidden');
+          if (filteredCard) filteredCard.classList.remove('hidden');
+          if (filteredHint) {
+            const q = state.searchQuery.trim();
+            filteredHint.textContent = q
+              ? 'Aucun jeu trouvé pour « ' + q + ' » avec les filtres actuels.'
+              : 'Aucun jeu dans cette sélection. Réinitialisez les filtres pour tout afficher.';
+          }
+        }
         return;
       }
 
@@ -1705,6 +1858,7 @@
               '</div>' +
 
               '<button onclick="event.stopPropagation(); ' + (state.batchMode ? 'toggleGameSelection' : 'toggleDoneCheckbox') + '(\'' + escapeQuotes(game.id) + '\')" ' +
+                      'aria-label="' + (state.batchMode ? 'Sélectionner ' + escapeHtml(game.title) : (isDone ? 'Marquer comme À faire' : 'Cocher comme Terminé')) + '" ' +
                       'title="' + (state.batchMode ? 'Sélectionner ce jeu' : (isDone ? 'Marquer comme À faire' : 'Cocher comme Terminé')) + '" ' +
                       'class="card-check absolute top-3 right-3 z-20 w-9 h-9 rounded-xl flex items-center justify-center backdrop-blur-md border transition ' +
                       (state.batchMode
@@ -1750,13 +1904,13 @@
             buildStatusSelectHtml(game, 'card-select w-full sm:w-auto') +
 
             '<div class="card-actions flex items-center gap-1">' +
-              '<button onclick="openDetailModal(\'' + escapeQuotes(game.id) + '\')" class="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition" title="Voir la fiche complète">' +
+              '<button onclick="openDetailModal(\'' + escapeQuotes(game.id) + '\')" aria-label="Voir la fiche de ' + escapeHtml(game.title) + '" class="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition" title="Voir la fiche complète">' +
                 '<i data-lucide="eye" class="w-4 h-4"></i>' +
               '</button>' +
-              '<button onclick="openGameModal(\'' + escapeQuotes(game.id) + '\')" class="p-2 rounded-lg text-slate-400 hover:text-cyan-300 hover:bg-cyan-500/10 transition" title="Modifier">' +
+              '<button onclick="openGameModal(\'' + escapeQuotes(game.id) + '\')" aria-label="Modifier ' + escapeHtml(game.title) + '" class="p-2 rounded-lg text-slate-400 hover:text-cyan-300 hover:bg-cyan-500/10 transition" title="Modifier">' +
                 '<i data-lucide="pencil" class="w-4 h-4"></i>' +
               '</button>' +
-              '<button onclick="confirmDeleteGame(\'' + escapeQuotes(game.id) + '\')" class="p-2 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 transition" title="Supprimer">' +
+              '<button onclick="confirmDeleteGame(\'' + escapeQuotes(game.id) + '\')" aria-label="Supprimer ' + escapeHtml(game.title) + '" class="p-2 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 transition" title="Supprimer">' +
                 '<i data-lucide="trash-2" class="w-4 h-4"></i>' +
               '</button>' +
             '</div>' +
@@ -1778,6 +1932,7 @@
         '<div class="glass-card rounded-2xl p-3 sm:p-4 flex flex-col sm:flex-row sm:items-center gap-2.5 sm:gap-4 ' + (isSelected ? 'ring-2 ring-violet-400 border-violet-400' : accent.cardBorder) + '">' +
           '<div class="flex items-center gap-2.5 sm:gap-4 flex-1 min-w-0">' +
             '<button onclick="' + (state.batchMode ? 'toggleGameSelection' : 'toggleDoneCheckbox') + '(\'' + escapeQuotes(game.id) + '\')" ' +
+                    'aria-label="' + (state.batchMode ? 'Sélectionner ' + escapeHtml(game.title) : (isDone ? 'Marquer comme À faire' : 'Cocher comme Terminé')) + '" ' +
                     'class="w-10 h-10 sm:w-9 sm:h-9 rounded-xl shrink-0 flex items-center justify-center border transition ' +
                     (state.batchMode
                       ? (isSelected ? 'bg-violet-500 text-white border-violet-300' : 'bg-slate-900 text-violet-300 border-violet-400/50')
@@ -1809,10 +1964,10 @@
           '<div class="flex items-center justify-between sm:justify-end gap-2 pt-2 border-t border-white/10 sm:pt-0 sm:border-t-0 shrink-0">' +
             buildStatusSelectHtml(game, 'min-h-[36px] flex-1 sm:flex-none') +
             '<div class="flex items-center gap-1 shrink-0">' +
-              '<button onclick="openGameModal(\'' + escapeQuotes(game.id) + '\')" class="w-9 h-9 flex items-center justify-center rounded-xl bg-white/5 sm:bg-transparent text-slate-300 hover:text-cyan-300 hover:bg-cyan-500/10 border border-white/10 sm:border-transparent transition" title="Modifier">' +
+              '<button onclick="openGameModal(\'' + escapeQuotes(game.id) + '\')" aria-label="Modifier ' + escapeHtml(game.title) + '" class="w-10 h-10 sm:w-9 sm:h-9 flex items-center justify-center rounded-xl bg-white/5 sm:bg-transparent text-slate-300 hover:text-cyan-300 hover:bg-cyan-500/10 border border-white/10 sm:border-transparent transition" title="Modifier">' +
                 '<i data-lucide="pencil" class="w-4 h-4"></i>' +
               '</button>' +
-              '<button onclick="confirmDeleteGame(\'' + escapeQuotes(game.id) + '\')" class="w-9 h-9 flex items-center justify-center rounded-xl bg-white/5 sm:bg-transparent text-slate-300 hover:text-rose-400 hover:bg-rose-500/10 border border-white/10 sm:border-transparent transition" title="Supprimer">' +
+              '<button onclick="confirmDeleteGame(\'' + escapeQuotes(game.id) + '\')" aria-label="Supprimer ' + escapeHtml(game.title) + '" class="w-10 h-10 sm:w-9 sm:h-9 flex items-center justify-center rounded-xl bg-white/5 sm:bg-transparent text-slate-300 hover:text-rose-400 hover:bg-rose-500/10 border border-white/10 sm:border-transparent transition" title="Supprimer">' +
                 '<i data-lucide="trash-2" class="w-4 h-4"></i>' +
               '</button>' +
             '</div>' +
@@ -2160,32 +2315,93 @@
       }
     }
 
-    function confirmDeleteGame(gameId) {
+    function quickRatingChange(gameId, newRating) {
       const game = state.games.find(function(g) { return g.id === gameId; });
       if (!game) return;
-      if (!confirm('Supprimer définitivement « ' + game.title + ' » de votre collection ?')) return;
-
-      const backup = state.games.slice();
-      state.games = state.games.filter(function(g) { return g.id !== gameId; });
+      const nextRating = Number(game.rating) === Number(newRating) ? 0 : Number(newRating);
+      const previousRating = Number(game.rating || 0);
+      game.rating = nextRating;
       renderAll();
+
+      const detailModal = document.getElementById('detailModal');
+      if (detailModal && !detailModal.classList.contains('hidden')) {
+        openDetailModal(gameId);
+      }
 
       if (typeof google !== 'undefined' && google.script && google.script.run) {
         google.script.run
           .withSuccessHandler(function() {
-            showToast('« ' + game.title + ' » supprimé.', 'info');
+            showToast(nextRating > 0 ? 'Note mise à jour : ' + nextRating + '/5 ★' : 'Note retirée.', 'success');
           })
           .withFailureHandler(function(err) {
-            state.games = backup;
+            game.rating = previousRating;
             renderAll();
-            showToast('Erreur lors de la suppression : ' + err.message, 'error');
+            showToast('Erreur note : ' + err.message, 'error');
           })
-          .deleteGame(gameId);
+          .updateGame({ id: gameId, rating: nextRating });
       } else if (isAndroidApk()) {
-        const synced = hasRemoteSyncConfigured();
-        setSyncIndicatorState(synced ? 'syncing' : 'local');
-        window.AndroidBridge.deleteGameAndSync(gameId);
-        showToast('« ' + game.title + ' » supprimé' + (synced ? ' et synchronisé.' : ' sur l\'appareil.'), 'info');
+        if (hasRemoteSyncConfigured()) setSyncIndicatorState('syncing');
+        else setSyncIndicatorState('local');
+        if (typeof window.AndroidBridge.updateRatingAndSync === 'function') {
+          window.AndroidBridge.updateRatingAndSync(gameId, nextRating);
+        } else {
+          window.AndroidBridge.upsertGameAndSync(JSON.stringify(game));
+        }
+        showToast(nextRating > 0 ? 'Note enregistrée : ' + nextRating + '/5 ★' : 'Note retirée.', 'success');
       }
+    }
+
+    function flushPendingDeletes() {
+      Object.keys(state.pendingDeletes).forEach(function(key) {
+        const item = state.pendingDeletes[key];
+        if (item) {
+          clearTimeout(item.timerId);
+          delete state.pendingDeletes[key];
+          if (typeof item.commit === 'function') item.commit();
+        }
+      });
+    }
+
+    window.addEventListener('beforeunload', flushPendingDeletes);
+
+    function confirmDeleteGame(gameId) {
+      const idx = state.games.findIndex(function(g) { return g.id === gameId; });
+      if (idx === -1) return;
+      const game = state.games[idx];
+
+      state.games.splice(idx, 1);
+      renderAll();
+
+      const commitDelete = function() {
+        delete state.pendingDeletes[gameId];
+        if (typeof google !== 'undefined' && google.script && google.script.run) {
+          google.script.run
+            .withFailureHandler(function(err) {
+              state.games.splice(Math.min(idx, state.games.length), 0, game);
+              renderAll();
+              showToast('Erreur lors de la suppression : ' + err.message, 'error');
+            })
+            .deleteGame(gameId);
+        } else if (isAndroidApk()) {
+          const synced = hasRemoteSyncConfigured();
+          setSyncIndicatorState(synced ? 'syncing' : 'local');
+          window.AndroidBridge.deleteGameAndSync(gameId);
+        }
+      };
+
+      const undoDelete = function() {
+        const pending = state.pendingDeletes[gameId];
+        if (!pending) return;
+        clearTimeout(pending.timerId);
+        delete state.pendingDeletes[gameId];
+        state.games.splice(Math.min(idx, state.games.length), 0, game);
+        renderAll();
+        showToast('« ' + game.title + ' » restauré !', 'success', 2200);
+      };
+
+      const timerId = setTimeout(commitDelete, 5000);
+      state.pendingDeletes[gameId] = { timerId: timerId, commit: commitDelete };
+      showUndoToast('« ' + game.title + ' » supprimé.', undoDelete, 5000);
     }
 
     function openSettingsModal() {
@@ -2235,22 +2451,89 @@
       }
     }
 
+    function clearSettingsUrlError() {
+      const errEl = document.getElementById('settingsUrlError');
+      const input = document.getElementById('settingsWebAppUrlInput');
+      if (errEl) errEl.classList.add('hidden');
+      if (input) input.classList.remove('border-rose-500', 'ring-2', 'ring-rose-500/30');
+    }
+
+    function showSettingsUrlError(msg) {
+      const errEl = document.getElementById('settingsUrlError');
+      const textEl = document.getElementById('settingsUrlErrorText');
+      const input = document.getElementById('settingsWebAppUrlInput');
+      if (textEl) textEl.textContent = msg;
+      if (errEl) errEl.classList.remove('hidden');
+      if (input) {
+        input.classList.add('border-rose-500', 'ring-2', 'ring-rose-500/30');
+        input.focus();
+      }
+      safeCreateIcons();
+    }
+
+    function validateSyncUrlClient(rawUrl) {
+      const clean = String(rawUrl || '').trim();
+      if (!clean) {
+        return 'Veuillez coller votre lien Google Apps Script (/exec) ou Google Sheets.';
+      }
+      if (!/^https:\/\//i.test(clean)) {
+        return 'Le lien doit commencer par https://';
+      }
+      const isGas = clean.indexOf('script.google.com/macros/s/') !== -1 && /\/exec(\?.*)?$/i.test(clean);
+      const isSheet = /docs\.google\.com\/spreadsheets\/d\/[a-zA-Z0-9_-]{10,}/i.test(clean);
+      if (!isGas && !isSheet) {
+        return 'Lien incomplet ou invalide : attendu https://script.google.com/macros/s/.../exec ou https://docs.google.com/spreadsheets/d/...';
+      }
+      return null;
+    }
+
+    function pasteSyncUrlFromClipboard() {
+      const input = document.getElementById('settingsWebAppUrlInput');
+      if (!input) return;
+      if (isAndroidApk() && typeof window.AndroidBridge.getClipboardText === 'function') {
+        const text = window.AndroidBridge.getClipboardText();
+        if (text) {
+          input.value = text.trim();
+          clearSettingsUrlError();
+          showToast('Lien collé depuis le presse-papiers.', 'info', 2000);
+        } else {
+          showToast('Le presse-papiers est vide.', 'info', 2000);
+        }
+        return;
+      }
+      if (navigator.clipboard && typeof navigator.clipboard.readText === 'function') {
+        navigator.clipboard.readText().then(function(text) {
+          if (text && text.trim()) {
+            input.value = text.trim();
+            clearSettingsUrlError();
+            showToast('Lien collé depuis le presse-papiers.', 'info', 2000);
+          } else {
+            showToast('Le presse-papiers est vide.', 'info', 2000);
+          }
+        }).catch(function() {
+          showToast('Collez manuellement le lien dans le champ.', 'info', 2200);
+        });
+      }
+    }
+
     function saveSettingsAndSync(mode) {
+      flushPendingDeletes();
       const urlInput = document.getElementById('settingsWebAppUrlInput');
       const url = urlInput ? urlInput.value.trim() : '';
 
-      if (!url) {
-        showToast('Veuillez coller le lien de votre application Web (/exec) ou de votre Google Sheet.', 'error');
-        if (urlInput) urlInput.focus();
+      const urlError = validateSyncUrlClient(url);
+      if (urlError) {
+        showSettingsUrlError(urlError);
         return;
       }
+      clearSettingsUrlError();
 
       state.webAppUrl = url;
       if (isAndroidApk()) {
         const saveBtn = document.getElementById('saveSyncBtn');
         if (saveBtn) {
           saveBtn.disabled = true;
-          saveBtn.innerHTML = '<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>Synchronisation en cours...</span>';
+          saveBtn.innerHTML = '<i data-lucide="loader-2" class="w-4 h-4 animate-spin shrink-0"></i><span>Synchronisation en cours...</span>';
           safeCreateIcons();
         }
         setSyncIndicatorState('syncing');
@@ -2269,26 +2552,45 @@
       const modal = document.getElementById('detailModal');
       const content = document.getElementById('detailModalContent');
       const cover = game.coverUrl || ('https://placehold.co/600x360/1e1b4b/a78bfa?font=montserrat&text=' + encodeURIComponent(game.title));
-      const stars = game.rating > 0 ? '⭐'.repeat(Math.min(5, game.rating)) : 'Non noté';
+      const ratingNum = Number(game.rating || 0);
+      const starsButtons = [1, 2, 3, 4, 5].map(function(n) {
+        const active = n <= ratingNum;
+        return '<button type="button" onclick="quickRatingChange(\'' + escapeQuotes(game.id) + '\', ' + n + ')" ' +
+          'aria-label="Noter ' + n + ' sur 5" ' +
+          'class="w-8 h-8 rounded-lg flex items-center justify-center text-base transition active:scale-90 ' +
+          (active ? 'text-amber-400 bg-amber-500/15 border border-amber-400/35' : 'text-slate-500 hover:text-amber-300 bg-white/5 border border-white/10') + '">' +
+          '★</button>';
+      }).join('');
+
+      const accent = getStatusAccentClasses(game.status);
+      const detailStatusSelect =
+        '<select aria-label="Modifier le statut" onchange="quickStatusChange(\'' + escapeQuotes(game.id) + '\', this.value); openDetailModal(\'' + escapeQuotes(game.id) + '\');" ' +
+                'class="rounded-xl border px-3 py-2 text-xs font-semibold focus:outline-none transition cursor-pointer ' + accent.select + '">' +
+          '<option value="À faire" ' + (game.status === 'À faire' ? 'selected' : '') + '>⏳ À faire</option>' +
+          '<option value="En cours" ' + (game.status === 'En cours' ? 'selected' : '') + '>🔥 En cours</option>' +
+          '<option value="Terminé" ' + (game.status === 'Terminé' ? 'selected' : '') + '>✅ Terminé</option>' +
+        '</select>';
 
       content.innerHTML =
-        '<div class="relative h-56 sm:h-72 w-full bg-slate-950 flex items-center justify-center overflow-hidden">' +
+        '<div class="relative h-52 sm:h-64 w-full bg-slate-950 flex items-center justify-center overflow-hidden">' +
           '<img src="' + escapeHtml(cover) + '" alt="" class="absolute inset-0 w-full h-full object-cover blur-md opacity-40 scale-110" />' +
           '<img src="' + escapeHtml(cover) + '" alt="' + escapeHtml(game.title) + '" class="relative z-10 max-h-full max-w-full object-contain drop-shadow-2xl pb-12 pt-3" />' +
           '<div class="absolute inset-0 z-10 bg-gradient-to-t from-[#0f1424] via-[#0f1424]/30 to-transparent"></div>' +
-          '<button onclick="closeDetailModal()" class="absolute top-3.5 right-3.5 sm:top-4 sm:right-4 z-20 w-10 h-10 sm:w-9 sm:h-9 rounded-xl bg-black/65 text-white flex items-center justify-center hover:bg-black border border-white/10">' +
-            '<i data-lucide="x" class="w-5 h-5"></i>' +
+          '<button type="button" onclick="closeDetailModal()" aria-label="Fermer la fiche du jeu" class="absolute top-3.5 right-3.5 sm:top-4 sm:right-4 z-20 w-10 h-10 sm:w-9 sm:h-9 rounded-xl bg-black/65 text-white flex items-center justify-center hover:bg-black border border-white/10">' +
+            '<i data-lucide="x" class="w-5 h-5 shrink-0"></i>' +
           '</button>' +
           '<div class="absolute bottom-3 left-4 right-4 sm:left-6 sm:right-6 z-20">' +
             '<span class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-violet-600 text-white">' + escapeHtml(game.category) + '</span>' +
-            '<h2 class="font-display text-lg sm:text-2xl font-extrabold text-white mt-1.5 drop-shadow">' + escapeHtml(game.title) + '</h2>' +
+            '<h2 class="font-display text-lg sm:text-2xl font-extrabold text-white mt-1.5 drop-shadow leading-snug">' + escapeHtml(game.title) + '</h2>' +
           '</div>' +
         '</div>' +
         '<div class="p-4 sm:p-6 space-y-3.5 sm:space-y-4">' +
-          '<div class="flex flex-wrap items-center gap-2 text-xs">' +
-            getStatusBadgeHtml(game.status) +
-            '<span class="px-3 py-1 rounded-lg bg-white/5 border border-white/10 text-slate-200">Sortie : <strong>' + escapeHtml(game.releaseYear || 'N/A') + '</strong></span>' +
-            '<span class="px-3 py-1 rounded-lg bg-white/5 border border-white/10 text-slate-200">Note : <strong>' + stars + '</strong></span>' +
+          '<div class="flex flex-wrap items-center justify-between gap-2 text-xs">' +
+            '<div class="flex items-center gap-2">' +
+              detailStatusSelect +
+              '<span class="px-2.5 py-2 rounded-xl bg-white/5 border border-white/10 text-slate-200 font-semibold">' + escapeHtml(game.releaseYear || 'N/A') + '</span>' +
+            '</div>' +
+            '<div class="flex items-center gap-1" role="group" aria-label="Note personnelle sur 5">' + starsButtons + '</div>' +
           '</div>' +
           '<div class="text-xs text-cyan-300 font-medium flex items-center gap-2">' +
             '<i data-lucide="cpu" class="w-4 h-4 shrink-0"></i>' +
@@ -2304,26 +2606,26 @@
                 '<div><strong>Note personnelle :</strong> ' + escapeHtml(game.notes) + '</div>' +
               '</div>'
             : '') +
-          '<div class="flex flex-wrap items-center gap-2 pt-1">' +
-            '<a href="https://howlongtobeat.com/?q=' + encodeURIComponent(game.title || '') + '" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[11px] font-semibold bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-200 border border-indigo-500/30 transition">' +
-              '<i data-lucide="clock" class="w-3.5 h-3.5"></i> HowLongToBeat' +
+          '<div class="grid grid-cols-3 gap-2 pt-1">' +
+            '<a href="https://howlongtobeat.com/?q=' + encodeURIComponent(game.title || '') + '" target="_blank" rel="noopener" class="inline-flex items-center justify-center gap-1.5 px-2 py-2 rounded-xl text-[11px] font-semibold bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-200 border border-indigo-500/30 transition truncate">' +
+              '<i data-lucide="clock" class="w-3.5 h-3.5 shrink-0"></i><span class="truncate">HLTB</span>' +
             '</a>' +
-            '<a href="https://retroachievements.org/searchresults.php?s=' + encodeURIComponent(game.title || '') + '" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[11px] font-semibold bg-amber-500/15 hover:bg-amber-500/25 text-amber-200 border border-amber-500/30 transition">' +
-              '<i data-lucide="trophy" class="w-3.5 h-3.5"></i> RetroAchievements' +
+            '<a href="https://retroachievements.org/searchresults.php?s=' + encodeURIComponent(game.title || '') + '" target="_blank" rel="noopener" class="inline-flex items-center justify-center gap-1.5 px-2 py-2 rounded-xl text-[11px] font-semibold bg-amber-500/15 hover:bg-amber-500/25 text-amber-200 border border-amber-500/30 transition truncate">' +
+              '<i data-lucide="trophy" class="w-3.5 h-3.5 shrink-0"></i><span class="truncate">RetroAch.</span>' +
             '</a>' +
-            '<a href="https://www.youtube.com/results?search_query=' + encodeURIComponent((game.title || '') + ' gameplay') + '" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[11px] font-semibold bg-rose-500/15 hover:bg-rose-500/25 text-rose-200 border border-rose-500/30 transition">' +
-              '<i data-lucide="play-circle" class="w-3.5 h-3.5"></i> Gameplay YouTube' +
+            '<a href="https://www.youtube.com/results?search_query=' + encodeURIComponent((game.title || '') + ' gameplay') + '" target="_blank" rel="noopener" class="inline-flex items-center justify-center gap-1.5 px-2 py-2 rounded-xl text-[11px] font-semibold bg-rose-500/15 hover:bg-rose-500/25 text-rose-200 border border-rose-500/30 transition truncate">' +
+              '<i data-lucide="play-circle" class="w-3.5 h-3.5 shrink-0"></i><span class="truncate">YouTube</span>' +
             '</a>' +
           '</div>' +
           '<div class="flex items-center justify-between gap-2 pt-3 border-t border-white/10">' +
-            '<button onclick="closeDetailModal(); confirmDeleteGame(\'' + escapeQuotes(game.id) + '\')" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold bg-rose-500/15 text-rose-300 border border-rose-500/30 hover:bg-rose-500/25 transition">' +
-              '<i data-lucide="trash-2" class="w-4 h-4"></i> Supprimer' +
+            '<button type="button" onclick="closeDetailModal(); confirmDeleteGame(\'' + escapeQuotes(game.id) + '\')" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold bg-rose-500/15 text-rose-300 border border-rose-500/30 hover:bg-rose-500/25 transition">' +
+              '<i data-lucide="trash-2" class="w-4 h-4 shrink-0"></i><span>Supprimer</span>' +
             '</button>' +
             '<div class="flex items-center gap-2">' +
-              '<button onclick="closeDetailModal(); openGameModal(\'' + escapeQuotes(game.id) + '\')" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-semibold bg-cyan-500/20 text-cyan-200 border border-cyan-500/30 hover:bg-cyan-500/30 transition">' +
-                '<i data-lucide="pencil" class="w-4 h-4"></i> Modifier' +
+              '<button type="button" onclick="closeDetailModal(); openGameModal(\'' + escapeQuotes(game.id) + '\')" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-semibold bg-cyan-500/20 text-cyan-200 border border-cyan-500/30 hover:bg-cyan-500/30 transition">' +
+                '<i data-lucide="pencil" class="w-4 h-4 shrink-0"></i><span>Modifier</span>' +
               '</button>' +
-              '<button onclick="closeDetailModal()" class="px-4 py-2.5 rounded-xl text-xs font-semibold bg-white/10 text-white hover:bg-white/20 transition">' +
+              '<button type="button" onclick="closeDetailModal()" class="px-4 py-2.5 rounded-xl text-xs font-semibold bg-white/10 text-white hover:bg-white/20 transition">' +
                 'Fermer' +
               '</button>' +
             '</div>' +
@@ -2450,6 +2752,32 @@
       return 'folder';
     }
 
+    function showUndoToast(message, onUndo, durationMs) {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      toast.className = 'pointer-events-auto glass-panel px-4 py-3 rounded-2xl border border-amber-500/50 bg-slate-900/95 text-white shadow-2xl text-xs font-medium flex items-center justify-between gap-3 transition duration-300';
+      const msgSpan = document.createElement('span');
+      msgSpan.className = 'min-w-0 truncate';
+      msgSpan.textContent = message;
+      const undoBtn = document.createElement('button');
+      undoBtn.type = 'button';
+      undoBtn.className = 'px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-400 text-slate-950 hover:bg-amber-300 shrink-0 transition active:scale-95';
+      undoBtn.textContent = 'Annuler';
+      undoBtn.onclick = function() {
+        toast.remove();
+        if (typeof onUndo === 'function') onUndo();
+      };
+      toast.appendChild(msgSpan);
+      toast.appendChild(undoBtn);
+      container.appendChild(toast);
+
+      setTimeout(function() {
+        if (!toast.parentNode) return;
+        toast.style.opacity = '0';
+        setTimeout(function() { if (toast.parentNode) toast.remove(); }, 300);
+      }, durationMs || 5000);
+    }
+
     function showToast(message, type, durationMs) {
       const container = document.getElementById('toastContainer');
       const toast = document.createElement('div');
@@ -2515,8 +2843,8 @@
       const btn = document.getElementById('batchModeToggle');
       if (btn) {
         btn.className = state.batchMode
-          ? 'inline-flex items-center justify-center gap-1.5 h-[38px] sm:h-auto px-3 py-1.5 rounded-xl text-xs font-semibold bg-violet-600 text-white border border-violet-400 shadow-md active:scale-95 transition shrink-0'
-          : 'inline-flex items-center justify-center gap-1.5 h-[38px] sm:h-auto px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-900/90 hover:bg-slate-800 text-slate-300 border border-white/10 active:scale-95 transition shrink-0';
+          ? 'inline-flex items-center justify-center gap-1.5 min-w-[40px] h-[40px] sm:h-auto px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold bg-violet-600 text-white border border-violet-400 shadow-md active:scale-95 transition shrink-0'
+          : 'inline-flex items-center justify-center gap-1.5 min-w-[40px] h-[40px] sm:h-auto px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-900/90 hover:bg-slate-800 text-slate-300 border border-white/10 active:scale-95 transition shrink-0';
       }
       updateBatchActionBar();
       renderGames();
@@ -2560,13 +2888,16 @@
     function updateBatchActionBar() {
       const bar = document.getElementById('batchActionBar');
       const badge = document.getElementById('batchCountBadge');
+      const bottomNav = document.getElementById('mobileBottomNav');
       if (!bar || !badge) return;
       if (state.batchMode) {
         bar.classList.remove('hidden');
+        if (bottomNav) bottomNav.classList.add('hidden');
         const n = state.selectedIds.length;
-        badge.textContent = n + (n > 1 ? ' sélectionnés' : ' sélectionné');
+        badge.textContent = n + ' sél.';
       } else {
         bar.classList.add('hidden');
+        if (bottomNav) bottomNav.classList.remove('hidden');
       }
     }
 
@@ -2578,10 +2909,6 @@
       const ids = state.selectedIds.slice();
       const targetStatus = document.getElementById('batchStatusSelect') ? document.getElementById('batchStatusSelect').value : 'Terminé';
       const targetCategory = document.getElementById('batchCategorySelect') ? document.getElementById('batchCategorySelect').value : state.categories[0];
-
-      if (mode === 'delete' && !confirm('Supprimer définitivement ' + ids.length + ' jeu(x) sélectionné(s) ?')) {
-        return;
-      }
 
       const backup = state.games.map(function(g) { return Object.assign({}, g); });
       if (mode === 'delete') {
@@ -2595,48 +2922,61 @@
       state.selectedIds = [];
       state.batchMode = false;
       const btn = document.getElementById('batchModeToggle');
-      if (btn) btn.className = 'inline-flex items-center justify-center gap-1.5 h-[38px] sm:h-auto px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-900/90 hover:bg-slate-800 text-slate-300 border border-white/10 active:scale-95 transition shrink-0';
+      if (btn) btn.className = 'inline-flex items-center justify-center gap-1.5 min-w-[40px] h-[40px] sm:h-auto px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-900/90 hover:bg-slate-800 text-slate-300 border border-white/10 active:scale-95 transition shrink-0';
       updateBatchActionBar();
       renderAll();
 
-      if (typeof google !== 'undefined' && google.script && google.script.run) {
-        google.script.run
-          .withSuccessHandler(function(res) {
-            if (res && Array.isArray(res.games)) {
-              state.games = res.games;
+      const executeBatchRemote = function() {
+        if (typeof google !== 'undefined' && google.script && google.script.run) {
+          google.script.run
+            .withSuccessHandler(function(res) {
+              if (res && Array.isArray(res.games)) {
+                state.games = res.games;
+                renderAll();
+              }
+            })
+            .withFailureHandler(function(err) {
+              state.games = backup;
               renderAll();
-            }
-            showToast('Action par lot appliquée sur ' + ids.length + ' jeu(x) !', 'success');
-          })
-          .withFailureHandler(function(err) {
-            state.games = backup;
-            renderAll();
-            showToast('Erreur lot : ' + err.message, 'error');
-          })
-          .batchUpdateGames({ mode: mode, ids: ids, status: targetStatus, category: targetCategory });
-      } else if (isAndroidApk()) {
-        const synced = hasRemoteSyncConfigured();
-        setSyncIndicatorState(synced ? 'syncing' : 'local');
-        if (typeof window.AndroidBridge.batchUpdateAndSync === 'function') {
-          window.AndroidBridge.batchUpdateAndSync(JSON.stringify({
-            mode: mode,
-            ids: ids,
-            status: targetStatus,
-            category: targetCategory
-          }));
-        } else {
-          ids.forEach(function(id) {
-            if (mode === 'delete') window.AndroidBridge.deleteGameAndSync(id);
-            else if (mode === 'status') window.AndroidBridge.updateStatusAndSync(id, targetStatus);
-            else if (mode === 'category') {
-              const game = state.games.find(function(g) { return g.id === id; });
-              if (game) window.AndroidBridge.upsertGameAndSync(JSON.stringify(game));
-            }
-          });
+              showToast('Erreur lot : ' + err.message, 'error');
+            })
+            .batchUpdateGames({ mode: mode, ids: ids, status: targetStatus, category: targetCategory });
+        } else if (isAndroidApk()) {
+          const synced = hasRemoteSyncConfigured();
+          setSyncIndicatorState(synced ? 'syncing' : 'local');
+          if (typeof window.AndroidBridge.batchUpdateAndSync === 'function') {
+            window.AndroidBridge.batchUpdateAndSync(JSON.stringify({
+              mode: mode,
+              ids: ids,
+              status: targetStatus,
+              category: targetCategory
+            }));
+          }
         }
-        showToast('Action par lot appliquée (' + ids.length + ' jeu(x))' + (synced ? ' — synchro…' : ' sur l\'appareil.'), 'success');
+      };
+
+      if (mode === 'delete') {
+        const batchKey = 'batch_' + Date.now();
+        const commitBatch = function() {
+          delete state.pendingDeletes[batchKey];
+          executeBatchRemote();
+        };
+        const undoBatch = function() {
+          const pending = state.pendingDeletes[batchKey];
+          if (!pending) return;
+          clearTimeout(pending.timerId);
+          delete state.pendingDeletes[batchKey];
+          state.games = backup;
+          renderAll();
+          showToast(ids.length + ' jeu(x) restauré(s) !', 'success', 2200);
+        };
+        const timerId = setTimeout(commitBatch, 5000);
+        state.pendingDeletes[batchKey] = { timerId: timerId, commit: commitBatch };
+        showUndoToast(ids.length + ' jeu(x) supprimé(s).', undoBatch, 5000);
       } else {
-        showToast('Action par lot appliquée (' + ids.length + ' jeu(x)).', 'success');
+        executeBatchRemote();
+        const synced = isAndroidApk() && hasRemoteSyncConfigured();
+        showToast('Action par lot appliquée (' + ids.length + ' jeu(x))' + (synced ? ' — synchro…' : '.'), 'success');
       }
     }
 
