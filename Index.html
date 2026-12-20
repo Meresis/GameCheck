@@ -87,11 +87,23 @@
       scrollbar-width: none;
     }
 
+    .line-clamp-2 {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
     .line-clamp-3 {
       display: -webkit-box;
       -webkit-line-clamp: 3;
       -webkit-box-orient: vertical;
       overflow: hidden;
+    }
+
+    .modal-sticky-header,
+    .modal-sticky-footer {
+      background-color: #0f1424;
     }
 
     /* =====================================================================
@@ -120,9 +132,21 @@
         padding-bottom: calc(84px + env(safe-area-inset-bottom));
       }
 
-      /* En-tête compact sur 2 lignes */
+      /* En-tête compact sur 2 lignes + masquage barre de recherche au scroll */
       header.app-header {
         padding-top: env(safe-area-inset-top);
+      }
+      header.app-header #headerSearchWrap {
+        transition: max-height 0.22s ease, opacity 0.2s ease, margin 0.22s ease;
+        max-height: 54px;
+        opacity: 1;
+        overflow: hidden;
+      }
+      header.app-header.is-scrolled #headerSearchWrap {
+        max-height: 0;
+        opacity: 0;
+        margin-top: 0 !important;
+        pointer-events: none;
       }
 
       /* Contenu principal plus aéré mais compact */
@@ -266,7 +290,18 @@
         align-items: flex-end !important;
         padding: 0 !important;
       }
-      #gameModal > div,
+      #gameModal > div {
+        width: 100% !important;
+        max-width: 100% !important;
+        max-height: 94vh !important;
+        overflow: hidden !important;
+        border-radius: 26px 26px 0 0 !important;
+        border-bottom: none !important;
+        animation: sheetUp 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      #gameModal .modal-sticky-footer {
+        padding-bottom: calc(12px + env(safe-area-inset-bottom)) !important;
+      }
       #detailModal > div,
       #settingsModal > div,
       #randomizerModal > div,
@@ -293,8 +328,9 @@
         border-radius: 9999px;
         background: rgba(255, 255, 255, 0.22);
         margin: 8px auto 0 auto;
+        flex-shrink: 0;
       }
-      #gameForm {
+      #gameFormBody {
         padding: 16px !important;
       }
       #gameForm input,
@@ -306,13 +342,15 @@
         font-size: 16px !important;
       }
 
-      /* Notifications pleine largeur au-dessus de la barre de navigation */
+      /* Notifications ancrées en haut sur mobile pour ne jamais masquer modales, candidats ni clavier */
       #toastContainer {
         left: 12px !important;
         right: 12px !important;
         width: auto !important;
         max-width: none !important;
-        bottom: calc(88px + env(safe-area-inset-bottom)) !important;
+        top: calc(12px + env(safe-area-inset-top)) !important;
+        bottom: auto !important;
+        z-index: 60 !important;
       }
 
       /* Barre de navigation inférieure */
@@ -341,18 +379,18 @@
 <body class="min-h-screen flex flex-col selection:bg-violet-500 selection:text-white pb-24 lg:pb-10">
 
   <!-- TOP NAVIGATION BAR -->
-  <header class="app-header sticky top-0 z-30 glass-panel border-b border-white/10">
-    <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2.5 sm:py-0 sm:h-20 flex flex-wrap sm:flex-nowrap items-center justify-between gap-x-3 gap-y-2.5 sm:gap-4">
-      <div class="flex items-center gap-2.5 sm:gap-3.5 order-1 sm:order-none min-w-0">
-        <div class="w-9 h-9 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl bg-gradient-to-br from-violet-600 via-indigo-600 to-cyan-500 flex items-center justify-center shadow-lg shadow-violet-500/30 ring-1 ring-white/20 shrink-0">
-          <i data-lucide="gamepad-2" class="w-5 h-5 sm:w-6 sm:h-6 text-white"></i>
+  <header id="appHeader" class="app-header sticky top-0 z-30 glass-panel border-b border-white/10">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2 sm:py-0 sm:h-20 flex flex-wrap sm:flex-nowrap items-center justify-between gap-x-2 gap-y-2 sm:gap-4">
+      <div class="flex items-center gap-2 sm:gap-3.5 order-1 sm:order-none min-w-0 flex-1 sm:flex-none">
+        <div class="w-8 h-8 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl bg-gradient-to-br from-violet-600 via-indigo-600 to-cyan-500 flex items-center justify-center shadow-lg shadow-violet-500/30 ring-1 ring-white/20 shrink-0">
+          <i data-lucide="gamepad-2" class="w-4 h-4 sm:w-6 sm:h-6 text-white shrink-0"></i>
         </div>
-        <div>
-          <div class="flex items-center gap-2">
-            <h1 class="font-display font-extrabold text-xl sm:text-2xl tracking-tight bg-gradient-to-r from-white via-slate-100 to-violet-300 bg-clip-text text-transparent">
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5 sm:gap-2">
+            <h1 class="font-display font-extrabold text-lg sm:text-2xl tracking-tight bg-gradient-to-r from-white via-slate-100 to-violet-300 bg-clip-text text-transparent truncate">
               GameCheck
             </h1>
-            <span id="appVersionBadge" class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-violet-500/20 text-violet-300 border border-violet-500/35">
+            <span id="appVersionBadge" class="inline-flex items-center px-1.5 sm:px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-bold bg-violet-500/20 text-violet-300 border border-violet-500/35 shrink-0">
               v4.2
             </span>
           </div>
@@ -360,8 +398,8 @@
         </div>
       </div>
 
-      <!-- Barre de recherche centrale (pleine largeur sur smartphone) -->
-      <div class="order-3 w-full sm:order-none sm:w-auto sm:flex-1 sm:max-w-md sm:mx-2">
+      <!-- Barre de recherche centrale (pleine largeur sur smartphone, repliable au scroll) -->
+      <div id="headerSearchWrap" class="order-3 w-full sm:order-none sm:w-auto sm:flex-1 sm:max-w-md sm:mx-2">
         <div class="relative">
           <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
           <input
@@ -369,7 +407,7 @@
             type="text"
             oninput="handleSearch(this.value)"
             placeholder="Rechercher un jeu, console, note..."
-            class="w-full pl-10 pr-9 py-2.5 rounded-xl bg-slate-900/80 border border-white/10 text-[15px] sm:text-sm text-white placeholder-slate-400 focus:outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-500/25 transition"
+            class="w-full pl-10 pr-9 py-2 sm:py-2.5 rounded-xl bg-slate-900/80 border border-white/10 text-[15px] sm:text-sm text-white placeholder-slate-400 focus:outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-500/25 transition"
           />
           <button
             id="clearSearchBtn"
@@ -382,8 +420,8 @@
         </div>
       </div>
 
-      <!-- Actions rapides -->
-      <div class="flex items-center gap-2 sm:gap-2.5 order-2 sm:order-none shrink-0">
+      <!-- Actions rapides (compactes sur 1 ligne mobile) -->
+      <div class="flex items-center gap-1.5 sm:gap-2.5 order-2 sm:order-none shrink-0">
         <div class="hidden sm:flex items-center bg-slate-900/90 p-1 rounded-xl border border-white/10">
           <button
             id="viewGridBtn"
@@ -391,7 +429,7 @@
             class="p-2 rounded-lg text-xs font-medium transition bg-violet-600 text-white shadow"
             title="Affichage en grille"
           >
-            <i data-lucide="layout-grid" class="w-4 h-4"></i>
+            <i data-lucide="layout-grid" class="w-4 h-4 shrink-0"></i>
           </button>
           <button
             id="viewListBtn"
@@ -399,46 +437,46 @@
             class="p-2 rounded-lg text-xs font-medium text-slate-400 hover:text-white transition"
             title="Affichage en liste compacte"
           >
-            <i data-lucide="list" class="w-4 h-4"></i>
+            <i data-lucide="list" class="w-4 h-4 shrink-0"></i>
           </button>
         </div>
 
         <button
           id="randomizerBtn"
           onclick="openRandomizerModal()"
-          class="inline-flex items-center justify-center gap-1.5 min-w-[40px] h-11 sm:h-auto px-2.5 sm:px-3 py-2.5 rounded-xl text-xs font-semibold bg-amber-500/15 hover:bg-amber-500/25 text-amber-200 border border-amber-500/30 active:scale-95 transition"
+          class="inline-flex items-center justify-center gap-1.5 min-w-[36px] sm:min-w-[40px] h-9 sm:h-auto px-2 sm:px-3 py-1.5 sm:py-2.5 rounded-xl text-xs font-semibold bg-amber-500/15 hover:bg-amber-500/25 text-amber-200 border border-amber-500/30 active:scale-95 transition shrink-0"
           title="Roulette : Quel jeu lancer ? (Raccourci : R)"
         >
-          <i data-lucide="dices" class="w-4 h-4 text-amber-400"></i>
+          <i data-lucide="dices" class="w-4 h-4 text-amber-400 shrink-0"></i>
           <span class="hidden lg:inline">Quoi jouer ?</span>
         </button>
 
         <button
           id="analyticsBtn"
           onclick="openAnalyticsModal()"
-          class="inline-flex items-center justify-center gap-1.5 min-w-[40px] h-11 sm:h-auto px-2.5 sm:px-3 py-2.5 rounded-xl text-xs font-semibold bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-200 border border-emerald-500/30 active:scale-95 transition"
+          class="inline-flex items-center justify-center gap-1.5 min-w-[36px] sm:min-w-[40px] h-9 sm:h-auto px-2 sm:px-3 py-1.5 sm:py-2.5 rounded-xl text-xs font-semibold bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-200 border border-emerald-500/30 active:scale-95 transition shrink-0"
           title="Statistiques & Progression détaillée"
         >
-          <i data-lucide="bar-chart-3" class="w-4 h-4 text-emerald-400"></i>
+          <i data-lucide="bar-chart-3" class="w-4 h-4 text-emerald-400 shrink-0"></i>
           <span class="hidden lg:inline">Stats</span>
         </button>
 
         <button
           id="settingsSyncBtn"
           onclick="openSettingsModal()"
-          class="inline-flex items-center justify-center gap-2 min-w-[44px] h-11 sm:h-auto px-3 py-2.5 rounded-xl text-xs font-semibold bg-slate-900/90 hover:bg-slate-800 text-slate-200 border border-white/10 active:scale-95 transition"
+          class="inline-flex items-center justify-center gap-1.5 sm:gap-2 min-w-[42px] sm:min-w-[44px] h-9 sm:h-auto px-2 sm:px-3 py-1.5 sm:py-2.5 rounded-xl text-xs font-semibold bg-slate-900/90 hover:bg-slate-800 text-slate-200 border border-white/10 active:scale-95 transition shrink-0"
           title="Paramètres & Synchronisation Google Sheet"
         >
-          <span id="syncStatusDot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
-          <i id="syncStatusIcon" data-lucide="settings" class="w-5 h-5 sm:w-4 sm:h-4 text-cyan-400"></i>
+          <span id="syncStatusDot" class="w-2 h-2 rounded-full bg-slate-400 shrink-0"></span>
+          <i id="syncStatusIcon" data-lucide="settings" class="w-4 h-4 text-cyan-400 shrink-0"></i>
           <span class="hidden md:inline">Paramètres</span>
         </button>
 
         <button
           onclick="openGameModal()"
-          class="hidden sm:inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-gradient-to-r from-violet-600 to-cyan-600 hover:from-violet-500 hover:to-cyan-500 text-white shadow-lg shadow-violet-600/25 active:scale-95 transition"
+          class="hidden sm:inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-gradient-to-r from-violet-600 to-cyan-600 hover:from-violet-500 hover:to-cyan-500 text-white shadow-lg shadow-violet-600/25 active:scale-95 transition shrink-0"
         >
-          <i data-lucide="plus" class="w-4 h-4"></i>
+          <i data-lucide="plus" class="w-4 h-4 shrink-0"></i>
           <span class="hidden sm:inline">Ajouter un jeu</span>
         </button>
       </div>
@@ -449,26 +487,26 @@
   <main class="app-main flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-6 space-y-6">
 
     <!-- 1. CARTES STATISTIQUES -->
-    <section class="stats-grid grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-5">
+    <section id="statsSection" class="stats-grid grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-5">
       <div onclick="setStatusFilter('ALL')" class="glass-panel rounded-2xl p-4 sm:p-5 flex items-center justify-between cursor-pointer hover:border-violet-500/40 transition">
         <div>
           <p class="text-xs font-medium text-slate-400 uppercase tracking-wider"><span class="sm:hidden">Total</span><span class="hidden sm:inline">Collection Totale</span></p>
           <p id="statTotal" class="font-display text-2xl sm:text-3xl font-extrabold text-white mt-1">0</p>
           <p id="statCompletionRate" class="text-[11px] text-slate-400 mt-1">0% complété</p>
         </div>
-        <div class="w-11 h-11 rounded-2xl bg-violet-500/15 border border-violet-500/30 flex items-center justify-center text-violet-400">
-          <i data-lucide="library" class="w-5 h-5"></i>
+        <div class="w-11 h-11 rounded-2xl bg-violet-500/15 border border-violet-500/30 flex items-center justify-center text-violet-400 shrink-0">
+          <i data-lucide="library" class="w-5 h-5 shrink-0"></i>
         </div>
       </div>
 
       <div onclick="setStatusFilter('À faire')" class="glass-panel rounded-2xl p-4 sm:p-5 flex items-center justify-between cursor-pointer hover:border-amber-500/40 transition">
         <div>
-          <p class="text-xs font-medium text-amber-300/90 uppercase tracking-wider"><span class="sm:hidden">À faire</span><span class="hidden sm:inline">À faire (Backlog)</span></p>
+          <p class="text-xs font-medium text-amber-300/90 uppercase tracking-wider">À faire</p>
           <p id="statTodo" class="font-display text-2xl sm:text-3xl font-extrabold text-amber-400 mt-1">0</p>
           <p class="text-[11px] text-slate-400 mt-1">En attente</p>
         </div>
-        <div class="w-11 h-11 rounded-2xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400">
-          <i data-lucide="bookmark" class="w-5 h-5"></i>
+        <div class="w-11 h-11 rounded-2xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400 shrink-0">
+          <i data-lucide="bookmark" class="w-5 h-5 shrink-0"></i>
         </div>
       </div>
 
@@ -478,8 +516,8 @@
           <p id="statPlaying" class="font-display text-2xl sm:text-3xl font-extrabold text-cyan-400 mt-1">0</p>
           <p class="text-[11px] text-slate-400 mt-1"><span class="sm:hidden">Actifs</span><span class="hidden sm:inline">Sessions actives</span></p>
         </div>
-        <div class="w-11 h-11 rounded-2xl bg-cyan-500/15 border border-cyan-500/30 flex items-center justify-center text-cyan-400">
-          <i data-lucide="flame" class="w-5 h-5"></i>
+        <div class="w-11 h-11 rounded-2xl bg-cyan-500/15 border border-cyan-500/30 flex items-center justify-center text-cyan-400 shrink-0">
+          <i data-lucide="flame" class="w-5 h-5 shrink-0"></i>
         </div>
       </div>
 
@@ -489,14 +527,14 @@
           <p id="statDone" class="font-display text-2xl sm:text-3xl font-extrabold text-emerald-400 mt-1">0</p>
           <p class="text-[11px] text-slate-400 mt-1"><span class="sm:hidden">Cochés</span><span class="hidden sm:inline">Jeux cochés</span></p>
         </div>
-        <div class="w-11 h-11 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
-          <i data-lucide="trophy" class="w-5 h-5"></i>
+        <div class="w-11 h-11 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shrink-0">
+          <i data-lucide="trophy" class="w-5 h-5 shrink-0"></i>
         </div>
       </div>
     </section>
 
     <!-- 2. FILTRES PAR CATÉGORIE & PAR STATUT -->
-    <section class="filters-panel glass-panel rounded-2xl p-3.5 sm:p-4 space-y-3.5">
+    <section id="filtersSection" class="filters-panel glass-panel rounded-2xl p-3.5 sm:p-4 space-y-3.5">
       <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" id="categoryTabs"></div>
 
       <div class="filters-bottom-row flex flex-wrap items-center justify-between gap-2.5 sm:gap-3 pt-2 border-t border-white/10">
@@ -697,37 +735,37 @@
 
   <!-- MODALE D'AJOUT / MODIFICATION DE JEU (AVEC SÉLECTEUR DE CANDIDATS) -->
   <div id="gameModal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6 bg-black/75 backdrop-blur-md">
-    <div class="glass-panel rounded-3xl w-full max-w-2xl max-h-[92vh] overflow-y-auto border border-white/15 shadow-2xl">
+    <div class="glass-panel rounded-3xl w-full max-w-2xl max-h-[92vh] flex flex-col overflow-hidden border border-white/15 shadow-2xl">
       
-      <div class="sticky top-0 z-20 glass-panel px-6 py-4 border-b border-white/10 flex items-center justify-between">
-        <div class="flex items-center gap-2.5">
-          <div class="w-9 h-9 rounded-xl bg-violet-500/20 border border-violet-500/30 flex items-center justify-center text-violet-400">
-            <i data-lucide="wand-2" class="w-5 h-5"></i>
+      <div class="shrink-0 modal-sticky-header px-5 sm:px-6 py-3.5 sm:py-4 border-b border-white/10 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-violet-500/20 border border-violet-500/30 flex items-center justify-center text-violet-400 shrink-0">
+            <i data-lucide="wand-2" class="w-5 h-5 shrink-0"></i>
           </div>
-          <div>
-            <h3 id="modalTitle" class="font-display font-bold text-lg text-white">Ajouter un jeu</h3>
-            <p class="text-xs text-slate-400">Tapez même un nom approximatif pour voir la liste des possibilités</p>
+          <div class="min-w-0">
+            <h3 id="modalTitle" class="font-display font-bold text-base sm:text-lg text-white truncate">Ajouter un jeu</h3>
+            <p class="text-xs text-slate-400 truncate">Tapez même un nom approximatif pour auto-remplir</p>
           </div>
         </div>
-        <button onclick="closeGameModal()" class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/10 transition">
-          <i data-lucide="x" class="w-5 h-5"></i>
+        <button type="button" onclick="closeGameModal()" class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/10 transition shrink-0">
+          <i data-lucide="x" class="w-5 h-5 shrink-0"></i>
         </button>
       </div>
 
-      <form id="gameForm" onsubmit="handleGameSubmit(event)" class="p-6 space-y-5">
+      <form id="gameForm" novalidate onsubmit="handleGameSubmit(event)" class="flex-1 flex flex-col min-h-0 overflow-hidden">
+        <div id="gameFormBody" class="flex-1 overflow-y-auto p-5 sm:p-6 space-y-5">
         <input type="hidden" id="fieldId" />
 
         <!-- Titre + Bouton Recherche de possibilités -->
         <div>
-          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-2">
+          <label for="fieldTitle" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-2">
             Titre du jeu (même approximatif) *
           </label>
           <div class="flex flex-col sm:flex-row gap-2.5">
             <input
               id="fieldTitle"
               type="text"
-              required
-              oninput="checkDuplicateTitle(this.value)"
+              oninput="clearTitleValidationError(); checkDuplicateTitle(this.value)"
               onkeydown="if(event.key === 'Enter'){ event.preventDefault(); searchCandidatesFromInput(); }"
               placeholder="Ex: New Super Mario Bros, Zelda Link, Professeur Layton..."
               class="flex-1 px-4 py-3 rounded-xl bg-slate-900/90 border border-white/15 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-500/25"
@@ -738,10 +776,14 @@
               onclick="searchCandidatesFromInput()"
               class="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-xs font-semibold bg-violet-600/30 hover:bg-violet-600/50 text-violet-100 border border-violet-500/50 transition shrink-0 shadow-lg shadow-violet-600/15"
             >
-              <i data-lucide="search-check" class="w-4 h-4 text-violet-300"></i>
+              <i data-lucide="search-check" class="w-4 h-4 text-violet-300 shrink-0"></i>
               <span>Chercher & Auto-remplir</span>
             </button>
           </div>
+          <p id="fieldTitleError" class="hidden mt-1.5 text-xs font-semibold text-rose-400 flex items-center gap-1.5" role="alert">
+            <i data-lucide="alert-circle" class="w-3.5 h-3.5 shrink-0"></i>
+            <span>Veuillez saisir un titre de jeu avant d'enregistrer.</span>
+          </p>
 
           <!-- ALERTE DOUBLON INTELLIGENTE -->
           <div id="duplicateWarningBanner" class="hidden mt-2 px-3.5 py-2.5 rounded-xl bg-amber-500/15 border border-amber-400/40 text-xs text-amber-200 flex items-center gap-2">
@@ -772,8 +814,8 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <div class="flex items-center justify-between mb-2">
-              <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300">
-                Catégorie (Liste Keep) *
+              <label for="fieldCategory" class="block text-xs font-semibold uppercase tracking-wider text-slate-300">
+                Liste / Collection *
               </label>
               <button
                 type="button"
@@ -838,8 +880,8 @@
         <div class="p-4 rounded-2xl bg-slate-900/70 border border-white/10 space-y-4">
           <div class="flex items-center justify-between">
             <span class="text-xs font-semibold uppercase tracking-wider text-violet-300 flex items-center gap-1.5">
-              <i data-lucide="database" class="w-3.5 h-3.5"></i>
-              Métadonnées & Jaquette (Auto-remplies ou modifiables)
+              <i data-lucide="database" class="w-3.5 h-3.5 shrink-0"></i>
+              <span>Métadonnées & Jaquette</span>
             </span>
           </div>
 
@@ -933,7 +975,9 @@
           </div>
         </div>
 
-        <div class="flex items-center justify-end gap-3 pt-2">
+        </div>
+
+        <div class="shrink-0 modal-sticky-footer px-5 sm:px-6 py-3.5 border-t border-white/10 flex items-center justify-end gap-3">
           <button
             type="button"
             onclick="closeGameModal()"
@@ -946,7 +990,7 @@
             id="submitGameBtn"
             class="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl text-sm font-semibold bg-gradient-to-r from-violet-600 to-cyan-600 hover:from-violet-500 hover:to-cyan-500 text-white shadow-lg shadow-violet-600/30 transition"
           >
-            <i data-lucide="check" class="w-4 h-4"></i>
+            <i data-lucide="check" class="w-4 h-4 shrink-0"></i>
             <span id="submitGameBtnText">Enregistrer le jeu</span>
           </button>
         </div>
@@ -961,40 +1005,40 @@
 
   <!-- MODALE PARAMÈTRES & SYNCHRONISATION GOOGLE SHEET / APPLICATION WEB -->
   <div id="settingsModal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6 bg-black/80 backdrop-blur-md">
-    <div class="glass-panel rounded-3xl w-full max-w-lg overflow-hidden border border-white/15 shadow-2xl">
-      <div class="px-6 py-4 border-b border-white/10 flex items-center justify-between">
-        <div class="flex items-center gap-2.5">
-          <div class="w-9 h-9 rounded-xl bg-cyan-500/20 border border-cyan-500/30 flex items-center justify-center text-cyan-400">
-            <i data-lucide="settings" class="w-5 h-5"></i>
+    <div class="glass-panel rounded-3xl w-full max-w-lg max-h-[92vh] overflow-y-auto border border-white/15 shadow-2xl">
+      <div class="sticky top-0 z-20 modal-sticky-header px-5 sm:px-6 py-4 border-b border-white/10 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-cyan-500/20 border border-cyan-500/30 flex items-center justify-center text-cyan-400 shrink-0">
+            <i data-lucide="settings" class="w-5 h-5 shrink-0"></i>
           </div>
-          <div>
-            <h3 class="font-display font-bold text-lg text-white">Paramètres & Synchronisation</h3>
-            <p class="text-xs text-slate-400">Liez l'application Web pour synchroniser vos données</p>
+          <div class="min-w-0">
+            <h3 class="font-display font-bold text-base sm:text-lg text-white truncate">Paramètres & Synchronisation</h3>
+            <p class="text-xs text-slate-400 truncate">Synchronisation Google Sheets et sauvegarde locale</p>
           </div>
         </div>
-        <button onclick="closeSettingsModal()" class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/10 transition">
-          <i data-lucide="x" class="w-5 h-5"></i>
+        <button type="button" onclick="closeSettingsModal()" class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/10 transition shrink-0">
+          <i data-lucide="x" class="w-5 h-5 shrink-0"></i>
         </button>
       </div>
 
-      <div class="p-6 space-y-4">
+      <div class="p-5 sm:p-6 space-y-4">
         <div class="p-3.5 rounded-2xl bg-slate-950/80 border border-white/10 space-y-1.5 text-xs">
-          <div class="flex items-center justify-between">
+          <div class="flex items-center justify-between gap-2">
             <span class="font-semibold text-cyan-300 flex items-center gap-1.5">
-              <i data-lucide="database" class="w-3.5 h-3.5"></i>
-              État de la synchronisation
+              <i data-lucide="database" class="w-3.5 h-3.5 shrink-0"></i>
+              <span>État de la synchronisation</span>
             </span>
-            <span id="settingsLocalCountBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-violet-500/20 text-violet-300 border border-violet-500/30">
+            <span id="settingsLocalCountBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-violet-500/20 text-violet-300 border border-violet-500/30 shrink-0">
               0 jeu
             </span>
           </div>
           <p id="settingsLastSyncText" class="text-slate-300">Dernière synchro : —</p>
-          <p id="settingsSyncStatusText" class="text-slate-400 text-[11px]">Synchro auto à l'ouverture et à chaque ajout/modification activée.</p>
+          <p id="settingsSyncStatusText" class="text-slate-400 text-[11px] break-words">Mode local actif. Collez un lien Google Sheets pour synchroniser.</p>
         </div>
 
         <div>
-          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-2">
-            Lien de l'application Web (/exec) ou du Google Sheet
+          <label for="settingsWebAppUrlInput" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-2">
+            Lien de synchro Google Sheets
           </label>
           <input
             id="settingsWebAppUrlInput"
@@ -1003,7 +1047,7 @@
             class="w-full px-4 py-3 rounded-xl bg-slate-900/90 border border-white/15 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/25"
           />
           <p class="text-[11px] text-slate-400 mt-1.5 leading-relaxed">
-            Collez ici l'URL <code class="text-cyan-300">/exec</code> de votre application Web Google Apps Script. L'application Android synchronisera automatiquement vos jeux à chaque ouverture et à chaque ajout ou modification.
+            Collez l'URL <code class="text-cyan-300">/exec</code> de votre Web App Google Apps Script ou le lien de votre Google Sheet.
           </p>
         </div>
 
@@ -1014,8 +1058,8 @@
             onclick="saveSettingsAndSync('SYNC')"
             class="w-full py-3 px-4 rounded-xl text-xs sm:text-sm font-semibold bg-gradient-to-r from-violet-600 to-cyan-600 hover:from-violet-500 hover:to-cyan-500 text-white shadow-lg shadow-violet-600/25 flex items-center justify-center gap-2 transition"
           >
-            <i data-lucide="refresh-cw" class="w-4 h-4"></i>
-            <span>Enregistrer & Synchroniser maintenant</span>
+            <i data-lucide="refresh-cw" class="w-4 h-4 shrink-0"></i>
+            <span>Enregistrer & Synchroniser</span>
           </button>
 
           <div class="grid grid-cols-2 gap-2.5">
@@ -1025,8 +1069,8 @@
               class="py-2.5 px-3 rounded-xl text-xs font-semibold bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 flex items-center justify-center gap-1.5 transition"
               title="Remplace la base du téléphone par le contenu exact du Google Sheet"
             >
-              <i data-lucide="download-cloud" class="w-3.5 h-3.5"></i>
-              <span>Restaurer du Sheet</span>
+              <i data-lucide="download-cloud" class="w-3.5 h-3.5 shrink-0"></i>
+              <span>Restaurer</span>
             </button>
 
             <button
@@ -1035,8 +1079,8 @@
               class="py-2.5 px-3 rounded-xl text-xs font-semibold bg-violet-500/15 hover:bg-violet-500/25 text-violet-300 border border-violet-500/30 flex items-center justify-center gap-1.5 transition"
               title="Envoie tous les jeux du téléphone vers le Google Sheet"
             >
-              <i data-lucide="upload-cloud" class="w-3.5 h-3.5"></i>
-              <span>Tout exporter vers Sheet</span>
+              <i data-lucide="upload-cloud" class="w-3.5 h-3.5 shrink-0"></i>
+              <span>Tout envoyer</span>
             </button>
           </div>
 
@@ -1069,54 +1113,54 @@
 
   <!-- MODALE ROULETTE "QUOI JOUER ?" -->
   <div id="randomizerModal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6 bg-black/80 backdrop-blur-md">
-    <div class="glass-panel rounded-3xl w-full max-w-md overflow-hidden border border-amber-500/30 shadow-2xl">
-      <div class="px-5 py-4 border-b border-white/10 flex items-center justify-between">
-        <div class="flex items-center gap-2.5">
-          <div class="w-9 h-9 rounded-xl bg-amber-500/20 border border-amber-500/35 flex items-center justify-center text-amber-400">
-            <i data-lucide="dices" class="w-5 h-5"></i>
+    <div class="glass-panel rounded-3xl w-full max-w-md max-h-[92vh] overflow-y-auto border border-amber-500/30 shadow-2xl">
+      <div class="sticky top-0 z-20 modal-sticky-header px-5 py-4 border-b border-white/10 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-amber-500/20 border border-amber-500/35 flex items-center justify-center text-amber-400 shrink-0">
+            <i data-lucide="dices" class="w-5 h-5 shrink-0"></i>
           </div>
-          <div>
-            <h3 class="font-display font-bold text-lg text-white">Quel jeu lancer ?</h3>
-            <p class="text-xs text-slate-400">Laissez le hasard choisir votre prochaine partie</p>
+          <div class="min-w-0">
+            <h3 class="font-display font-bold text-base sm:text-lg text-white truncate">Quel jeu lancer ?</h3>
+            <p class="text-xs text-slate-400 truncate">Laissez le hasard choisir votre prochaine partie</p>
           </div>
         </div>
-        <button onclick="closeRandomizerModal()" class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/10 transition">
-          <i data-lucide="x" class="w-5 h-5"></i>
+        <button type="button" onclick="closeRandomizerModal()" class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/10 transition shrink-0">
+          <i data-lucide="x" class="w-5 h-5 shrink-0"></i>
         </button>
       </div>
       <div class="p-5 space-y-4">
         <div class="grid grid-cols-2 gap-2">
-          <select id="randomizerScopeStatus" class="bg-slate-900 border border-white/15 rounded-xl px-3 py-2 text-xs text-slate-200">
-            <option value="À faire">⏳ Uniquement « À faire »</option>
-            <option value="En cours">🔥 Uniquement « En cours »</option>
+          <select id="randomizerScopeStatus" class="min-w-0 bg-slate-900 border border-white/15 rounded-xl px-2.5 py-2 text-xs text-slate-200">
+            <option value="À faire">⏳ À faire</option>
+            <option value="En cours">🔥 En cours</option>
             <option value="BACKLOG">🎯 À faire + En cours</option>
-            <option value="ALL">🎮 Tous les jeux</option>
+            <option value="ALL">🎮 Tous</option>
           </select>
-          <select id="randomizerScopeCategory" class="bg-slate-900 border border-white/15 rounded-xl px-3 py-2 text-xs text-slate-200">
+          <select id="randomizerScopeCategory" class="min-w-0 bg-slate-900 border border-white/15 rounded-xl px-2.5 py-2 text-xs text-slate-200">
             <option value="CURRENT">📂 Liste actuelle</option>
             <option value="ALL">🌐 Toutes les listes</option>
           </select>
         </div>
 
         <div id="randomizerCard" class="rounded-2xl bg-slate-950/90 border border-white/10 p-4 text-center min-h-[210px] flex flex-col items-center justify-center gap-3">
-          <div class="w-14 h-14 rounded-2xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400">
-            <i data-lucide="sparkles" class="w-7 h-7"></i>
+          <div class="w-14 h-14 rounded-2xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400 shrink-0">
+            <i data-lucide="sparkles" class="w-7 h-7 shrink-0"></i>
           </div>
           <p class="text-xs text-slate-400 max-w-xs">Cliquez sur « Lancer la roulette » pour tirer au sort un jeu de votre collection.</p>
         </div>
 
         <div class="flex flex-col gap-2">
           <button type="button" id="spinRandomizerBtn" onclick="spinRandomizer()" class="w-full py-3 px-4 rounded-xl text-sm font-bold bg-gradient-to-r from-amber-500 to-violet-600 hover:from-amber-400 hover:to-violet-500 text-white shadow-lg shadow-amber-500/20 flex items-center justify-center gap-2 transition">
-            <i data-lucide="dices" class="w-4 h-4"></i>
+            <i data-lucide="dices" class="w-4 h-4 shrink-0"></i>
             <span>Lancer la roulette</span>
           </button>
           <div id="randomizerActions" class="hidden grid grid-cols-2 gap-2">
             <button type="button" onclick="playRandomizerPick()" class="py-2.5 px-3 rounded-xl text-xs font-semibold bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-200 border border-cyan-500/35 flex items-center justify-center gap-1.5 transition">
-              <i data-lucide="flame" class="w-3.5 h-3.5"></i>
+              <i data-lucide="flame" class="w-3.5 h-3.5 shrink-0"></i>
               <span>Passer En cours</span>
             </button>
             <button type="button" onclick="openRandomizerPickDetail()" class="py-2.5 px-3 rounded-xl text-xs font-semibold bg-white/10 hover:bg-white/15 text-white flex items-center justify-center gap-1.5 transition">
-              <i data-lucide="eye" class="w-3.5 h-3.5"></i>
+              <i data-lucide="eye" class="w-3.5 h-3.5 shrink-0"></i>
               <span>Voir la fiche</span>
             </button>
           </div>
@@ -1128,18 +1172,18 @@
   <!-- MODALE STATISTIQUES & INSIGHTS -->
   <div id="analyticsModal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6 bg-black/80 backdrop-blur-md">
     <div class="glass-panel rounded-3xl w-full max-w-2xl max-h-[92vh] overflow-y-auto border border-emerald-500/25 shadow-2xl">
-      <div class="sticky top-0 z-20 glass-panel px-5 py-4 border-b border-white/10 flex items-center justify-between">
-        <div class="flex items-center gap-2.5">
-          <div class="w-9 h-9 rounded-xl bg-emerald-500/20 border border-emerald-500/35 flex items-center justify-center text-emerald-400">
-            <i data-lucide="bar-chart-3" class="w-5 h-5"></i>
+      <div class="sticky top-0 z-20 modal-sticky-header px-5 py-4 border-b border-white/10 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-emerald-500/20 border border-emerald-500/35 flex items-center justify-center text-emerald-400 shrink-0">
+            <i data-lucide="bar-chart-3" class="w-5 h-5 shrink-0"></i>
           </div>
-          <div>
-            <h3 class="font-display font-bold text-lg text-white">Statistiques & Progression</h3>
-            <p class="text-xs text-slate-400">Vue analytique de votre collection gaming</p>
+          <div class="min-w-0">
+            <h3 class="font-display font-bold text-base sm:text-lg text-white truncate">Statistiques & Progression</h3>
+            <p class="text-xs text-slate-400 truncate">Vue analytique de votre collection gaming</p>
           </div>
         </div>
-        <button onclick="closeAnalyticsModal()" class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/10 transition">
-          <i data-lucide="x" class="w-5 h-5"></i>
+        <button type="button" onclick="closeAnalyticsModal()" class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/10 transition shrink-0">
+          <i data-lucide="x" class="w-5 h-5 shrink-0"></i>
         </button>
       </div>
       <div id="analyticsContent" class="p-5 space-y-5"></div>
@@ -1148,19 +1192,19 @@
 
   <!-- MODALE GESTION DES LISTES / CATÉGORIES PERSONNALISÉES -->
   <div id="categoriesModal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6 bg-black/80 backdrop-blur-md">
-    <div class="glass-panel rounded-3xl w-full max-w-md overflow-hidden border border-violet-500/30 shadow-2xl">
-      <div class="px-5 py-4 border-b border-white/10 flex items-center justify-between">
-        <div class="flex items-center gap-2.5">
-          <div class="w-9 h-9 rounded-xl bg-violet-500/20 border border-violet-500/35 flex items-center justify-center text-violet-400">
-            <i data-lucide="folder-plus" class="w-5 h-5"></i>
+    <div class="glass-panel rounded-3xl w-full max-w-md max-h-[92vh] overflow-y-auto border border-violet-500/30 shadow-2xl">
+      <div class="sticky top-0 z-20 modal-sticky-header px-5 py-4 border-b border-white/10 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-violet-500/20 border border-violet-500/35 flex items-center justify-center text-violet-400 shrink-0">
+            <i data-lucide="folder-plus" class="w-5 h-5 shrink-0"></i>
           </div>
-          <div>
-            <h3 class="font-display font-bold text-lg text-white">Gérer mes listes</h3>
-            <p class="text-xs text-slate-400">Créez vos propres catégories (ex: Jeux Switch 2)</p>
+          <div class="min-w-0">
+            <h3 class="font-display font-bold text-base sm:text-lg text-white truncate">Gérer mes listes</h3>
+            <p class="text-xs text-slate-400 truncate">Organisez vos collections (ex : Switch 2, Indés)</p>
           </div>
         </div>
-        <button onclick="closeCategoriesModal()" class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/10 transition">
-          <i data-lucide="x" class="w-5 h-5"></i>
+        <button type="button" onclick="closeCategoriesModal()" class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/10 transition shrink-0">
+          <i data-lucide="x" class="w-5 h-5 shrink-0"></i>
         </button>
       </div>
       <div class="p-5 space-y-4">
@@ -1174,7 +1218,7 @@
   </div>
 
   <!-- CONTENEUR DE NOTIFICATIONS TOAST -->
-  <div id="toastContainer" class="fixed bottom-20 sm:bottom-6 right-4 sm:right-6 z-50 flex flex-col gap-2.5 max-w-sm w-full pointer-events-none"></div>
+  <div id="toastContainer" class="fixed top-3 sm:top-4 right-3 sm:right-6 z-[60] flex flex-col gap-2.5 max-w-sm w-full pointer-events-none"></div>
 
   <!-- LOGIQUE JAVASCRIPT FRONTEND -->
   <script>
@@ -1214,7 +1258,7 @@
     function safeCreateIcons() {
       if (window.lucide && typeof window.lucide.createIcons === 'function') {
         try {
-          window.safeCreateIcons();
+          window.lucide.createIcons();
         } catch (e) {}
       }
     }
@@ -1224,8 +1268,26 @@
       populateCategorySelect();
       renderCategoryTabs();
       renderStatusPills();
+      setupHeaderScrollBehavior();
       loadInitialData();
     });
+
+    function setupHeaderScrollBehavior() {
+      let lastY = 0;
+      window.addEventListener('scroll', function() {
+        const header = document.getElementById('appHeader');
+        if (!header) return;
+        const searchInput = document.getElementById('searchInput');
+        const isSearchActive = searchInput && (document.activeElement === searchInput || searchInput.value.trim().length > 0);
+        const y = window.scrollY || 0;
+        if (window.innerWidth < 640 && !isSearchActive && y > 80 && y > lastY) {
+          header.classList.add('is-scrolled');
+        } else if (y < 40 || y < lastY - 12 || isSearchActive) {
+          header.classList.remove('is-scrolled');
+        }
+        lastY = y;
+      }, { passive: true });
+    }
 
     // Appelé automatiquement par MainActivity.kt à chaque fois que l'application Android est ouverte / reprise au premier plan
     window.onAndroidAppResume = function() {
@@ -1272,12 +1334,17 @@
 
     // Raccourcis clavier (PC) : '/' recherche, 'n' nouveau jeu, 'r' roulette, 'Échap' fermer
     document.addEventListener('keydown', function(e) {
+      const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+      const isEditable = tag === 'input' || tag === 'textarea' || tag === 'select';
       if (e.key === 'Escape') {
+        if (isEditable && e.target && typeof e.target.blur === 'function') {
+          e.target.blur();
+          return;
+        }
         window.handleAndroidBack();
         return;
       }
-      const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
-      if (tag === 'input' || tag === 'textarea' || tag === 'select' || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (isEditable || e.ctrlKey || e.metaKey || e.altKey) return;
       if (e.key === '/') {
         e.preventDefault();
         const search = document.getElementById('searchInput');
@@ -1298,7 +1365,7 @@
       const saveBtn = document.getElementById('saveSyncBtn');
       if (saveBtn) {
         saveBtn.disabled = false;
-        saveBtn.innerHTML = '<i data-lucide="refresh-cw" class="w-4 h-4"></i><span>Enregistrer & Synchroniser maintenant</span>';
+        saveBtn.innerHTML = '<i data-lucide="refresh-cw" class="w-4 h-4 shrink-0"></i><span>Enregistrer & Synchroniser</span>';
       }
 
       if (!resultObj) {
@@ -1412,6 +1479,11 @@
     }
 
     function renderAll() {
+      const hasGames = state.games.length > 0;
+      const statsSec = document.getElementById('statsSection');
+      const filtersSec = document.getElementById('filtersSection');
+      if (statsSec) statsSec.classList.toggle('hidden', !hasGames);
+      if (filtersSec) filtersSec.classList.toggle('hidden', !hasGames);
       updateStats();
       renderCategoryTabs();
       renderStatusPills();
@@ -1606,7 +1678,7 @@
       const isSelected = state.batchMode && state.selectedIds.indexOf(game.id) !== -1;
       const statusBadge = getStatusBadgeHtml(game.status);
       const accent = getStatusAccentClasses(game.status);
-      const stars = game.rating > 0 ? '★'.repeat(Math.min(5, game.rating)) : '';
+      const stars = game.rating > 0 ? '★ ' + Math.min(5, game.rating) : '';
       const cover = game.coverUrl || ('https://placehold.co/600x360/1e1b4b/a78bfa?font=montserrat&text=' + encodeURIComponent(game.title));
       const clickHandler = state.batchMode
         ? 'toggleGameSelection(\'' + escapeQuotes(game.id) + '\')'
@@ -1652,7 +1724,7 @@
             '</div>' +
 
             '<div class="card-body p-4 space-y-2.5">' +
-              '<h3 onclick="openDetailModal(\'' + escapeQuotes(game.id) + '\')" class="card-title font-display font-bold text-base text-white group-hover:text-violet-300 transition cursor-pointer line-clamp-1 ' + (isDone ? 'line-through decoration-emerald-500/60 text-slate-300' : '') + '">' +
+              '<h3 onclick="openDetailModal(\'' + escapeQuotes(game.id) + '\')" class="card-title font-display font-bold text-base text-white group-hover:text-violet-300 transition cursor-pointer line-clamp-1 ' + (isDone ? 'text-slate-200' : '') + '">' +
                 escapeHtml(game.title) +
               '</h3>' +
 
@@ -1720,7 +1792,7 @@
                  'class="w-14 h-16 sm:w-20 sm:h-14 rounded-xl object-contain bg-slate-950 shrink-0 cursor-pointer border border-white/10" />' +
 
             '<div class="flex-1 min-w-0 cursor-pointer" onclick="' + clickHandler + '">' +
-              '<h3 class="font-display font-bold text-sm sm:text-base text-white line-clamp-1 ' + (isDone ? 'line-through text-slate-400' : '') + '">' +
+              '<h3 class="font-display font-bold text-sm sm:text-base text-white line-clamp-1 ' + (isDone ? 'text-slate-200' : '') + '">' +
                 escapeHtml(game.title) +
               '</h3>' +
               '<div class="flex items-center gap-1.5 flex-wrap mt-1">' +
@@ -1790,6 +1862,7 @@
       hideCandidatesPanel();
       const dupBanner = document.getElementById('duplicateWarningBanner');
       if (dupBanner) dupBanner.classList.add('hidden');
+      clearTitleValidationError();
       toggleInlineNewCategory(false);
       mergeAllCategories([]);
       populateCategorySelect();
@@ -1911,34 +1984,35 @@
 
         return (
           '<button type="button" onclick="selectCandidate(' + idx + ', true)" ' +
-                  'class="w-full text-left p-2.5 rounded-xl flex items-center gap-3 border transition ' +
+                  'class="w-full text-left p-2.5 rounded-xl flex items-center gap-2.5 border transition ' +
                   (isSelected
                     ? 'bg-violet-600/25 border-violet-400 text-white shadow-md'
                     : 'bg-slate-900/80 hover:bg-slate-800/90 border-white/10 text-slate-200') + '">' +
             '<img src="' + escapeHtml(thumb) + '" alt="" ' +
                  'onerror="this.src=\'https://placehold.co/120x90/1e1b4b/a78bfa?text=Jeu\'" ' +
-                 'class="w-12 h-12 rounded-lg object-contain bg-slate-950 border border-white/10 shrink-0" />' +
+                 'class="w-11 h-12 rounded-lg object-contain bg-slate-950 border border-white/10 shrink-0" />' +
             '<div class="flex-1 min-w-0">' +
-              '<div class="flex items-center gap-2 flex-wrap">' +
-                '<span class="font-display font-bold text-xs sm:text-sm text-white truncate">' +
-                  escapeHtml(c.matchedTitle) +
-                '</span>' +
-                '<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">' +
+              '<p class="font-display font-bold text-xs sm:text-sm text-white leading-snug line-clamp-2">' +
+                escapeHtml(c.matchedTitle) +
+              '</p>' +
+              '<div class="flex items-center gap-1.5 mt-1 min-w-0">' +
+                '<span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30 shrink-0">' +
                   escapeHtml(c.releaseYear || 'N/A') +
                 '</span>' +
+                '<span class="text-[11px] text-cyan-300/90 truncate">' +
+                  escapeHtml(c.platforms || 'Plateforme non spécifiée') +
+                '</span>' +
               '</div>' +
-              '<p class="text-[11px] text-cyan-300/90 truncate mt-0.5">' +
-                escapeHtml(c.platforms || 'Plateforme non spécifiée') +
-              '</p>' +
             '</div>' +
-            '<div class="shrink-0 pr-1">' +
+            '<div class="shrink-0">' +
               (isSelected
-                ? '<span class="px-2.5 py-1 rounded-lg text-[10px] font-bold bg-emerald-500 text-slate-950">Sélectionné</span>'
-                : '<span class="px-2.5 py-1 rounded-lg text-[10px] font-semibold bg-white/10 text-slate-300">Choisir</span>') +
+                ? '<span class="w-7 h-7 rounded-full bg-emerald-500 text-slate-950 flex items-center justify-center shadow" aria-label="Sélectionné"><i data-lucide="check" class="w-4 h-4 shrink-0"></i></span>'
+                : '<span class="w-7 h-7 rounded-full bg-white/10 text-slate-400 flex items-center justify-center"><i data-lucide="circle" class="w-3.5 h-3.5 shrink-0"></i></span>') +
             '</div>' +
           '</button>'
         );
       }).join('');
+      safeCreateIcons();
     }
 
     function selectCandidate(index, notifyUser) {
@@ -1968,8 +2042,34 @@
       if (panel) panel.classList.add('hidden');
     }
 
+    function clearTitleValidationError() {
+      const errEl = document.getElementById('fieldTitleError');
+      const titleInput = document.getElementById('fieldTitle');
+      if (errEl) errEl.classList.add('hidden');
+      if (titleInput) titleInput.classList.remove('border-rose-500', 'ring-2', 'ring-rose-500/30');
+    }
+
+    function showTitleValidationError() {
+      const errEl = document.getElementById('fieldTitleError');
+      const titleInput = document.getElementById('fieldTitle');
+      if (errEl) errEl.classList.remove('hidden');
+      if (titleInput) {
+        titleInput.classList.add('border-rose-500', 'ring-2', 'ring-rose-500/30');
+        titleInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        titleInput.focus();
+      }
+      safeCreateIcons();
+    }
+
     function handleGameSubmit(event) {
       event.preventDefault();
+
+      const rawTitle = document.getElementById('fieldTitle').value.trim();
+      if (!rawTitle) {
+        showTitleValidationError();
+        return;
+      }
+      clearTitleValidationError();
 
       const inlineCatInput = document.getElementById('inlineNewCategoryInput');
       const inlineCatRow = document.getElementById('inlineNewCategoryRow');
@@ -1980,7 +2080,7 @@
       const id = document.getElementById('fieldId').value.trim();
       const payload = {
         id: id,
-        title: document.getElementById('fieldTitle').value.trim(),
+        title: rawTitle,
         category: document.getElementById('fieldCategory').value,
         status: document.getElementById('fieldStatus').value,
         releaseYear: document.getElementById('fieldReleaseYear').value.trim(),
@@ -2350,7 +2450,7 @@
       return 'folder';
     }
 
-    function showToast(message, type) {
+    function showToast(message, type, durationMs) {
       const container = document.getElementById('toastContainer');
       const toast = document.createElement('div');
       let colorClasses = 'border-violet-500/40 bg-slate-900/95 text-white';
@@ -2361,10 +2461,11 @@
       toast.innerHTML = '<span>' + escapeHtml(message) + '</span>';
       container.appendChild(toast);
 
+      const delay = typeof durationMs === 'number' ? durationMs : (type === 'error' ? 3500 : 2500);
       setTimeout(function() {
         toast.style.opacity = '0';
         setTimeout(function() { toast.remove(); }, 300);
-      }, 3400);
+      }, delay);
     }
 
     // =========================================================================
@@ -2678,7 +2779,7 @@
             '<p class="font-display text-xl font-extrabold text-amber-400 mt-0.5">' + avgRating + ' ★</p>' +
           '</div>' +
           '<div class="p-3 rounded-2xl bg-slate-950/70 border border-white/10 text-center">' +
-            '<p class="text-[10px] uppercase text-slate-400 font-semibold">Coups de cœur</p>' +
+            '<p class="text-[10px] uppercase text-slate-400 font-semibold">5 étoiles</p>' +
             '<p class="font-display text-xl font-extrabold text-violet-300 mt-0.5">' + hallOfFame.length + '</p>' +
           '</div>' +
           '<div class="p-3 rounded-2xl bg-slate-950/70 border border-white/10 text-center">' +
@@ -2800,7 +2901,10 @@
         row.classList.remove('hidden');
         if (input) {
           input.value = '';
-          setTimeout(function() { input.focus(); }, 30);
+          setTimeout(function() {
+            input.focus();
+            input.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }, 80);
         }
         safeCreateIcons();
       } else {

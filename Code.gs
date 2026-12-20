@@ -1035,7 +1035,8 @@ function truncateText_(text, maxLen) {
   if (!text) return '';
   const clean = text.replace(/\s+/g, ' ').trim();
   if (clean.length <= maxLen) return clean;
-  return clean.substring(0, maxLen).replace(/\s+\S*$/, '') + '…';
+  const cut = clean.substring(0, maxLen).replace(/\s+\S*$/, '').replace(/[\s.,;:!?…-]+$/, '');
+  return cut + '…';
 }
 
 function getFallbackCover_(title) {
