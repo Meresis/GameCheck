@@ -12,6 +12,7 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Environment
 import android.provider.MediaStore
+import android.provider.OpenableColumns
 import android.view.ViewGroup
 import android.webkit.CookieManager
 import android.webkit.JavascriptInterface
@@ -53,6 +54,8 @@ class MainActivity : ComponentActivity() {
   private lateinit var rootLayout: FrameLayout
   private lateinit var webView: WebView
   private var isFirstResume = true
+  private var pageLoaded = false
+  private var pendingSharedSyncUrl: String? = null
   private var filePathCallback: ValueCallback<Array<Uri>>? = null
 
   private val openFileLauncher = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
@@ -60,6 +63,106 @@ class MainActivity : ComponentActivity() {
     filePathCallback = null
     if (cb != null) {
       if (uri != null) cb.onReceiveValue(arrayOf(uri)) else cb.onReceiveValue(null)
+    }
+  }
+
+  private val openSyncFileLauncher = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+    if (uri == null) return@registerForActivityResult
+    lifecycleScope.launch(Dispatchers.IO) {
+      val fileName = resolveDocumentDisplayName(uri)
+      val payload = try {
+        val rawText = readTextFromUriCapped(uri, maxBytes = 512 * 1024)
+        val extracted = extractSyncUrlFromText(rawText)
+        if (extracted != null) {
+          JSONObject().apply {
+            put("ok", true)
+            put("url", extracted)
+            put("fileName", fileName)
+          }
+        } else {
+          JSONObject().apply {
+            put("ok", false)
+            put("fileName", fileName)
+            put("error", "Aucun lien /exec ou Google Sheets trouvé dans « $fileName ».")
+          }
+        }
+      } catch (e: Exception) {
+        JSONObject().apply {
+          put("ok", false)
+          put("fileName", fileName)
+          put("error", "Impossible de lire « $fileName » : ${e.message ?: "fichier illisible"}")
+        }
+      }
+      val jsArg = payload.toString()
+      withContext(Dispatchers.Main) {
+        if (::webView.isInitialized) {
+          webView.evaluateJavascript(
+            "if(typeof window.onAndroidSyncFilePicked === 'function'){ window.onAndroidSyncFilePicked($jsArg); }",
+            null
+          )
+        }
+      }
+    }
+  }
+
+  private fun resolveDocumentDisplayName(uri: Uri): String {
+    try {
+      contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { cursor ->
+        if (cursor.moveToFirst()) {
+          val idx = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
+          if (idx >= 0) {
+            val name = cursor.getString(idx)?.trim()
+            if (!name.isNullOrEmpty()) return name
+          }
+        }
+      }
+    } catch (_: Exception) {}
+    return uri.lastPathSegment?.substringAfterLast('/')?.ifBlank { "fichier" } ?: "fichier"
+  }
+
+  private fun readTextFromUriCapped(uri: Uri, maxBytes: Int): String {
+    val stream = contentResolver.openInputStream(uri)
+      ?: throw IllegalStateException("Flux de lecture indisponible")
+    stream.use { input ->
+      val buf = ByteArray(8192)
+      val out = java.io.ByteArrayOutputStream()
+      var total = 0
+      while (total < maxBytes) {
+        val toRead = minOf(buf.size, maxBytes - total)
+        val read = input.read(buf, 0, toRead)
+        if (read <= 0) break
+        out.write(buf, 0, read)
+        total += read
+      }
+      return out.toString(Charsets.UTF_8.name())
+    }
+  }
+
+  private fun extractSyncUrlFromText(raw: String): String? {
+    if (raw.isBlank()) return null
+    val normalized = raw.replace("\\/", "/")
+    val execRegex = Regex("""https://script\.google\.com/macros/s/[A-Za-z0-9_-]+/exec(?:\?[^\s"'<>)\]]*)?""", RegexOption.IGNORE_CASE)
+    val sheetRegex = Regex("""https://docs\.google\.com/spreadsheets/d/[A-Za-z0-9_-]{10,}[^\s"'<>)\]]*""", RegexOption.IGNORE_CASE)
+    val match = execRegex.find(normalized) ?: sheetRegex.find(normalized) ?: return null
+    return match.value.trimEnd('.', ',', ';', ')', ']', '"', '\'', '>')
+  }
+
+  private fun handleIncomingIntent(intent: Intent?) {
+    if (intent == null) return
+    if (intent.action == Intent.ACTION_SEND && intent.type?.startsWith("text/") == true) {
+      val sharedText = intent.getStringExtra(Intent.EXTRA_TEXT) ?: return
+      val extracted = extractSyncUrlFromText(sharedText) ?: return
+      if (pageLoaded && ::webView.isInitialized) {
+        val safeUrl = JSONObject.quote(extracted)
+        runOnUiThread {
+          webView.evaluateJavascript(
+            "if(typeof window.onAndroidSharedSyncUrl === 'function'){ window.onAndroidSharedSyncUrl($safeUrl); }",
+            null
+          )
+        }
+      } else {
+        pendingSharedSyncUrl = extracted
+      }
     }
   }
 
@@ -164,6 +267,20 @@ class MainActivity : ComponentActivity() {
       }
 
       webViewClient = object : WebViewClient() {
+        override fun onPageFinished(view: WebView?, url: String?) {
+          super.onPageFinished(view, url)
+          pageLoaded = true
+          val pending = pendingSharedSyncUrl
+          if (!pending.isNullOrBlank()) {
+            pendingSharedSyncUrl = null
+            val safeUrl = JSONObject.quote(pending)
+            view?.evaluateJavascript(
+              "if(typeof window.onAndroidSharedSyncUrl === 'function'){ window.onAndroidSharedSyncUrl($safeUrl); }",
+              null
+            )
+          }
+        }
+
         override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
           val targetUrl = request?.url?.toString() ?: return false
           if (targetUrl.startsWith("file://")) return false
@@ -180,6 +297,7 @@ class MainActivity : ComponentActivity() {
     rootLayout.addView(webView)
     setContentView(rootLayout)
     applySystemBarAppearance(isSystemNightMode())
+    handleIncomingIntent(intent)
 
     // Charger l'application Web exacte (Index.html) embarquée dans l'APK
     webView.loadUrl("file:///android_asset/index.html")
@@ -197,6 +315,12 @@ class MainActivity : ComponentActivity() {
         }
       }
     })
+  }
+
+  override fun onNewIntent(intent: Intent) {
+    super.onNewIntent(intent)
+    setIntent(intent)
+    handleIncomingIntent(intent)
   }
 
   override fun onConfigurationChanged(newConfig: Configuration) {
@@ -320,6 +444,33 @@ class MainActivity : ComponentActivity() {
       } catch (_: Exception) {
         ""
       }
+    }
+
+    @JavascriptInterface
+    fun pickSyncUrlFile() {
+      runOnUiThread {
+        try {
+          openSyncFileLauncher.launch(arrayOf("*/*"))
+        } catch (e: Exception) {
+          val errPayload = JSONObject().apply {
+            put("ok", false)
+            put("error", "Impossible d'ouvrir le sélecteur de fichiers : ${e.message ?: "indisponible"}")
+          }.toString()
+          if (::webView.isInitialized) {
+            webView.evaluateJavascript(
+              "if(typeof window.onAndroidSyncFilePicked === 'function'){ window.onAndroidSyncFilePicked($errPayload); }",
+              null
+            )
+          }
+        }
+      }
+    }
+
+    @JavascriptInterface
+    fun consumePendingSharedSyncUrl(): String {
+      val url = pendingSharedSyncUrl ?: ""
+      pendingSharedSyncUrl = null
+      return url
     }
 
     @JavascriptInterface

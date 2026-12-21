@@ -13,13 +13,19 @@ Ce fichier partage l'état du travail entre les personnes qui développent GameC
 
 | Repère | État vérifié |
 | --- | --- |
-| Code testé | `main` aligné sur le mécanisme OTA, la signature release fixe et la passation de Litera (`v5.2`) |
-| Application Android | GameCheck `5.2` (11), `com.gamecheck.app`, SQLite v2 (`completedAt`), API 35 Edge-to-Edge, Kotlin + WebView 100 % hors-ligne |
-| Livraison GitHub | [GameCheck v5.2](https://github.com/Meresis/GameCheck/releases/tag/v5.2) · `GameCheck-v5.2.apk` (release signée v2+v3) · la dernière release GitHub fait foi pour les mises à jour OTA |
-| Version Web | Google Apps Script alignée sur `v5.2` (`Code.gs` + `gas-dist/Index.html`) |
-| Prochaine étape proposée | Confirmer l'installation de la `v5.2` release signée sur appareil physique (désinstallation unique de l'ancienne debug `v5.1` après synchro Sheets/JSON, puis toutes les futures OTA s'installeront en place sans perte de données). |
+| Code testé | `main` (`v5.3`) — sélecteur de fichiers natif `/exec` (téléphone + Google Drive), sauvegarde lien et partage Android `ACTION_SEND` |
+| Application Android | GameCheck `5.3` (12), `com.gamecheck.app`, SQLite v2 (`completedAt`), API 35 Edge-to-Edge, Kotlin + WebView 100 % hors-ligne |
+| Livraison GitHub | [GameCheck v5.3](https://github.com/Meresis/GameCheck/releases/tag/v5.3) · `GameCheck-v5.3.apk` (release signée v2+v3) · la dernière release GitHub fait foi pour les mises à jour OTA |
+| Version Web | Google Apps Script alignée sur `v5.3` (`Code.gs` + `gas-dist/Index.html`) |
+| Prochaine étape proposée | Tester **Parcourir** sur appareil physique pour sélectionner un fichier contenant le lien `/exec` (ou utiliser **Sauver lien** pour stocker `GameCheck-lien-exec.txt` dans `Téléchargements`). |
 
 ## Journal
+
+### 21 décembre 2026 · Antigravity · Livraison v5.3 (Sélecteur de fichiers /exec, Sauver lien & Partage Android)
+
+- **Calcul de version** — Déclencheur auto : Non | Score : 3 pts (évolution module Paramètres & Synchronisation : sélecteur natif `OpenDocument`, extraction auto `/exec` / Sheets, réception `ACTION_SEND`, sauvegarde `GameCheck-lien-exec.txt` et inclusion dans l'export/import JSON +2 ; ajustement UI barre 3 actions `Parcourir / Coller / Sauver lien` +1) → **Version MINEURE : `v5.2` (11) → `v5.3` (12)**.
+- **Décisions** — Ajout d'un bouton **Parcourir** (`AndroidBridge.pickSyncUrlFile()` → `ActivityResultContracts.OpenDocument`) ouvrant le sélecteur Android (téléphone + Google Drive), lisant le fichier sélectionné (plafonné à 512 Ko UTF-8), extrayant automatiquement l'URL `/exec` (ou Google Sheets) depuis `.txt`, `.html`, `.json`, `.md`, `.url` et lançant directement la synchronisation. Ajout du bouton **Sauver lien** (`GameCheck-lien-exec.txt` dans `Téléchargements`), inclusion de `webAppUrl` dans les backups JSON, et ajout d'un `intent-filter` `ACTION_SEND` (`text/plain`) pour partager un lien vers GameCheck.
+- **Validation** — Build release officiel vérifié par `Build-GameCheckRelease.ps1` (`versionCode: 12`, `versionName: 5.3`, v2+v3 SHA-1 constant, zéro `REQUEST_INSTALL_PACKAGES`). Installation en place (`adb install -r`) vérifiée sur émulateur Android 15 par-dessus la `v5.2` release signée, ouverture du sélecteur natif et extraction automatique vérifiées sur fichier de test, publication GitHub Releases avec contrôle SHA-256 et déploiement Web Apps Script.
 
 ### 21 décembre 2026 · Antigravity · Livraison v5.2 (Alignement OTA, signature release & passation Litera)
 

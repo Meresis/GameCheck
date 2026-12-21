@@ -2,7 +2,7 @@
 
 Application de suivi de collection et d'avancement de jeux vidéo synchronisée avec Google Sheets (**version Web Google Apps Script** + **application Android APK**).
 
-**Version actuelle :** `v5.2`
+**Version actuelle :** `v5.3`
 
 ## Architecture
 
@@ -17,14 +17,11 @@ Collez votre URL personnelle de déploiement (`/exec`) dans les **Paramètres** 
 
 À chaque mise à jour de `Code.gs` / `Index.html`, générez `gas-dist/Index.html` via `scripts/sync_assets.ps1` puis redéployez l'application Web dans Google Apps Script (`Déployer > Gérer les déploiements > Modifier > Nouvelle version`).
 
-## Build Android (Lightbuild)
+## Build Android Release (Lightbuild)
 
 ```powershell
-# Recompiler Tailwind CSS statique + synchroniser assets Android et gas-dist/Index.html
-powershell -ExecutionPolicy Bypass -File ".\scripts\sync_assets.ps1"
-
-# Compiler l'APK
-& "$env:LOCALAPPDATA\Android\Sdk\build\lightbuild\0.0.30\cli\lightbuild.exe" --plain build app:app-debug.apk --project=".\android-light"
+# Synchroniser Tailwind CSS + assets + gas-dist/Index.html, compiler l'APK release signé et vérifier
+powershell -ExecutionPolicy Bypass -File ".\scripts\Build-GameCheckRelease.ps1"
 ```
 
 ## Mises à jour OTA & Distribution des APK
