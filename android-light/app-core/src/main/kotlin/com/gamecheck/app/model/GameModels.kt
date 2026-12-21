@@ -1,7 +1,7 @@
 package com.gamecheck.app.model
 
-const val APP_VERSION = "5.3"
-const val APP_VERSION_CODE = 12
+const val APP_VERSION = "5.4"
+const val APP_VERSION_CODE = 13
 
 val DEFAULT_CATEGORIES = listOf(
   "Jeux Switch à faire",

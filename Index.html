@@ -219,7 +219,8 @@
     html.light #analyticsModal > div::before,
     html.light #categoriesModal > div::before,
     html.light #filtersModal > div::before,
-    html.light #updateModal > div::before {
+    html.light #updateModal > div::before,
+    html.light #execPickerModal > div::before {
       background: rgba(15, 23, 42, 0.20);
     }
     html.light #toastContainer > div {
@@ -425,7 +426,8 @@
       #analyticsModal,
       #categoriesModal,
       #filtersModal,
-      #updateModal {
+      #updateModal,
+      #execPickerModal {
         align-items: flex-end !important;
         padding: 0 !important;
       }
@@ -447,7 +449,8 @@
       #analyticsModal > div,
       #categoriesModal > div,
       #filtersModal > div,
-      #updateModal > div {
+      #updateModal > div,
+      #execPickerModal > div {
         width: 100% !important;
         max-width: 100% !important;
         max-height: 94vh !important;
@@ -463,7 +466,8 @@
       #analyticsModal > div::before,
       #categoriesModal > div::before,
       #filtersModal > div::before,
-      #updateModal > div::before {
+      #updateModal > div::before,
+      #execPickerModal > div::before {
         content: '';
         display: block;
         width: 42px;
@@ -517,7 +521,8 @@
       html.android-apk #analyticsModal > div,
       html.android-apk #categoriesModal > div,
       html.android-apk #filtersModal > div,
-      html.android-apk #updateModal > div {
+      html.android-apk #updateModal > div,
+      html.android-apk #execPickerModal > div {
         padding-bottom: 8px !important;
       }
     }
@@ -554,7 +559,7 @@
               GameCheck
             </h1>
             <span id="appVersionBadge" class="inline-flex items-center px-1.5 sm:px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-bold bg-violet-500/20 text-violet-300 border border-violet-500/35 shrink-0">
-              v5.3
+              v5.4
             </span>
           </div>
           <p class="text-xs text-slate-400 hidden lg:block">Collection & Avancement Gaming synchronisé avec Google Sheets</p>
@@ -1310,19 +1315,19 @@
             <button
               type="button"
               id="browseSyncUrlBtn"
-              onclick="pickSyncUrlFile()"
-              aria-label="Parcourir les fichiers pour sélectionner un fichier contenant le lien /exec"
-              class="inline-flex items-center justify-center gap-1.5 px-2.5 py-2.5 rounded-xl text-xs font-semibold bg-violet-500/20 hover:bg-violet-500/30 text-violet-200 border border-violet-400/40 transition"
-              title="Parcourir le téléphone ou Google Drive (.txt, .html, .json, .md...)"
+              onclick="openExecPickerModal()"
+              aria-label="Parcourir mes déploiements Google Apps Script (/exec)"
+              class="inline-flex items-center justify-center gap-1.5 px-2 py-2.5 rounded-xl text-xs font-semibold bg-violet-500/20 hover:bg-violet-500/30 text-violet-200 border border-violet-400/40 whitespace-nowrap transition"
+              title="Parcourir vos projets Google Apps Script (/exec) et vos liens enregistrés"
             >
-              <i data-lucide="folder-open" class="w-4 h-4 shrink-0"></i>
+              <i data-lucide="globe" class="w-4 h-4 shrink-0"></i>
               <span>Parcourir</span>
             </button>
             <button
               type="button"
               onclick="pasteSyncUrlFromClipboard()"
               aria-label="Coller le lien depuis le presse-papiers"
-              class="inline-flex items-center justify-center gap-1.5 px-2.5 py-2.5 rounded-xl text-xs font-semibold bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-200 border border-cyan-500/35 transition"
+              class="inline-flex items-center justify-center gap-1.5 px-2 py-2.5 rounded-xl text-xs font-semibold bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-200 border border-cyan-500/35 whitespace-nowrap transition"
               title="Coller depuis le presse-papiers"
             >
               <i data-lucide="clipboard-paste" class="w-4 h-4 shrink-0"></i>
@@ -1332,11 +1337,11 @@
               type="button"
               onclick="exportSyncLinkFile()"
               aria-label="Sauvegarder le lien /exec dans un fichier texte"
-              class="inline-flex items-center justify-center gap-1.5 px-2.5 py-2.5 rounded-xl text-xs font-semibold bg-white/5 hover:bg-white/10 text-slate-200 border border-white/15 transition"
+              class="inline-flex items-center justify-center gap-1.5 px-2 py-2.5 rounded-xl text-xs font-semibold bg-white/5 hover:bg-white/10 text-slate-200 border border-white/15 whitespace-nowrap transition"
               title="Enregistrer GameCheck-lien-exec.txt dans Téléchargements"
             >
               <i data-lucide="save" class="w-4 h-4 shrink-0"></i>
-              <span>Sauver lien</span>
+              <span>Sauver</span>
             </button>
           </div>
           <input id="syncUrlFileInput" type="file" accept=".txt,.json,.html,.htm,.md,.url,text/*,application/json" class="hidden" onchange="handleSyncUrlFileWeb(event)" />
@@ -1345,7 +1350,7 @@
             <span id="settingsUrlErrorText"></span>
           </p>
           <p class="text-[11px] text-slate-400 mt-1.5 leading-relaxed">
-            Appuyez sur <strong class="text-violet-300">Parcourir</strong> pour choisir un fichier sur votre téléphone ou Google Drive (<code class="text-cyan-300">.txt</code>, <code class="text-cyan-300">.html</code>, <code class="text-cyan-300">.json</code>…) contenant votre lien <code class="text-cyan-300">/exec</code>, ou collez-le directement.
+            Appuyez sur <strong class="text-violet-300">Parcourir</strong> pour ouvrir vos projets <strong class="text-cyan-300">Google Apps Script</strong> (<code class="text-cyan-300">/exec</code>) avec capture automatique, ou sélectionnez un déploiement enregistré.
           </p>
         </div>
 
@@ -1427,7 +1432,7 @@
           <div id="otaSettingsSection" class="hidden pt-3 border-t border-white/10 space-y-2">
             <div class="flex items-center justify-between gap-2">
               <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Mise à jour (OTA)</p>
-              <span id="otaVersionBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-violet-500/20 text-violet-300 border border-violet-500/30">v5.3</span>
+              <span id="otaVersionBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-violet-500/20 text-violet-300 border border-violet-500/30">v5.4</span>
             </div>
             <button
               type="button"
@@ -1440,6 +1445,80 @@
             </button>
             <p id="otaSettingsHint" class="text-[11px] text-slate-400 text-center">Vérifie automatiquement les nouvelles versions sur GitHub Releases.</p>
           </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODALE SÉLECTEUR DE DÉPLOIEMENTS GOOGLE APPS SCRIPT (/exec) -->
+  <div id="execPickerModal" class="fixed inset-0 z-[55] hidden items-center justify-center p-3 sm:p-6 bg-black/80 backdrop-blur-md">
+    <div class="glass-panel rounded-3xl w-full max-w-lg max-h-[92vh] overflow-y-auto border border-violet-500/30 shadow-2xl">
+      <div class="sticky top-0 z-20 modal-sticky-header px-5 py-4 border-b border-white/10 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-violet-500/20 border border-violet-400/35 flex items-center justify-center text-violet-300 shrink-0">
+            <i data-lucide="globe" class="w-5 h-5 shrink-0"></i>
+          </div>
+          <div class="min-w-0">
+            <h3 class="font-display font-bold text-base sm:text-lg text-white truncate">Mes déploiements /exec</h3>
+            <p class="text-xs text-slate-400 truncate">Projets Google Apps Script & liens enregistrés</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeExecPickerModal()" aria-label="Fermer le sélecteur /exec" class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/10 transition shrink-0">
+          <i data-lucide="x" class="w-5 h-5 shrink-0"></i>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-4">
+        <!-- 1. Ouvrir Google Apps Script (Chrome Custom Tab + capture auto au retour) -->
+        <div class="p-4 rounded-2xl bg-violet-500/10 border border-violet-400/30 space-y-3">
+          <div class="flex items-start gap-2.5">
+            <div class="w-8 h-8 rounded-xl bg-violet-500/25 flex items-center justify-center text-violet-200 shrink-0 mt-0.5">
+              <i data-lucide="code-2" class="w-4 h-4 shrink-0"></i>
+            </div>
+            <div class="min-w-0">
+              <h4 class="font-display font-bold text-sm text-white">Parcourir Google Apps Script</h4>
+              <p class="text-[11px] text-slate-300 mt-0.5 leading-relaxed">
+                Ouvre <code class="text-cyan-300">script.google.com</code> avec votre compte Google déjà connecté :
+              </p>
+            </div>
+          </div>
+
+          <ol class="text-[11px] text-slate-300 space-y-1.5 pl-4 list-decimal leading-relaxed">
+            <li>Touchez votre projet → <strong class="text-white">Déployer</strong> → <strong class="text-white">Gérer les déploiements</strong>.</li>
+            <li>Appuyez sur <strong class="text-cyan-300">Copier</strong> sur l'URL <code class="text-cyan-300">/exec</code> (ou <strong class="text-cyan-300">Partager → GameCheck</strong>).</li>
+            <li>Fermez l'onglet (<strong class="text-white">✕</strong>) : GameCheck capture le lien <code class="text-cyan-300">/exec</code> et synchronise <strong class="text-emerald-300">automatiquement</strong> !</li>
+          </ol>
+
+          <button
+            type="button"
+            id="openAppsScriptBrowserBtn"
+            onclick="openAppsScriptBrowser()"
+            class="w-full py-3 px-4 rounded-xl text-xs sm:text-sm font-semibold bg-gradient-to-r from-violet-600 to-cyan-600 hover:from-violet-500 hover:to-cyan-500 text-white shadow-lg shadow-violet-600/25 flex items-center justify-center gap-2 transition"
+          >
+            <i data-lucide="external-link" class="w-4 h-4 shrink-0"></i>
+            <span>Ouvrir mes projets Apps Script</span>
+          </button>
+        </div>
+
+        <!-- 2. Liste des déploiements /exec déjà enregistrés -->
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Déploiements /exec enregistrés</p>
+            <span id="savedExecCountBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-white/10 text-slate-300">0</span>
+          </div>
+          <div id="savedExecProfilesList" class="space-y-2"></div>
+        </div>
+
+        <!-- 3. Option secondaire : fichier local / Drive -->
+        <div class="pt-3 border-t border-white/10">
+          <button
+            type="button"
+            onclick="closeExecPickerModal(); pickSyncUrlFile();"
+            class="w-full py-2.5 px-3 rounded-xl text-xs font-semibold bg-white/5 hover:bg-white/10 text-slate-300 border border-white/10 flex items-center justify-center gap-2 transition"
+          >
+            <i data-lucide="file-search" class="w-4 h-4 text-slate-400 shrink-0"></i>
+            <span>Ou extraire depuis un fichier (.txt, .html, .json)</span>
+          </button>
         </div>
       </div>
     </div>
@@ -1671,7 +1750,7 @@
 
   <!-- LOGIQUE JAVASCRIPT FRONTEND -->
   <script>
-    const APP_VERSION = '5.3';
+    const APP_VERSION = '5.4';
 
     const state = {
       games: [],
@@ -1702,6 +1781,8 @@
       selectedIds: [],
       randomizerResult: null,
       pendingDeletes: {},
+      execProfiles: [],
+      editingExecIdx: -1,
       otaRelease: null,
       otaBusy: false
     };
@@ -1851,6 +1932,11 @@
 
     // Gestion du bouton Retour Android pour fermer les modales ouvertes avant de quitter l'application
     window.handleAndroidBack = function() {
+      const execPickerModal = document.getElementById('execPickerModal');
+      if (execPickerModal && !execPickerModal.classList.contains('hidden')) {
+        closeExecPickerModal();
+        return true;
+      }
       const detailModal = document.getElementById('detailModal');
       if (detailModal && !detailModal.classList.contains('hidden')) {
         closeDetailModal();
@@ -3165,6 +3251,233 @@
       return found.replace(/[.,;)\]"'>]+$/, '');
     }
 
+    function loadSavedExecProfiles() {
+      if (isAndroidApk() && typeof window.AndroidBridge.getSavedExecProfilesJson === 'function') {
+        try {
+          const parsed = JSON.parse(window.AndroidBridge.getSavedExecProfilesJson() || '[]');
+          state.execProfiles = Array.isArray(parsed) ? parsed : [];
+          return state.execProfiles;
+        } catch (e) {}
+      }
+      try {
+        const raw = localStorage.getItem('gamecheck_saved_exec_profiles');
+        const parsed = raw ? JSON.parse(raw) : [];
+        state.execProfiles = Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        state.execProfiles = [];
+      }
+      const cur = (state.webAppUrl || '').trim();
+      if (cur && !state.execProfiles.some(function(p) { return p && p.url === cur; })) {
+        state.execProfiles.unshift({ url: cur, label: defaultLabelForExecUrl(cur), lastUsedMs: Date.now() });
+        try { localStorage.setItem('gamecheck_saved_exec_profiles', JSON.stringify(state.execProfiles)); } catch (e) {}
+      }
+      return state.execProfiles;
+    }
+
+    function defaultLabelForExecUrl(url) {
+      const m = String(url || '').match(/\/macros\/s\/([A-Za-z0-9_-]+)\/exec/i);
+      if (m && m[1]) {
+        const id = m[1];
+        return 'Déploiement …' + (id.length > 6 ? id.slice(-6) : id);
+      }
+      if (String(url || '').indexOf('docs.google.com/spreadsheets/d/') !== -1) {
+        return 'Google Sheet';
+      }
+      return 'Lien Apps Script';
+    }
+
+    function shortExecUrlDisplay(url) {
+      const clean = String(url || '').trim();
+      const m = clean.match(/\/macros\/s\/([A-Za-z0-9_-]+)\/exec/i);
+      if (m && m[1]) {
+        const id = m[1];
+        return 'script.google.com/…/' + (id.length > 14 ? (id.slice(0, 6) + '…' + id.slice(-6)) : id) + '/exec';
+      }
+      return clean.length > 52 ? (clean.slice(0, 32) + '…' + clean.slice(-16)) : clean;
+    }
+
+    function registerExecProfile(url, customLabel) {
+      const clean = String(url || '').trim();
+      if (!clean) return;
+      if (isAndroidApk() && typeof window.AndroidBridge.saveExecProfile === 'function') {
+        try {
+          const updated = JSON.parse(window.AndroidBridge.saveExecProfile(clean, customLabel || '') || '[]');
+          if (Array.isArray(updated)) {
+            state.execProfiles = updated;
+            return;
+          }
+        } catch (e) {}
+      }
+      loadSavedExecProfiles();
+      let existingLabel = '';
+      state.execProfiles = state.execProfiles.filter(function(p) {
+        if (!p || !p.url) return false;
+        if (p.url.toLowerCase() === clean.toLowerCase()) {
+          existingLabel = p.label || '';
+          return false;
+        }
+        return true;
+      });
+      state.execProfiles.unshift({
+        url: clean,
+        label: (customLabel && customLabel.trim()) || existingLabel || defaultLabelForExecUrl(clean),
+        lastUsedMs: Date.now()
+      });
+      state.execProfiles = state.execProfiles.slice(0, 20);
+      try { localStorage.setItem('gamecheck_saved_exec_profiles', JSON.stringify(state.execProfiles)); } catch (e) {}
+    }
+
+    function openExecPickerModal() {
+      state.editingExecIdx = -1;
+      loadSavedExecProfiles();
+      renderSavedExecProfiles();
+      const modal = document.getElementById('execPickerModal');
+      if (modal) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+      safeCreateIcons();
+    }
+
+    function closeExecPickerModal() {
+      state.editingExecIdx = -1;
+      const modal = document.getElementById('execPickerModal');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    }
+
+    function openAppsScriptBrowser() {
+      if (isAndroidApk() && typeof window.AndroidBridge.openAppsScriptProjectsInBrowser === 'function') {
+        window.AndroidBridge.openAppsScriptProjectsInBrowser();
+        return;
+      }
+      window.open('https://script.google.com/home/my', '_blank', 'noopener');
+      showToast('Copiez votre URL /exec dans Apps Script puis revenez la coller ici.', 'info', 3500);
+    }
+
+    function renderSavedExecProfiles() {
+      const listEl = document.getElementById('savedExecProfilesList');
+      const countBadge = document.getElementById('savedExecCountBadge');
+      if (!listEl) return;
+      const profiles = state.execProfiles || [];
+      if (countBadge) countBadge.textContent = String(profiles.length);
+
+      if (profiles.length === 0) {
+        listEl.innerHTML =
+          '<div class="p-3.5 rounded-2xl bg-slate-950/60 border border-white/10 text-center text-xs text-slate-400">' +
+            'Aucun déploiement <code class="text-cyan-300">/exec</code> enregistré pour l\'instant. Utilisez le bouton ci-dessus pour ouvrir vos projets Apps Script.' +
+          '</div>';
+        return;
+      }
+
+      const activeUrl = (state.webAppUrl || '').trim().toLowerCase();
+      listEl.innerHTML = profiles.map(function(p, idx) {
+        const isActive = activeUrl && p.url && p.url.toLowerCase() === activeUrl;
+        const isEditing = state.editingExecIdx === idx;
+        if (isEditing) {
+          return (
+            '<div class="p-3 rounded-2xl bg-slate-900/90 border border-violet-400/50 space-y-2">' +
+              '<input id="renameExecInput_' + idx + '" type="text" value="' + escapeHtml(p.label || '') + '" ' +
+                'placeholder="Nom du déploiement (ex: GameCheck)" ' +
+                'onkeydown="if(event.key===\'Enter\'){event.preventDefault();commitRenameExecProfile(' + idx + ');}" ' +
+                'class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-white/15 text-xs text-white focus:outline-none focus:border-violet-400" />' +
+              '<div class="flex items-center justify-end gap-2">' +
+                '<button type="button" onclick="state.editingExecIdx=-1;renderSavedExecProfiles();" class="px-3 py-1.5 rounded-lg text-[11px] font-semibold text-slate-300 hover:bg-white/10">Annuler</button>' +
+                '<button type="button" onclick="commitRenameExecProfile(' + idx + ')" class="px-3 py-1.5 rounded-lg text-[11px] font-semibold bg-violet-600 text-white">Enregistrer</button>' +
+              '</div>' +
+            '</div>'
+          );
+        }
+
+        return (
+          '<div class="p-3 rounded-2xl border transition flex items-center justify-between gap-2 ' +
+            (isActive ? 'bg-cyan-500/10 border-cyan-400/40' : 'bg-slate-950/70 border-white/10 hover:border-violet-400/35') + '">' +
+            '<button type="button" onclick="selectSavedExecProfile(' + idx + ')" class="flex-1 min-w-0 text-left">' +
+              '<div class="flex items-center gap-1.5">' +
+                '<span class="font-semibold text-xs text-white truncate">' + escapeHtml(p.label || defaultLabelForExecUrl(p.url)) + '</span>' +
+                (isActive ? '<span class="px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/35 shrink-0">Actif</span>' : '') +
+              '</div>' +
+              '<p class="text-[10px] text-slate-400 truncate mt-0.5 font-mono">' + escapeHtml(shortExecUrlDisplay(p.url)) + '</p>' +
+            '</button>' +
+            '<div class="flex items-center gap-1 shrink-0">' +
+              '<button type="button" onclick="startRenameExecProfile(' + idx + ')" aria-label="Renommer ce déploiement" class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/10 transition">' +
+                '<i data-lucide="pencil" class="w-3.5 h-3.5 shrink-0"></i>' +
+              '</button>' +
+              '<button type="button" onclick="removeSavedExecProfile(' + idx + ')" aria-label="Supprimer ce déploiement de la liste" class="p-2 rounded-xl text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 transition">' +
+                '<i data-lucide="trash-2" class="w-3.5 h-3.5 shrink-0"></i>' +
+              '</button>' +
+            '</div>' +
+          '</div>'
+        );
+      }).join('');
+      safeCreateIcons();
+    }
+
+    function selectSavedExecProfile(idx) {
+      const item = (state.execProfiles || [])[idx];
+      if (!item || !item.url) return;
+      closeExecPickerModal();
+      const input = document.getElementById('settingsWebAppUrlInput');
+      if (input) input.value = item.url;
+      clearSettingsUrlError();
+      showToast('Déploiement « ' + (item.label || 'Apps Script') + ' » sélectionné — synchronisation...', 'success', 2600);
+      saveSettingsAndSync('SYNC');
+    }
+
+    function startRenameExecProfile(idx) {
+      state.editingExecIdx = idx;
+      renderSavedExecProfiles();
+      const inp = document.getElementById('renameExecInput_' + idx);
+      if (inp) {
+        inp.focus();
+        inp.select();
+      }
+    }
+
+    function commitRenameExecProfile(idx) {
+      const item = (state.execProfiles || [])[idx];
+      const inp = document.getElementById('renameExecInput_' + idx);
+      const newLabel = inp ? inp.value.trim() : '';
+      if (item && item.url && newLabel) {
+        registerExecProfile(item.url, newLabel);
+      }
+      state.editingExecIdx = -1;
+      renderSavedExecProfiles();
+    }
+
+    function removeSavedExecProfile(idx) {
+      const item = (state.execProfiles || [])[idx];
+      if (!item || !item.url) return;
+      if (isAndroidApk() && typeof window.AndroidBridge.deleteExecProfile === 'function') {
+        try {
+          const updated = JSON.parse(window.AndroidBridge.deleteExecProfile(item.url) || '[]');
+          state.execProfiles = Array.isArray(updated) ? updated : [];
+        } catch (e) {}
+      } else {
+        state.execProfiles = (state.execProfiles || []).filter(function(_, i) { return i !== idx; });
+        try { localStorage.setItem('gamecheck_saved_exec_profiles', JSON.stringify(state.execProfiles)); } catch (e) {}
+      }
+      renderSavedExecProfiles();
+    }
+
+    window.onAndroidExecAutoCaptured = function(url) {
+      const clean = String(url || '').trim();
+      if (!clean) return;
+      closeExecPickerModal();
+      const settingsModal = document.getElementById('settingsModal');
+      if (settingsModal && settingsModal.classList.contains('hidden')) {
+        openSettingsModal();
+      }
+      const input = document.getElementById('settingsWebAppUrlInput');
+      if (input) input.value = clean;
+      clearSettingsUrlError();
+      registerExecProfile(clean, '');
+      showToast('Lien /exec capturé depuis Apps Script — synchronisation...', 'success', 3000);
+      saveSettingsAndSync('SYNC');
+    };
+
     function pickSyncUrlFile() {
       clearSettingsUrlError();
       if (isAndroidApk() && typeof window.AndroidBridge.pickSyncUrlFile === 'function') {
@@ -3227,13 +3540,16 @@
     window.onAndroidSharedSyncUrl = function(url) {
       const clean = String(url || '').trim();
       if (!clean) return;
+      closeExecPickerModal();
       openSettingsModal();
       const input = document.getElementById('settingsWebAppUrlInput');
       if (input) {
         input.value = clean;
       }
       clearSettingsUrlError();
-      showToast('Lien /exec reçu — appuyez sur Enregistrer & Synchroniser.', 'success', 3200);
+      registerExecProfile(clean, '');
+      showToast('Lien /exec reçu — synchronisation en cours...', 'success', 3000);
+      saveSettingsAndSync('SYNC');
     };
 
     function exportSyncLinkFile() {
@@ -3315,6 +3631,7 @@
       clearSettingsUrlError();
 
       state.webAppUrl = url;
+      registerExecProfile(url, '');
       if (isAndroidApk()) {
         const saveBtn = document.getElementById('saveSyncBtn');
         if (saveBtn) {

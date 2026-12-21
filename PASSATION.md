@@ -13,13 +13,19 @@ Ce fichier partage l'état du travail entre les personnes qui développent GameC
 
 | Repère | État vérifié |
 | --- | --- |
-| Code testé | `main` (`v5.3`) — sélecteur de fichiers natif `/exec` (téléphone + Google Drive), sauvegarde lien et partage Android `ACTION_SEND` |
-| Application Android | GameCheck `5.3` (12), `com.gamecheck.app`, SQLite v2 (`completedAt`), API 35 Edge-to-Edge, Kotlin + WebView 100 % hors-ligne |
-| Livraison GitHub | [GameCheck v5.3](https://github.com/Meresis/GameCheck/releases/tag/v5.3) · `GameCheck-v5.3.apk` (release signée v2+v3) · la dernière release GitHub fait foi pour les mises à jour OTA |
-| Version Web | Google Apps Script alignée sur `v5.3` (`Code.gs` + `gas-dist/Index.html`) |
-| Prochaine étape proposée | Tester **Parcourir** sur appareil physique pour sélectionner un fichier contenant le lien `/exec` (ou utiliser **Sauver lien** pour stocker `GameCheck-lien-exec.txt` dans `Téléchargements`). |
+| Code testé | `main` (`v5.4`) — explorateur **Mes déploiements `/exec`** (Google Apps Script via Chrome Custom Tab + capture auto au retour + liste persistante de déploiements `/exec` nommés + réception `ACTION_VIEW`/`ACTION_SEND`) |
+| Application Android | GameCheck `5.4` (13), `com.gamecheck.app`, SQLite v2 (`completedAt`), API 35 Edge-to-Edge, Kotlin + WebView 100 % hors-ligne |
+| Livraison GitHub | [GameCheck v5.4](https://github.com/Meresis/GameCheck/releases/tag/v5.4) · `GameCheck-v5.4.apk` (release signée v2+v3) · la dernière release GitHub fait foi pour les mises à jour OTA |
+| Version Web | Google Apps Script alignée sur `v5.4` (`Code.gs` + `gas-dist/Index.html`) |
+| Prochaine étape proposée | Tester sur appareil physique le parcours **Paramètres → Parcourir → Ouvrir mes projets Apps Script** (copie de l'URL `/exec` puis fermeture de l'onglet Chrome `✕` pour capture et synchronisation automatiques). |
 
 ## Journal
+
+### 21 décembre 2026 · Antigravity · Livraison v5.4 (Explorateur Mes déploiements /exec & Google Apps Script)
+
+- **Calcul de version** — Déclencheur auto : Non | Score : 3 pts (évolution du module Paramètres & Synchronisation : nouvelle feuille `#execPickerModal`, ouverture directe de `script.google.com/home/my` en Chrome Custom Tab sans blocage WebView, capture automatique du lien `/exec` au retour via `onWindowFocusChanged`, répertoire persistant des déploiements `/exec` nommés dans `GoogleSheetSyncService`, et `intent-filter` `ACTION_VIEW` sur `https://script.google.com/macros/s/` +2 ; ajustement UI barre 3 actions sur 1 ligne `Parcourir / Coller / Sauver` +1) → **Version MINEURE : `v5.3` (12) → `v5.4` (13)**.
+- **Décisions** — Remplacement du raccourci fichier local sur le bouton **Parcourir** par une feuille dédiée **Mes déploiements `/exec`** qui ouvre directement les projets Google Apps Script de l'utilisateur dans un Chrome Custom Tab (déjà authentifié sur son compte Google, évitant le blocage `403 disallowed_useragent` des WebViews) et capture automatiquement le lien `/exec` dès la fermeture de l'onglet. L'historique persistant des déploiements `/exec` permet ensuite de renommer, basculer ou reconnecter un déploiement en 1 tap, tout en conservant l'extraction depuis un fichier en option secondaire.
+- **Validation** — Build release officiel vérifié par `Build-GameCheckRelease.ps1` (`versionCode: 13`, `versionName: 5.4`, v2+v3 SHA-1 constant, zéro `REQUEST_INSTALL_PACKAGES`). Installation en place (`adb install -r`) vérifiée sur émulateur Android 15 par-dessus la `v5.3`, rendu visuel de `#settingsModal` et `#execPickerModal` contrôlé par captures, réception `ACTION_VIEW` vérifiée en direct, publication GitHub Releases avec contrôle SHA-256 et déploiement Web Apps Script.
 
 ### 21 décembre 2026 · Antigravity · Livraison v5.3 (Sélecteur de fichiers /exec, Sauver lien & Partage Android)
 

@@ -2,7 +2,7 @@
 
 Application de suivi de collection et d'avancement de jeux vidéo synchronisée avec Google Sheets (**version Web Google Apps Script** + **application Android APK**).
 
-**Version actuelle :** `v5.3`
+**Version actuelle :** `v5.4`
 
 ## Architecture
 

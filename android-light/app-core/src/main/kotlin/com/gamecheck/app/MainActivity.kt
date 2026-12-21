@@ -56,6 +56,8 @@ class MainActivity : ComponentActivity() {
   private var isFirstResume = true
   private var pageLoaded = false
   private var pendingSharedSyncUrl: String? = null
+  private var awaitingExecFromBrowser = false
+  private var clipboardSnapshotBeforeBrowser: String = ""
   private var filePathCallback: ValueCallback<Array<Uri>>? = null
 
   private val openFileLauncher = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
@@ -149,20 +151,56 @@ class MainActivity : ComponentActivity() {
 
   private fun handleIncomingIntent(intent: Intent?) {
     if (intent == null) return
-    if (intent.action == Intent.ACTION_SEND && intent.type?.startsWith("text/") == true) {
-      val sharedText = intent.getStringExtra(Intent.EXTRA_TEXT) ?: return
-      val extracted = extractSyncUrlFromText(sharedText) ?: return
-      if (pageLoaded && ::webView.isInitialized) {
-        val safeUrl = JSONObject.quote(extracted)
-        runOnUiThread {
-          webView.evaluateJavascript(
-            "if(typeof window.onAndroidSharedSyncUrl === 'function'){ window.onAndroidSharedSyncUrl($safeUrl); }",
-            null
-          )
-        }
-      } else {
-        pendingSharedSyncUrl = extracted
+    val rawText = when (intent.action) {
+      Intent.ACTION_SEND -> if (intent.type?.startsWith("text/") == true) intent.getStringExtra(Intent.EXTRA_TEXT) else null
+      Intent.ACTION_VIEW -> intent.dataString
+      else -> null
+    } ?: return
+    val extracted = extractSyncUrlFromText(rawText) ?: return
+    if (pageLoaded && ::webView.isInitialized) {
+      val safeUrl = JSONObject.quote(extracted)
+      runOnUiThread {
+        webView.evaluateJavascript(
+          "if(typeof window.onAndroidSharedSyncUrl === 'function'){ window.onAndroidSharedSyncUrl($safeUrl); }",
+          null
+        )
       }
+    } else {
+      pendingSharedSyncUrl = extracted
+    }
+  }
+
+  private fun readClipboardSafe(): String {
+    return try {
+      val cm = getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+      val clip = cm?.primaryClip
+      if (clip != null && clip.itemCount > 0) {
+        clip.getItemAt(0).coerceToText(this)?.toString()?.trim() ?: ""
+      } else {
+        ""
+      }
+    } catch (_: Exception) {
+      ""
+    }
+  }
+
+  private fun openUrlInCustomTabOrBrowser(url: String) {
+    val uri = Uri.parse(url)
+    try {
+      val customTabIntent = Intent(Intent.ACTION_VIEW, uri).apply {
+        val extras = Bundle().apply {
+          putBinder("android.support.customtabs.extra.SESSION", null)
+        }
+        putExtras(extras)
+        putExtra("android.support.customtabs.extra.TOOLBAR_COLOR", Color.parseColor("#0f1424"))
+        putExtra("android.support.customtabs.extra.SHOW_TITLE", true)
+        putExtra("android.support.customtabs.extra.SHARE_STATE", 1)
+      }
+      startActivity(customTabIntent)
+    } catch (_: Exception) {
+      try {
+        startActivity(Intent(Intent.ACTION_VIEW, uri))
+      } catch (_: Exception) {}
     }
   }
 
@@ -335,6 +373,29 @@ class MainActivity : ComponentActivity() {
     }
   }
 
+  override fun onWindowFocusChanged(hasFocus: Boolean) {
+    super.onWindowFocusChanged(hasFocus)
+    if (hasFocus && awaitingExecFromBrowser && ::webView.isInitialized) {
+      awaitingExecFromBrowser = false
+      val previousClip = clipboardSnapshotBeforeBrowser
+      webView.postDelayed({
+        val currentClip = readClipboardSafe()
+        val extracted = extractSyncUrlFromText(currentClip)
+        if (extracted != null) {
+          val activeUrl = GoogleSheetSyncService.getSavedUrl(this@MainActivity).trim()
+          val clipChanged = currentClip != previousClip
+          if (clipChanged || !extracted.equals(activeUrl, ignoreCase = true)) {
+            val safeUrl = JSONObject.quote(extracted)
+            webView.evaluateJavascript(
+              "if(typeof window.onAndroidExecAutoCaptured === 'function'){ window.onAndroidExecAutoCaptured($safeUrl); }",
+              null
+            )
+          }
+        }
+      }, 220L)
+    }
+  }
+
   override fun onResume() {
     super.onResume()
     if (isFirstResume) {
@@ -471,6 +532,30 @@ class MainActivity : ComponentActivity() {
       val url = pendingSharedSyncUrl ?: ""
       pendingSharedSyncUrl = null
       return url
+    }
+
+    @JavascriptInterface
+    fun openAppsScriptProjectsInBrowser() {
+      runOnUiThread {
+        clipboardSnapshotBeforeBrowser = readClipboardSafe()
+        awaitingExecFromBrowser = true
+        openUrlInCustomTabOrBrowser("https://script.google.com/home/my")
+      }
+    }
+
+    @JavascriptInterface
+    fun getSavedExecProfilesJson(): String {
+      return GoogleSheetSyncService.getSavedExecProfilesJson(context)
+    }
+
+    @JavascriptInterface
+    fun saveExecProfile(url: String, label: String): String {
+      return GoogleSheetSyncService.upsertSavedExecProfile(context, url, label)
+    }
+
+    @JavascriptInterface
+    fun deleteExecProfile(url: String): String {
+      return GoogleSheetSyncService.deleteSavedExecProfile(context, url)
     }
 
     @JavascriptInterface

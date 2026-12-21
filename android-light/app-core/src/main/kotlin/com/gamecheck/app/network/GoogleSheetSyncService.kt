@@ -31,6 +31,7 @@ object GoogleSheetSyncService {
   private const val KEY_LAST_SYNC_MS = "last_sync_ms"
   private const val KEY_LAST_SYNC_STATUS = "last_sync_status"
   private const val KEY_CUSTOM_CATEGORIES = "custom_categories"
+  private const val KEY_SAVED_EXEC_PROFILES = "saved_exec_profiles"
 
   const val INTERVAL_24H_MS = 24L * 60L * 60L * 1000L
 
@@ -42,8 +43,120 @@ object GoogleSheetSyncService {
   }
 
   fun saveUrl(context: Context, url: String) {
+    val clean = url.trim()
     val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-    prefs.edit().putString(KEY_SHEET_URL, url.trim()).apply()
+    prefs.edit().putString(KEY_SHEET_URL, clean).apply()
+    if (clean.isNotBlank()) {
+      upsertSavedExecProfile(context, clean, null)
+    }
+  }
+
+  fun getSavedExecProfilesJson(context: Context): String {
+    val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+    val raw = prefs.getString(KEY_SAVED_EXEC_PROFILES, "[]") ?: "[]"
+    val list = mutableListOf<JSONObject>()
+    try {
+      val arr = JSONArray(raw)
+      for (i in 0 until arr.length()) {
+        val item = arr.optJSONObject(i) ?: continue
+        val u = item.optString("url", "").trim()
+        if (u.isNotEmpty()) list.add(item)
+      }
+    } catch (_: Exception) {}
+
+    val currentUrl = getSavedUrl(context).trim()
+    if (currentUrl.isNotEmpty() && list.none { it.optString("url").equals(currentUrl, ignoreCase = true) }) {
+      val fallback = JSONObject().apply {
+        put("url", currentUrl)
+        put("label", defaultLabelForExecUrl(currentUrl))
+        put("lastUsedMs", System.currentTimeMillis())
+      }
+      list.add(0, fallback)
+      persistExecProfiles(context, list)
+    }
+
+    val out = JSONArray()
+    list.forEach { out.put(it) }
+    return out.toString()
+  }
+
+  fun upsertSavedExecProfile(context: Context, url: String, customLabel: String?): String {
+    val clean = url.trim()
+    if (clean.isEmpty()) return getSavedExecProfilesJson(context)
+    val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+    val raw = prefs.getString(KEY_SAVED_EXEC_PROFILES, "[]") ?: "[]"
+    val list = mutableListOf<JSONObject>()
+    var existingLabel = ""
+    try {
+      val arr = JSONArray(raw)
+      for (i in 0 until arr.length()) {
+        val item = arr.optJSONObject(i) ?: continue
+        val u = item.optString("url", "").trim()
+        if (u.isEmpty()) continue
+        if (u.equals(clean, ignoreCase = true)) {
+          existingLabel = item.optString("label", "").trim()
+        } else {
+          list.add(item)
+        }
+      }
+    } catch (_: Exception) {}
+
+    val finalLabel = customLabel?.trim()?.takeIf { it.isNotEmpty() }
+      ?: existingLabel.takeIf { it.isNotEmpty() }
+      ?: defaultLabelForExecUrl(clean)
+
+    val entry = JSONObject().apply {
+      put("url", clean)
+      put("label", finalLabel)
+      put("lastUsedMs", System.currentTimeMillis())
+    }
+    list.add(0, entry)
+    val trimmed = list.take(20)
+    persistExecProfiles(context, trimmed)
+    val out = JSONArray()
+    trimmed.forEach { out.put(it) }
+    return out.toString()
+  }
+
+  fun deleteSavedExecProfile(context: Context, url: String): String {
+    val clean = url.trim()
+    val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+    val raw = prefs.getString(KEY_SAVED_EXEC_PROFILES, "[]") ?: "[]"
+    val list = mutableListOf<JSONObject>()
+    try {
+      val arr = JSONArray(raw)
+      for (i in 0 until arr.length()) {
+        val item = arr.optJSONObject(i) ?: continue
+        val u = item.optString("url", "").trim()
+        if (u.isNotEmpty() && !u.equals(clean, ignoreCase = true)) {
+          list.add(item)
+        }
+      }
+    } catch (_: Exception) {}
+    persistExecProfiles(context, list)
+    val out = JSONArray()
+    list.forEach { out.put(it) }
+    return out.toString()
+  }
+
+  private fun persistExecProfiles(context: Context, list: List<JSONObject>) {
+    val arr = JSONArray()
+    list.forEach { arr.put(it) }
+    val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+    prefs.edit().putString(KEY_SAVED_EXEC_PROFILES, arr.toString()).apply()
+  }
+
+  private fun defaultLabelForExecUrl(url: String): String {
+    val execMatch = Regex("""/macros/s/([A-Za-z0-9_-]+)/exec""", RegexOption.IGNORE_CASE).find(url)
+    if (execMatch != null) {
+      val id = execMatch.groupValues[1]
+      val tail = if (id.length > 6) id.takeLast(6) else id
+      return "Déploiement …$tail"
+    }
+    if (url.contains("docs.google.com/spreadsheets/d/", ignoreCase = true)) {
+      return "Google Sheet"
+    }
+    return "Lien Apps Script"
   }
 
   fun isAutoSync24hEnabled(context: Context): Boolean {

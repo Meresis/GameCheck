@@ -19,5 +19,5 @@ android:
   dependencies:
     module:
       - //app-core
-  versionCode: 12
-  versionName: "5.3"
+  versionCode: 13
+  versionName: "5.4"
