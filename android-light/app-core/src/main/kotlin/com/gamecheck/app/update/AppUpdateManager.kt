@@ -2,27 +2,19 @@ package com.gamecheck.app.update
 
 import android.content.Context
 import android.content.Intent
-import android.content.pm.PackageInfo
-import android.content.pm.PackageManager
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.net.Uri
-import android.os.Build
-import android.provider.Settings
-import androidx.core.content.FileProvider
 import com.gamecheck.app.model.APP_VERSION
-import com.gamecheck.app.model.APP_VERSION_CODE
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import java.io.BufferedReader
 import java.io.File
-import java.io.FileOutputStream
 import java.io.InputStreamReader
 import java.net.HttpURLConnection
 import java.net.URI
 import java.net.URL
-import java.security.MessageDigest
 
 data class OtaReleaseInfo(
   val tagName: String,
@@ -36,11 +28,11 @@ data class OtaReleaseInfo(
 )
 
 /**
- * Gestionnaire de mises à jour OTA via GitHub Releases (inspiré de Litera) :
+ * Gestionnaire de mises à jour OTA via GitHub Releases (aligné sur l'architecture de Litera) :
  * - Vérifie https://api.github.com/repos/Meresis/GameCheck/releases/latest
- * - Cache auto 2h au démarrage + report "Plus tard" 24h
- * - Vérification stricte d'hôte HTTPS GitHub, en-tête ZIP, SHA-256 (si fourni), packageId et versionCode
- * - Installation directe via FileProvider (avec gestion permission REQUEST_INSTALL_PACKAGES) + repli navigateur
+ * - Cache auto 2h au démarrage + report « Plus tard » 24h (ignorés sur vérification manuelle)
+ * - Aucune permission REQUEST_INSTALL_PACKAGES : validation stricte d'hôte HTTPS GitHub puis
+ *   ouverture sécurisée dans le navigateur / gestionnaire de téléchargements Android.
  */
 object AppUpdateManager {
 
@@ -133,10 +125,6 @@ object AppUpdateManager {
     return caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
   }
 
-  /**
-   * Vérifie la dernière release GitHub.
-   * Retourne un JSONObject prêt pour le frontend JS (`status`: "available" | "up_to_date" | "error" | "skipped").
-   */
   suspend fun checkForUpdates(context: Context, isManual: Boolean): JSONObject = withContext(Dispatchers.IO) {
     if (!hasNetworkConnection(context)) {
       return@withContext if (isManual) {
@@ -212,176 +200,6 @@ object AppUpdateManager {
     }
   }
 
-  /**
-   * Télécharge l'APK depuis GitHub, vérifie son intégrité (ZIP, taille, SHA-256, packageName, versionCode)
-   * puis lance l'installateur système Android via FileProvider.
-   */
-  suspend fun downloadAndVerifyApk(
-    context: Context,
-    downloadUrl: String,
-    fileName: String,
-    expectedSizeBytes: Long,
-    expectedSha256: String?,
-    onProgress: (Int) -> Unit
-  ): Result<File> = withContext(Dispatchers.IO) {
-    if (!isAllowedDownloadUrl(downloadUrl)) {
-      return@withContext Result.failure(IllegalArgumentException("URL de téléchargement non autorisée."))
-    }
-
-    val safeName = fileName.replace(Regex("[^a-zA-Z0-9._-]"), "_").ifBlank { "GameCheck-update.apk" }
-    val updatesDir = File(context.cacheDir, UPDATES_DIR)
-    if (!updatesDir.exists()) updatesDir.mkdirs()
-    val targetFile = File(updatesDir, safeName)
-    if (targetFile.exists()) targetFile.delete()
-
-    try {
-      var currentUrl = downloadUrl
-      var redirects = 0
-      var conn: HttpURLConnection? = null
-      while (redirects < 6) {
-        if (!isAllowedDownloadUrl(currentUrl)) {
-          return@withContext Result.failure(IllegalArgumentException("Redirection vers un hôte non autorisé."))
-        }
-        val c = (URL(currentUrl).openConnection() as HttpURLConnection).apply {
-          requestMethod = "GET"
-          instanceFollowRedirects = false
-          connectTimeout = 15000
-          readTimeout = 30000
-          setRequestProperty("User-Agent", "GameCheckAndroid/$APP_VERSION")
-          setRequestProperty("Accept", "application/octet-stream, */*")
-        }
-        val code = c.responseCode
-        if (code in 301..308) {
-          val next = c.getHeaderField("Location")
-          c.disconnect()
-          if (next.isNullOrBlank()) {
-            return@withContext Result.failure(IllegalStateException("Redirection GitHub invalide."))
-          }
-          currentUrl = next
-          redirects++
-          continue
-        }
-        if (code !in 200..299) {
-          c.disconnect()
-          return@withContext Result.failure(IllegalStateException("Erreur HTTP $code lors du téléchargement."))
-        }
-        conn = c
-        break
-      }
-
-      val activeConn = conn ?: return@withContext Result.failure(IllegalStateException("Trop de redirections."))
-      try {
-        val totalLen = if (activeConn.contentLengthLong > 0L) activeConn.contentLengthLong else expectedSizeBytes
-        var downloaded = 0L
-        var lastPct = -1
-        activeConn.inputStream.use { input ->
-          FileOutputStream(targetFile).use { output ->
-            val buf = ByteArray(16 * 1024)
-            while (true) {
-              val read = input.read(buf)
-              if (read == -1) break
-              output.write(buf, 0, read)
-              downloaded += read
-              if (totalLen > 0L) {
-                val pct = ((downloaded * 100L) / totalLen).toInt().coerceIn(0, 100)
-                if (pct != lastPct) {
-                  lastPct = pct
-                  onProgress(pct)
-                }
-              }
-            }
-            output.flush()
-          }
-        }
-      } finally {
-        activeConn.disconnect()
-      }
-
-      // Vérification d'intégrité (identique à Litera OtaApkVerifier)
-      val verifyError = verifyApkFile(context, targetFile, expectedSizeBytes, expectedSha256)
-      if (verifyError != null) {
-        targetFile.delete()
-        return@withContext Result.failure(IllegalStateException(verifyError))
-      }
-
-      Result.success(targetFile)
-    } catch (e: Exception) {
-      targetFile.delete()
-      Result.failure(e)
-    }
-  }
-
-  private fun verifyApkFile(
-    context: Context,
-    apkFile: File,
-    expectedSizeBytes: Long,
-    expectedSha256: String?
-  ): String? {
-    if (!apkFile.isFile || apkFile.length() < 4L) return "Fichier APK vide ou incomplet."
-    if (expectedSizeBytes > 0L && apkFile.length() != expectedSizeBytes) {
-      return "Taille de l'APK inattendue (${apkFile.length()} vs $expectedSizeBytes)."
-    }
-    val magic = ByteArray(4)
-    val read = apkFile.inputStream().use { it.read(magic) }
-    if (read < 4 || magic[0] != 0x50.toByte() || magic[1] != 0x4B.toByte() ||
-      magic[2] != 0x03.toByte() || magic[3] != 0x04.toByte()
-    ) {
-      return "Le fichier téléchargé n'est pas une archive APK valide."
-    }
-
-    if (!expectedSha256.isNullOrBlank()) {
-      val actualSha256 = computeSha256Hex(apkFile)
-      if (!actualSha256.equals(expectedSha256.trim(), ignoreCase = true)) {
-        return "Empreinte SHA-256 invalide (téléchargement corrompu)."
-      }
-    }
-
-    val archiveInfo = readPackageArchiveInfo(context.packageManager, apkFile.absolutePath)
-      ?: return "Impossible de lire les métadonnées de l'APK."
-
-    if (archiveInfo.packageName != context.packageName) {
-      return "Package APK incompatible (${archiveInfo.packageName})."
-    }
-
-    val archiveVersionCode = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-      archiveInfo.longVersionCode
-    } else {
-      @Suppress("DEPRECATION")
-      archiveInfo.versionCode.toLong()
-    }
-    if (archiveVersionCode <= APP_VERSION_CODE.toLong()) {
-      return "Cet APK (code $archiveVersionCode) n'est pas plus récent que la version installée ($APP_VERSION_CODE)."
-    }
-
-    return null
-  }
-
-  fun launchApkInstaller(context: Context, apkFile: File): String {
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !context.packageManager.canRequestPackageInstalls()) {
-      val permIntent = Intent(
-        Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
-        Uri.parse("package:${context.packageName}")
-      ).apply {
-        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-      }
-      context.startActivity(permIntent)
-      return "NEED_PERMISSION"
-    }
-
-    val apkUri = FileProvider.getUriForFile(
-      context,
-      "${context.packageName}.fileprovider",
-      apkFile
-    )
-    val installIntent = Intent(Intent.ACTION_VIEW).apply {
-      setDataAndType(apkUri, "application/vnd.android.package-archive")
-      addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-      addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-    }
-    context.startActivity(installIntent)
-    return "LAUNCHED"
-  }
-
   fun openReleaseInBrowser(context: Context, downloadUrl: String): Boolean {
     if (!isAllowedDownloadUrl(downloadUrl)) return false
     return runCatching {
@@ -390,28 +208,6 @@ object AppUpdateManager {
       }
       context.startActivity(intent)
     }.isSuccess
-  }
-
-  private fun computeSha256Hex(file: File): String {
-    val digest = MessageDigest.getInstance("SHA-256")
-    file.inputStream().use { input ->
-      val buf = ByteArray(16 * 1024)
-      while (true) {
-        val n = input.read(buf)
-        if (n == -1) break
-        digest.update(buf, 0, n)
-      }
-    }
-    return digest.digest().joinToString("") { "%02x".format(it) }
-  }
-
-  @Suppress("DEPRECATION")
-  private fun readPackageArchiveInfo(pm: PackageManager, archivePath: String): PackageInfo? {
-    return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-      pm.getPackageArchiveInfo(archivePath, PackageManager.PackageInfoFlags.of(0L))
-    } else {
-      pm.getPackageArchiveInfo(archivePath, 0)
-    }
   }
 
   private fun fetchGitHubLatestRelease(): String? {
@@ -443,9 +239,9 @@ object AppUpdateManager {
       val asset = assets.optJSONObject(i) ?: continue
       val name = asset.optString("name", "").trim()
       val url = asset.optString("browser_download_url", "").trim()
-      if ((APK_NAME_REGEX.matches(name) || name.endsWith(".apk", ignoreCase = true)) && isAllowedDownloadUrl(url)) {
+      if (APK_NAME_REGEX.matches(name) && isAllowedDownloadUrl(url)) {
         matchedAsset = asset
-        if (APK_NAME_REGEX.matches(name)) break
+        break
       }
     }
     val apk = matchedAsset ?: return null

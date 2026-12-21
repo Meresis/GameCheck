@@ -18,6 +18,9 @@ captures/
 .audit_tmp/
 .audit_verify/
 gas-dist/
+dist/
+android-light/keystore/
+GameCheck-v*.apk
 .agent/
 AUDIT_BETA_PLAN_ACTION.md
 REMEDIATION_SUMMARY.md
