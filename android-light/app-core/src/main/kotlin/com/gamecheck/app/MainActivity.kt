@@ -31,12 +31,14 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.lifecycleScope
 import com.gamecheck.app.data.GameDatabaseHelper
+import com.gamecheck.app.model.APP_VERSION
 import com.gamecheck.app.model.DEFAULT_CATEGORIES
 import com.gamecheck.app.model.DEFAULT_STATUSES
 import com.gamecheck.app.model.GameItem
 import com.gamecheck.app.network.GameMetadataService
 import com.gamecheck.app.network.GoogleSheetSyncService
 import com.gamecheck.app.sync.PeriodicSyncJobService
+import com.gamecheck.app.update.AppUpdateManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -84,6 +86,11 @@ class MainActivity : ComponentActivity() {
   override fun onCreate(savedInstanceState: Bundle?) {
     enableEdgeToEdge()
     super.onCreate(savedInstanceState)
+
+    // Nettoyer d'éventuels anciens APK OTA en cache
+    lifecycleScope.launch(Dispatchers.IO) {
+      AppUpdateManager.cleanupOldApks(this@MainActivity)
+    }
 
     // Planifier la synchronisation périodique 24h en tâche de fond si une URL est configurée
     val hasUrl = GoogleSheetSyncService.getSavedUrl(this).isNotBlank()
@@ -239,6 +246,18 @@ class MainActivity : ComponentActivity() {
     }
   }
 
+  private fun notifyWebOtaState(stateObj: JSONObject) {
+    val jsArg = stateObj.toString()
+    runOnUiThread {
+      if (::webView.isInitialized) {
+        webView.evaluateJavascript(
+          "if(typeof window.onAndroidOtaStateChanged === 'function'){ window.onAndroidOtaStateChanged($jsArg); }",
+          null
+        )
+      }
+    }
+  }
+
   private fun notifyWebSyncCompleted(
     success: Boolean,
     message: String,
@@ -329,6 +348,116 @@ class MainActivity : ComponentActivity() {
       } else {
         notifyWebSyncCompleted(true, "", false, "LOCAL_ONLY")
       }
+    }
+
+    @JavascriptInterface
+    fun getAppUpdateMetaJson(): String {
+      return JSONObject().apply {
+        put("currentVersion", APP_VERSION)
+        put("availableVersion", AppUpdateManager.getSavedAvailableVersion(context))
+      }.toString()
+    }
+
+    @JavascriptInterface
+    fun checkForAppUpdate(isManual: Boolean) {
+      if (isManual) {
+        notifyWebOtaState(JSONObject().put("status", "checking"))
+      }
+      lifecycleScope.launch {
+        val result = AppUpdateManager.checkForUpdates(context, isManual)
+        if (result.optString("status") != "skipped") {
+          notifyWebOtaState(result)
+        }
+      }
+    }
+
+    @JavascriptInterface
+    fun downloadAndInstallUpdate(
+      version: String,
+      downloadUrl: String,
+      fileName: String,
+      sizeBytes: Long,
+      sha256: String
+    ) {
+      notifyWebOtaState(
+        JSONObject()
+          .put("status", "downloading")
+          .put("version", version)
+          .put("progress", 0)
+      )
+      lifecycleScope.launch {
+        val dlResult = AppUpdateManager.downloadAndVerifyApk(
+          context = context,
+          downloadUrl = downloadUrl,
+          fileName = fileName,
+          expectedSizeBytes = sizeBytes,
+          expectedSha256 = sha256.ifBlank { null },
+          onProgress = { pct ->
+            notifyWebOtaState(
+              JSONObject()
+                .put("status", "downloading")
+                .put("version", version)
+                .put("progress", pct)
+            )
+          }
+        )
+
+        dlResult.fold(
+          onSuccess = { apkFile ->
+            runOnUiThread {
+              try {
+                val res = AppUpdateManager.launchApkInstaller(this@MainActivity, apkFile)
+                if (res == "NEED_PERMISSION") {
+                  notifyWebOtaState(
+                    JSONObject()
+                      .put("status", "need_permission")
+                      .put("version", version)
+                      .put("message", "Autorisez « Installer des applis inconnues » pour GameCheck puis appuyez à nouveau sur Installer.")
+                  )
+                } else {
+                  notifyWebOtaState(
+                    JSONObject()
+                      .put("status", "installing")
+                      .put("version", version)
+                  )
+                }
+              } catch (e: Exception) {
+                notifyWebOtaState(
+                  JSONObject()
+                    .put("status", "error")
+                    .put("message", "Impossible de lancer l'installateur : ${e.localizedMessage ?: "erreur"}")
+                )
+              }
+            }
+          },
+          onFailure = { err ->
+            notifyWebOtaState(
+              JSONObject()
+                .put("status", "error")
+                .put("message", err.localizedMessage ?: "Échec du téléchargement de la mise à jour.")
+            )
+          }
+        )
+      }
+    }
+
+    @JavascriptInterface
+    fun openUpdateInBrowser(downloadUrl: String): Boolean {
+      val ok = AppUpdateManager.openReleaseInBrowser(context, downloadUrl)
+      if (!ok) {
+        notifyWebOtaState(
+          JSONObject()
+            .put("status", "error")
+            .put("message", "Lien de téléchargement GitHub non autorisé ou navigateur indisponible.")
+        )
+      }
+      return ok
+    }
+
+    @JavascriptInterface
+    fun postponeAppUpdate(version: String) {
+      AppUpdateManager.postponeUpdate(context, version)
+      notifyWebOtaState(JSONObject().put("status", "idle"))
     }
 
     @JavascriptInterface

@@ -218,7 +218,8 @@
     html.light #randomizerModal > div::before,
     html.light #analyticsModal > div::before,
     html.light #categoriesModal > div::before,
-    html.light #filtersModal > div::before {
+    html.light #filtersModal > div::before,
+    html.light #updateModal > div::before {
       background: rgba(15, 23, 42, 0.20);
     }
     html.light #toastContainer > div {
@@ -411,7 +412,8 @@
       #randomizerModal,
       #analyticsModal,
       #categoriesModal,
-      #filtersModal {
+      #filtersModal,
+      #updateModal {
         align-items: flex-end !important;
         padding: 0 !important;
       }
@@ -432,7 +434,8 @@
       #randomizerModal > div,
       #analyticsModal > div,
       #categoriesModal > div,
-      #filtersModal > div {
+      #filtersModal > div,
+      #updateModal > div {
         width: 100% !important;
         max-width: 100% !important;
         max-height: 94vh !important;
@@ -447,7 +450,8 @@
       #randomizerModal > div::before,
       #analyticsModal > div::before,
       #categoriesModal > div::before,
-      #filtersModal > div::before {
+      #filtersModal > div::before,
+      #updateModal > div::before {
         content: '';
         display: block;
         width: 42px;
@@ -518,7 +522,7 @@
               GameCheck
             </h1>
             <span id="appVersionBadge" class="inline-flex items-center px-1.5 sm:px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-bold bg-violet-500/20 text-violet-300 border border-violet-500/35 shrink-0">
-              v4.2
+              v5.0
             </span>
           </div>
           <p class="text-xs text-slate-400 hidden lg:block">Collection & Avancement Gaming synchronisé avec Google Sheets</p>
@@ -1364,6 +1368,24 @@
             </div>
             <input id="importJsonInput" type="file" accept=".json,application/json" class="hidden" onchange="handleImportJsonFile(event)" />
           </div>
+
+          <!-- SECTION MISE À JOUR OTA ANDROID (GITHUB RELEASES — COMME LITERA) -->
+          <div id="otaSettingsSection" class="hidden pt-3 border-t border-white/10 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Mise à jour (OTA)</p>
+              <span id="otaVersionBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-violet-500/20 text-violet-300 border border-violet-500/30">v5.0</span>
+            </div>
+            <button
+              type="button"
+              id="checkOtaUpdateBtn"
+              onclick="triggerManualOtaCheck()"
+              class="w-full py-2.5 px-3 rounded-xl text-xs font-semibold bg-violet-500/15 hover:bg-violet-500/25 text-violet-200 border border-violet-500/35 flex items-center justify-center gap-2 transition"
+            >
+              <i data-lucide="download-cloud" class="w-4 h-4 shrink-0"></i>
+              <span id="checkOtaUpdateBtnLabel">Vérifier les mises à jour</span>
+            </button>
+            <p id="otaSettingsHint" class="text-[11px] text-slate-400 text-center">Vérifie automatiquement les nouvelles versions sur GitHub Releases.</p>
+          </div>
         </div>
       </div>
     </div>
@@ -1544,12 +1566,78 @@
     </div>
   </div>
 
+  <!-- MODALE DE MISE À JOUR OTA (INSPIRÉE DE LITERA) -->
+  <div id="updateModal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6 bg-black/80 backdrop-blur-md">
+    <div class="glass-panel rounded-3xl w-full max-w-md max-h-[92vh] overflow-y-auto border border-violet-500/40 shadow-2xl">
+      <div class="sticky top-0 z-20 modal-sticky-header px-5 py-4 border-b border-white/10 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-violet-500/20 border border-violet-500/35 flex items-center justify-center text-violet-400 shrink-0">
+            <i data-lucide="sparkles" class="w-5 h-5 shrink-0"></i>
+          </div>
+          <div class="min-w-0">
+            <h3 id="otaModalTitle" class="font-display font-bold text-base sm:text-lg text-white truncate">Mise à jour disponible</h3>
+            <p id="otaModalSubtitle" class="text-xs text-slate-400 truncate">Nouvelle version sur GitHub</p>
+          </div>
+        </div>
+        <button type="button" onclick="postponeCurrentOtaUpdate()" aria-label="Reporter la mise à jour" class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/10 transition shrink-0">
+          <i data-lucide="x" class="w-5 h-5 shrink-0"></i>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-4">
+        <div class="p-3.5 rounded-2xl bg-slate-950/75 border border-white/10 space-y-1.5">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-violet-300">Nouveautés</p>
+          <div id="otaModalChangelog" class="text-xs text-slate-200 leading-relaxed max-h-52 overflow-y-auto whitespace-pre-line pr-1"></div>
+        </div>
+
+        <div id="otaProgressWrap" class="hidden space-y-1.5">
+          <div class="flex items-center justify-between text-xs">
+            <span id="otaProgressLabel" class="font-semibold text-cyan-300">Téléchargement de l'APK…</span>
+            <span id="otaProgressPct" class="font-bold text-white">0%</span>
+          </div>
+          <div class="h-2.5 rounded-full bg-slate-800 overflow-hidden">
+            <div id="otaProgressBar" class="h-full rounded-full bg-gradient-to-r from-violet-500 to-cyan-400 transition-all duration-150" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-2">
+          <button
+            type="button"
+            id="otaInstallBtn"
+            onclick="startOtaDownloadAndInstall()"
+            class="w-full py-3 px-4 rounded-xl text-sm font-bold bg-gradient-to-r from-violet-600 to-cyan-600 hover:from-violet-500 hover:to-cyan-500 text-white shadow-lg shadow-violet-600/25 flex items-center justify-center gap-2 transition"
+          >
+            <i data-lucide="download" class="w-4 h-4 shrink-0"></i>
+            <span id="otaInstallBtnText">Installer la mise à jour</span>
+          </button>
+          <div class="grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              onclick="openOtaInBrowser()"
+              class="py-2.5 px-3 rounded-xl text-xs font-semibold bg-white/5 hover:bg-white/10 text-cyan-300 border border-cyan-500/30 flex items-center justify-center gap-1.5 transition"
+            >
+              <i data-lucide="external-link" class="w-3.5 h-3.5 shrink-0"></i>
+              <span>Via navigateur</span>
+            </button>
+            <button
+              type="button"
+              onclick="postponeCurrentOtaUpdate()"
+              class="py-2.5 px-3 rounded-xl text-xs font-semibold bg-white/5 hover:bg-white/10 text-slate-300 border border-white/10 transition"
+            >
+              Plus tard (24h)
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- CONTENEUR DE NOTIFICATIONS TOAST -->
   <div id="toastContainer" class="fixed top-3 sm:top-4 right-3 sm:right-6 z-[60] flex flex-col gap-2.5 max-w-sm w-full pointer-events-none"></div>
 
   <!-- LOGIQUE JAVASCRIPT FRONTEND -->
   <script>
-    const APP_VERSION = '4.2';
+    const APP_VERSION = '5.0';
 
     const state = {
       games: [],
@@ -1579,7 +1667,9 @@
       batchMode: false,
       selectedIds: [],
       randomizerResult: null,
-      pendingDeletes: {}
+      pendingDeletes: {},
+      otaRelease: null,
+      otaBusy: false
     };
 
     function isAndroidApk() {
@@ -1751,6 +1841,11 @@
         closeFiltersModal();
         return true;
       }
+      const updateModal = document.getElementById('updateModal');
+      if (updateModal && !updateModal.classList.contains('hidden')) {
+        if (!state.otaBusy) postponeCurrentOtaUpdate();
+        return true;
+      }
       if (state.batchMode) {
         toggleBatchMode();
         return true;
@@ -1906,6 +2001,14 @@
         } else {
           setSyncIndicatorState('local');
         }
+
+        // 3. Vérification silencieuse des mises à jour OTA (cache 2h, report 24h comme Litera)
+        initOtaUi();
+        setTimeout(function() {
+          if (isAndroidApk() && typeof window.AndroidBridge.checkForAppUpdate === 'function') {
+            window.AndroidBridge.checkForAppUpdate(false);
+          }
+        }, 2200);
       } else {
         setLoading(false);
         renderAll();
@@ -2949,6 +3052,7 @@
       }
 
       if (isAndroidApk() && typeof window.AndroidBridge.getSyncMetaJson === 'function') {
+        initOtaUi();
         try {
           const meta = JSON.parse(window.AndroidBridge.getSyncMetaJson());
           if (urlInput && !urlInput.value) {
@@ -4168,6 +4272,181 @@
       };
       reader.readAsText(file, 'UTF-8');
     }
+
+    // =========================================================================
+    // SYSTÈME DE MISE À JOUR OTA (GITHUB RELEASES — INSPIRÉ DE LITERA)
+    // =========================================================================
+    function formatFileSizeFr(bytes) {
+      const n = Number(bytes || 0);
+      if (!n || n <= 0) return '';
+      if (n >= 1024 * 1024) return (n / (1024 * 1024)).toFixed(1).replace('.', ',') + ' Mo';
+      return Math.round(n / 1024) + ' Ko';
+    }
+
+    function initOtaUi() {
+      const section = document.getElementById('otaSettingsSection');
+      if (!section) return;
+      if (!isAndroidApk() || typeof window.AndroidBridge.checkForAppUpdate !== 'function') {
+        section.classList.add('hidden');
+        return;
+      }
+      section.classList.remove('hidden');
+      const badge = document.getElementById('otaVersionBadge');
+      const hint = document.getElementById('otaSettingsHint');
+      try {
+        const meta = JSON.parse(window.AndroidBridge.getAppUpdateMetaJson() || '{}');
+        if (badge) {
+          badge.textContent = meta.availableVersion
+            ? ('v' + APP_VERSION + ' → v' + meta.availableVersion)
+            : ('v' + (meta.currentVersion || APP_VERSION));
+        }
+        if (hint && meta.availableVersion) {
+          hint.textContent = 'Nouvelle version v' + meta.availableVersion + ' disponible sur GitHub !';
+        }
+      } catch (e) {}
+    }
+
+    function triggerManualOtaCheck() {
+      if (!isAndroidApk() || typeof window.AndroidBridge.checkForAppUpdate !== 'function') return;
+      const btn = document.getElementById('checkOtaUpdateBtn');
+      const lbl = document.getElementById('checkOtaUpdateBtnLabel');
+      if (btn) btn.disabled = true;
+      if (lbl) lbl.textContent = 'Vérification en cours…';
+      window.AndroidBridge.checkForAppUpdate(true);
+    }
+
+    function openOtaUpdateModal(releaseObj) {
+      state.otaRelease = releaseObj;
+      state.otaBusy = false;
+      const modal = document.getElementById('updateModal');
+      const titleEl = document.getElementById('otaModalTitle');
+      const subEl = document.getElementById('otaModalSubtitle');
+      const notesEl = document.getElementById('otaModalChangelog');
+      const progWrap = document.getElementById('otaProgressWrap');
+      const installBtn = document.getElementById('otaInstallBtn');
+      const installTxt = document.getElementById('otaInstallBtnText');
+
+      if (titleEl) titleEl.textContent = 'Mise à jour v' + (releaseObj.version || '');
+      const sizeTxt = formatFileSizeFr(releaseObj.sizeBytes);
+      if (subEl) {
+        subEl.textContent = 'v' + (releaseObj.currentVersion || APP_VERSION) + ' → v' + releaseObj.version + (sizeTxt ? ' (' + sizeTxt + ')' : '');
+      }
+      if (notesEl) {
+        notesEl.textContent = (releaseObj.changelog && releaseObj.changelog.trim())
+          ? releaseObj.changelog.trim()
+          : 'Améliorations de stabilité, performances et nouvelles fonctionnalités.';
+      }
+      if (progWrap) progWrap.classList.add('hidden');
+      if (installBtn) installBtn.disabled = false;
+      if (installTxt) installTxt.textContent = 'Installer la mise à jour';
+
+      closeSettingsModal();
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      safeCreateIcons();
+    }
+
+    function closeOtaUpdateModal() {
+      const modal = document.getElementById('updateModal');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+      state.otaBusy = false;
+    }
+
+    function postponeCurrentOtaUpdate() {
+      const ver = state.otaRelease && state.otaRelease.version;
+      closeOtaUpdateModal();
+      if (ver && isAndroidApk() && typeof window.AndroidBridge.postponeAppUpdate === 'function') {
+        window.AndroidBridge.postponeAppUpdate(ver);
+      }
+    }
+
+    function startOtaDownloadAndInstall() {
+      const rel = state.otaRelease;
+      if (!rel || !isAndroidApk() || typeof window.AndroidBridge.downloadAndInstallUpdate !== 'function') return;
+      state.otaBusy = true;
+      const installBtn = document.getElementById('otaInstallBtn');
+      const installTxt = document.getElementById('otaInstallBtnText');
+      const progWrap = document.getElementById('otaProgressWrap');
+      if (installBtn) installBtn.disabled = true;
+      if (installTxt) installTxt.textContent = 'Téléchargement…';
+      if (progWrap) progWrap.classList.remove('hidden');
+      window.AndroidBridge.downloadAndInstallUpdate(
+        String(rel.version || ''),
+        String(rel.downloadUrl || ''),
+        String(rel.fileName || ''),
+        Number(rel.sizeBytes || 0),
+        String(rel.sha256 || '')
+      );
+    }
+
+    function openOtaInBrowser() {
+      const rel = state.otaRelease;
+      if (!rel || !rel.downloadUrl) return;
+      if (isAndroidApk() && typeof window.AndroidBridge.openUpdateInBrowser === 'function') {
+        if (window.AndroidBridge.openUpdateInBrowser(rel.downloadUrl)) {
+          closeOtaUpdateModal();
+        }
+      } else {
+        window.open(rel.downloadUrl, '_blank', 'noopener');
+      }
+    }
+
+    window.onAndroidOtaStateChanged = function(evt) {
+      if (!evt) return;
+      const checkBtn = document.getElementById('checkOtaUpdateBtn');
+      const checkLbl = document.getElementById('checkOtaUpdateBtnLabel');
+      const hint = document.getElementById('otaSettingsHint');
+      const status = evt.status;
+
+      if (status === 'checking') {
+        if (checkBtn) checkBtn.disabled = true;
+        if (checkLbl) checkLbl.textContent = 'Vérification en cours…';
+        return;
+      }
+
+      if (checkBtn) checkBtn.disabled = false;
+      if (checkLbl) checkLbl.textContent = 'Vérifier les mises à jour';
+
+      if (status === 'available') {
+        initOtaUi();
+        openOtaUpdateModal(evt);
+      } else if (status === 'up_to_date') {
+        if (hint) hint.textContent = evt.message || ('GameCheck v' + APP_VERSION + ' est à jour !');
+        showToast(evt.message || ('GameCheck v' + APP_VERSION + ' est à jour !'), 'success');
+      } else if (status === 'downloading') {
+        state.otaBusy = true;
+        const pct = Math.max(0, Math.min(100, Number(evt.progress || 0)));
+        const progWrap = document.getElementById('otaProgressWrap');
+        const progBar = document.getElementById('otaProgressBar');
+        const progPct = document.getElementById('otaProgressPct');
+        const progLbl = document.getElementById('otaProgressLabel');
+        if (progWrap) progWrap.classList.remove('hidden');
+        if (progBar) progBar.style.width = pct + '%';
+        if (progPct) progPct.textContent = pct + '%';
+        if (progLbl) progLbl.textContent = pct >= 100 ? 'Vérification de l\'APK…' : 'Téléchargement de l\'APK…';
+      } else if (status === 'need_permission') {
+        state.otaBusy = false;
+        const installBtn = document.getElementById('otaInstallBtn');
+        const installTxt = document.getElementById('otaInstallBtnText');
+        if (installBtn) installBtn.disabled = false;
+        if (installTxt) installTxt.textContent = 'Réessayer l\'installation';
+        showToast(evt.message || 'Autorisez l\'installation depuis cette source puis réessayez.', 'info', 4500);
+      } else if (status === 'installing') {
+        state.otaBusy = false;
+        closeOtaUpdateModal();
+        showToast('Installateur Android lancé !', 'success');
+      } else if (status === 'error') {
+        state.otaBusy = false;
+        const installBtn = document.getElementById('otaInstallBtn');
+        const installTxt = document.getElementById('otaInstallBtnText');
+        if (installBtn) installBtn.disabled = false;
+        if (installTxt) installTxt.textContent = 'Installer la mise à jour';
+        showToast(evt.message || 'Erreur lors de la mise à jour OTA.', 'error');
+      }
+    };
 
     function escapeHtml(str) {
       return String(str || '')

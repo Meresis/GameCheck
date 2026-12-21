@@ -2,38 +2,34 @@
 
 Application de suivi de collection et d'avancement de jeux vidéo synchronisée avec Google Sheets (**version Web Google Apps Script** + **application Android APK**).
 
-**Version actuelle :** `v4.2`
+**Version actuelle :** `v5.0`
 
 ## Architecture
 
-- **`Code.gs`** : Backend Google Apps Script (CRUD Google Sheets, API JSON `doGet`/`doPost`, recherche multi-candidats Wikipédia/Wikidata/Steam, gestion des listes personnalisées, actions par lot).
-- **`Index.html`** : Interface Web responsive (PC & smartphone) embarquée à la fois dans l'application Web Apps Script et dans l'APK Android (WebView).
+- **`Code.gs`** : Backend Google Apps Script (CRUD Google Sheets, API JSON `doGet`/`doPost`, recherche multi-candidats Wikipédia/Wikidata/Steam, gestion des listes personnalisées, renommage en lot, suivi `completedAt`, actions par lot).
+- **`Index.html`** : Interface Web & mobile responsive (thème clair/sombre/système, filtres avancés, bilan annuel, Undo Snackbar, 100 % hors-ligne dans l'APK Android via Tailwind CSS statique + Lucide local).
 - **`GameCheck-Launcher.html`** : Lanceur Web optionnel plein écran (masque le bandeau Google Apps Script).
-- **`android-light/`** : Projet Android natif (Lightbuild + Kotlin + SQLite locale + synchronisation bidirectionnelle avec Google Sheets).
+- **`android-light/`** : Projet Android natif (API 35 edge-to-edge, Lightbuild + Kotlin + SQLite v2 + synchro bidirectionnelle Google Sheets + **mises à jour OTA via GitHub Releases**).
 
 ## Application Web (Google Apps Script)
 
-URL de production (`/exec`) :
-https://script.google.com/macros/s/AKfycbxPFdz-WwNLmW0_sRDjmTwqC4Ek0sHFU8IbPVLtM7kbDRCe3sy6wW5EidjhBb7U3HmT9Q/exec
+Collez votre URL personnelle de déploiement (`/exec`) dans les **Paramètres** de l'application Android pour activer la synchronisation bidirectionnelle avec Google Sheets.
 
-À chaque mise à jour de `Code.gs` / `Index.html`, penser à redéployer l'application Web dans Google Apps Script (`Déployer > Gérer les déploiements > Modifier > Nouvelle version`).
+À chaque mise à jour de `Code.gs` / `Index.html`, générez `gas-dist/Index.html` via `scripts/sync_assets.ps1` puis redéployez l'application Web dans Google Apps Script (`Déployer > Gérer les déploiements > Modifier > Nouvelle version`).
 
 ## Build Android (Lightbuild)
 
 ```powershell
-# Synchroniser Index.html vers les assets Android
-Copy-Item -Path ".\Index.html" -Destination ".\android-light\app\src\main\assets\index.html" -Force
-Copy-Item -Path ".\Index.html" -Destination ".\android-light\app-core\src\main\assets\index.html" -Force
+# Recompiler Tailwind CSS statique + synchroniser assets Android et gas-dist/Index.html
+powershell -ExecutionPolicy Bypass -File ".\scripts\sync_assets.ps1"
 
 # Compiler l'APK
 & "$env:LOCALAPPDATA\Android\Sdk\build\lightbuild\0.0.30\cli\lightbuild.exe" --plain build app:app-debug.apk --project=".\android-light"
 ```
 
-## Distribution des APK
+## Mises à jour OTA & Distribution des APK
 
-Chaque nouveau build `GameCheck-vX.Y.apk` est publié à deux endroits :
-1. **GitHub Releases** de ce dépôt.
-2. **Google Drive** (dossier `GameCheck`).
+L'application Android vérifie automatiquement les nouvelles versions publiées dans l'onglet **Releases** de ce dépôt GitHub (`GameCheck-vX.Y.apk`) et propose le téléchargement vérifié (SHA-256 + package + `versionCode`) et l'installation directe.
 
 ## Téléchargement
 

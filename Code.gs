@@ -7,7 +7,7 @@
  */
 
 // Version de l'application (Majeure : X.0 | Mineure : X.1, X.2, etc.)
-const APP_VERSION = '4.2';
+const APP_VERSION = '5.0';
 
 // Nom de l'onglet dans Google Sheets (créé automatiquement s'il n'existe pas)
 const SHEET_NAME = 'Jeux';
