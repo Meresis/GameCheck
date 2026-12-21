@@ -1,6 +1,7 @@
 package com.gamecheck.app.model
 
-const val APP_VERSION = "4.2"
+const val APP_VERSION = "5.0"
+const val APP_VERSION_CODE = 9
 
 val DEFAULT_CATEGORIES = listOf(
   "Jeux Switch à faire",
@@ -29,6 +30,7 @@ data class GameItem(
   val notes: String = "",
   val createdAt: String = "",
   val updatedAt: String = "",
+  val completedAt: String = "",
   val dirty: Boolean = false
 )
 

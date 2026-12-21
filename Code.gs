@@ -7,7 +7,7 @@
  */
 
 // Version de l'application (Majeure : X.0 | Mineure : X.1, X.2, etc.)
-const APP_VERSION = '4.2';
+const APP_VERSION = '5.0';
 
 // Nom de l'onglet dans Google Sheets (créé automatiquement s'il n'existe pas)
 const SHEET_NAME = 'Jeux';
@@ -41,7 +41,8 @@ const HEADERS = [
   'rating',
   'notes',
   'createdAt',
-  'updatedAt'
+  'updatedAt',
+  'completedAt'
 ];
 
 // Dictionnaire rapide des plateformes Wikidata les plus courantes
@@ -93,7 +94,7 @@ function doGet(e) {
   return HtmlService.createHtmlOutputFromFile('Index')
     .setTitle('GameCheck v' + APP_VERSION + ' — Ma Collection Gaming')
     .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL)
-    .addMetaTag('viewport', 'width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no');
+    .addMetaTag('viewport', 'width=device-width, initial-scale=1');
 }
 
 /**
@@ -133,6 +134,8 @@ function handleApiRequest_(action, payload) {
       data = batchUpdateGames(payload);
     } else if (action === 'saveCategories') {
       data = saveCategories(payload.categories || payload);
+    } else if (action === 'renameCategory') {
+      data = renameCategory(payload.oldName, payload.newName);
     } else {
       throw new Error('Action API inconnue : ' + action);
     }
@@ -160,6 +163,18 @@ function ensureSheetInitialized_() {
     headerRange.setBackground('#0f172a');
     headerRange.setFontColor('#f8fafc');
     headerRange.setFontWeight('bold');
+  } else {
+    // Migration douce : ajouter la colonne completedAt si absente sur une feuille existante
+    const lastCol = Math.max(sheet.getLastColumn(), 1);
+    const currentHeaders = sheet.getRange(1, 1, 1, lastCol).getValues()[0];
+    if (currentHeaders.length < HEADERS.length || String(currentHeaders[HEADERS.length - 1] || '') !== 'completedAt') {
+      const colIdx = HEADERS.indexOf('completedAt') + 1;
+      const cell = sheet.getRange(1, colIdx);
+      cell.setValue('completedAt');
+      cell.setBackground('#0f172a');
+      cell.setFontColor('#f8fafc');
+      cell.setFontWeight('bold');
+    }
   }
   return sheet;
 }
@@ -209,6 +224,45 @@ function saveCategories(categoriesList) {
   return {
     success: true,
     categories: cleaned
+  };
+}
+
+function renameCategory(oldName, newName) {
+  const cleanOld = String(oldName || '').trim();
+  const cleanNew = String(newName || '').trim();
+  if (!cleanOld || !cleanNew || cleanOld === cleanNew) {
+    throw new Error('Nom de liste invalide.');
+  }
+
+  const sheet = ensureSheetInitialized_();
+  const lastRow = sheet.getLastRow();
+  let affected = 0;
+  if (lastRow > 1) {
+    const range = sheet.getRange(2, 1, lastRow - 1, HEADERS.length);
+    const rows = range.getValues();
+    const nowIso = new Date().toISOString();
+    for (let i = 0; i < rows.length; i++) {
+      if (String(rows[i][2] || '').trim() === cleanOld) {
+        rows[i][2] = cleanNew;
+        rows[i][11] = nowIso;
+        affected++;
+      }
+    }
+    if (affected > 0) {
+      range.setValues(rows);
+    }
+  }
+
+  const cats = getCategories_().map(function(c) {
+    return c === cleanOld ? cleanNew : c;
+  });
+  saveCategories(cats);
+
+  return {
+    success: true,
+    affected: affected,
+    categories: getCategories_(),
+    games: getGames()
   };
 }
 
@@ -264,11 +318,13 @@ function syncGames(payload) {
       const g = upserts[u];
       if (!g || !g.title) continue;
       const gId = String(g.id || Utilities.getUuid());
+      const gStatus = String(g.status || STATUSES[0]);
+      const gCompletedAt = gStatus === 'Terminé' ? String(g.completedAt || nowIso) : '';
       const rowData = [
         gId,
         String(g.title || '').trim(),
         String(g.category || CATEGORIES[0]),
-        String(g.status || STATUSES[0]),
+        gStatus,
         String(g.coverUrl || ''),
         String(g.synopsis || ''),
         String(g.releaseYear || 'N/A'),
@@ -276,7 +332,8 @@ function syncGames(payload) {
         Number(g.rating || 0),
         String(g.notes || ''),
         String(g.createdAt || nowIso),
-        String(g.updatedAt || nowIso)
+        String(g.updatedAt || nowIso),
+        gCompletedAt
       ];
 
       if (idToRowIndex[gId]) {
@@ -317,7 +374,8 @@ function getGames() {
       rating: row[8] !== '' ? Number(row[8]) : 0,
       notes: String(row[9] || ''),
       createdAt: String(row[10] || ''),
-      updatedAt: String(row[11] || '')
+      updatedAt: String(row[11] || ''),
+      completedAt: String(row[12] || '')
     });
   }
 
@@ -359,11 +417,12 @@ function addGame(payload) {
 
   const now = new Date().toISOString();
   const gameId = (payload.id && String(payload.id).trim()) ? String(payload.id).trim() : Utilities.getUuid();
+  const newStatus = payload.status || STATUSES[0];
   const newGame = {
     id: gameId,
     title: cleanTitle,
     category: payload.category || CATEGORIES[0],
-    status: payload.status || STATUSES[0],
+    status: newStatus,
     coverUrl: enriched.coverUrl || getFallbackCover_(cleanTitle),
     synopsis: enriched.synopsis || 'Aucun synopsis disponible pour ce titre.',
     releaseYear: enriched.releaseYear || 'N/A',
@@ -371,7 +430,8 @@ function addGame(payload) {
     rating: Number(payload.rating || 0),
     notes: payload.notes ? String(payload.notes).trim() : '',
     createdAt: payload.createdAt || now,
-    updatedAt: now
+    updatedAt: now,
+    completedAt: newStatus === 'Terminé' ? (payload.completedAt || now) : ''
   };
 
   const rowValues = HEADERS.map(function(h) { return newGame[h]; });
@@ -436,19 +496,25 @@ function updateGame(payload) {
     currentObj[h] = currentRow[idx];
   });
 
+  const nextStatus = payload.status !== undefined ? String(payload.status) : String(currentObj.status);
+  const nowIsoUpd = new Date().toISOString();
+  const nextCompletedAt = nextStatus === 'Terminé'
+    ? String(payload.completedAt || currentObj.completedAt || nowIsoUpd)
+    : '';
   const updatedObj = {
     id: String(currentObj.id),
     title: payload.title !== undefined ? String(payload.title).trim() : String(currentObj.title),
     category: payload.category !== undefined ? String(payload.category) : String(currentObj.category),
-    status: payload.status !== undefined ? String(payload.status) : String(currentObj.status),
+    status: nextStatus,
     coverUrl: payload.coverUrl !== undefined ? String(payload.coverUrl) : String(currentObj.coverUrl),
     synopsis: payload.synopsis !== undefined ? String(payload.synopsis) : String(currentObj.synopsis),
     releaseYear: payload.releaseYear !== undefined ? String(payload.releaseYear) : String(currentObj.releaseYear),
     platforms: payload.platforms !== undefined ? String(payload.platforms) : String(currentObj.platforms),
     rating: payload.rating !== undefined ? Number(payload.rating) : Number(currentObj.rating || 0),
     notes: payload.notes !== undefined ? String(payload.notes) : String(currentObj.notes || ''),
-    createdAt: String(currentObj.createdAt || new Date().toISOString()),
-    updatedAt: new Date().toISOString()
+    createdAt: String(currentObj.createdAt || nowIsoUpd),
+    updatedAt: nowIsoUpd,
+    completedAt: nextCompletedAt
   };
 
   const newRowValues = HEADERS.map(function(h) { return updatedObj[h]; });
@@ -516,6 +582,9 @@ function batchUpdateGames(payload) {
       if (idSet[String(rows[i][0] || '')]) {
         rows[i][targetCol] = targetVal;
         rows[i][11] = nowIso;
+        if (mode === 'status') {
+          rows[i][12] = targetVal === 'Terminé' ? (rows[i][12] || nowIso) : '';
+        }
         affected++;
       }
     }
@@ -791,16 +860,10 @@ function enrichCandidatesWithWikidataBatch_(qids, candidatesByQid) {
 
     const claims = entity.claims || {};
 
-    if (claims.P577 && claims.P577.length > 0 && !candidate.releaseYear) {
-      for (let i = 0; i < claims.P577.length; i++) {
-        const snak = claims.P577[i].mainsnak;
-        if (snak && snak.datavalue && snak.datavalue.value && snak.datavalue.value.time) {
-          const m = String(snak.datavalue.value.time).match(/(\d{4})/);
-          if (m) {
-            candidate.releaseYear = m[1];
-            break;
-          }
-        }
+    if (claims.P577 && claims.P577.length > 0) {
+      const wdYear = resolveBestWikidataYear_(claims.P577);
+      if (wdYear) {
+        candidate.releaseYear = wdYear;
       }
     }
 
@@ -875,18 +938,55 @@ function searchSteamCandidates_(query) {
   return filtered.slice(0, 3).map(function(item) {
     const appId = item.id;
     const hdCover = 'https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/' + appId + '/header.jpg';
+    const steamYear = fetchSteamReleaseYear_(appId);
     return {
       id: 'STEAM_' + appId,
       qid: '',
       matchedTitle: item.name,
       coverUrl: hdCover,
       synopsis: 'Jeu disponible sur Steam (' + item.name + ').',
-      releaseYear: '',
+      releaseYear: steamYear,
       platforms: 'PC (Steam)',
       lang: 'fr',
       score: computeTitleSimilarity_(query, item.name) - 5
     };
   });
+}
+
+function resolveBestWikidataYear_(p577Claims) {
+  const prefExact = [];
+  const prefAny = [];
+  const normExact = [];
+  const normAny = [];
+  for (let i = 0; i < p577Claims.length; i++) {
+    const claim = p577Claims[i];
+    if (!claim || claim.rank === 'deprecated') continue;
+    const val = claim.mainsnak && claim.mainsnak.datavalue && claim.mainsnak.datavalue.value;
+    if (!val || !val.time) continue;
+    const m = String(val.time).match(/([12]\d{3})/);
+    if (!m) continue;
+    const yr = parseInt(m[1], 10);
+    if (yr < 1970 || yr > 2035) continue;
+    const precision = Number(val.precision || 9);
+    const isExact = precision >= 11 && String(val.time).indexOf('-00-00') === -1;
+    if (claim.rank === 'preferred') {
+      prefAny.push(yr);
+      if (isExact) prefExact.push(yr);
+    } else {
+      normAny.push(yr);
+      if (isExact) normExact.push(yr);
+    }
+  }
+  const pickMin = function(arr) { return arr.length ? String(Math.min.apply(null, arr)) : ''; };
+  return pickMin(prefExact) || pickMin(prefAny) || pickMin(normExact) || pickMin(normAny);
+}
+
+function fetchSteamReleaseYear_(appId) {
+  if (!appId) return '';
+  const data = safeFetchJson_('https://store.steampowered.com/api/appdetails?appids=' + appId + '&filters=release_date&l=english');
+  const app = data && data[String(appId)];
+  if (!app || !app.success || !app.data || !app.data.release_date) return '';
+  return extractYearFromText_(app.data.release_date.date || '');
 }
 
 /**
@@ -1035,7 +1135,8 @@ function truncateText_(text, maxLen) {
   if (!text) return '';
   const clean = text.replace(/\s+/g, ' ').trim();
   if (clean.length <= maxLen) return clean;
-  return clean.substring(0, maxLen).replace(/\s+\S*$/, '') + '…';
+  const cut = clean.substring(0, maxLen).replace(/\s+\S*$/, '').replace(/[\s.,;:!?…-]+$/, '');
+  return cut + '…';
 }
 
 function getFallbackCover_(title) {

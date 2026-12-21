@@ -7,6 +7,8 @@ import com.gamecheck.app.model.DEFAULT_STATUSES
 import com.gamecheck.app.model.GameItem
 import com.gamecheck.app.model.SyncResult
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
@@ -19,6 +21,7 @@ import java.util.UUID
 /**
  * Service de synchronisation temps réel & automatique entre la base SQLite interne de l'APK Android
  * et le Google Sheet de l'application Web.
+ * Protégé par un Mutex contre les appels concurrents, utilise POST avec fallback GET.
  */
 object GoogleSheetSyncService {
 
@@ -30,6 +33,8 @@ object GoogleSheetSyncService {
   private const val KEY_CUSTOM_CATEGORIES = "custom_categories"
 
   const val INTERVAL_24H_MS = 24L * 60L * 60L * 1000L
+
+  private val syncMutex = Mutex()
 
   fun getSavedUrl(context: Context): String {
     val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -60,24 +65,127 @@ object GoogleSheetSyncService {
 
   fun getLastSyncStatus(context: Context): String {
     val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+    val url = getSavedUrl(context)
+    if (url.isBlank()) return "Mode local uniquement (aucun lien configuré)"
     return prefs.getString(KEY_LAST_SYNC_STATUS, "Prêt à synchroniser") ?: "Prêt à synchroniser"
   }
 
   fun getCategories(context: Context): List<String> {
     val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
     val raw = prefs.getString(KEY_CUSTOM_CATEGORIES, null)
-    val base = DEFAULT_CATEGORIES.toMutableList()
-    if (!raw.isNullOrBlank()) {
-      raw.split("|").map { it.trim() }.filter { it.isNotEmpty() }.forEach { cat ->
-        if (!base.contains(cat)) base.add(cat)
-      }
+    val base = if (!raw.isNullOrBlank()) {
+      raw.split("|").map { it.trim() }.filter { it.isNotEmpty() }.distinct().toMutableList()
+    } else {
+      DEFAULT_CATEGORIES.toMutableList()
     }
+    if (base.isEmpty()) base.addAll(DEFAULT_CATEGORIES)
     return base
   }
 
-  private fun saveCategories(context: Context, categories: List<String>) {
+  fun saveCategories(context: Context, categories: List<String>) {
+    val cleaned = categories.map { it.trim() }.filter { it.isNotEmpty() }.distinct()
+    if (cleaned.isEmpty()) return
     val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-    prefs.edit().putString(KEY_CUSTOM_CATEGORIES, categories.joinToString("|")).apply()
+    prefs.edit().putString(KEY_CUSTOM_CATEGORIES, cleaned.joinToString("|")).apply()
+  }
+
+  suspend fun pushCategoriesToRemote(context: Context, categories: List<String>): Boolean =
+    withContext(Dispatchers.IO) {
+      val targetUrl = getSavedUrl(context).trim()
+      if (targetUrl.isEmpty() || !targetUrl.contains("script.google.com")) return@withContext false
+      syncMutex.withLock {
+        try {
+          val arr = JSONArray()
+          categories.forEach { arr.put(it) }
+          val payload = JSONObject().put("categories", arr)
+          callGasAction(targetUrl, "saveCategories", payload)
+          true
+        } catch (_: Exception) {
+          false
+        }
+      }
+    }
+
+  suspend fun pushRenameCategoryToRemote(context: Context, oldName: String, newName: String): SyncResult =
+    withContext(Dispatchers.IO) {
+      val targetUrl = getSavedUrl(context).trim()
+      val db = GameDatabaseHelper.getInstance(context)
+      if (targetUrl.isEmpty() || !targetUrl.contains("script.google.com")) {
+        return@withContext SyncResult(
+          success = true,
+          message = "Liste renommée sur l'appareil.",
+          totalGames = db.getAllGames().size,
+          hasChanges = true,
+          mode = "LOCAL_ONLY"
+        )
+      }
+      val renameSuccess = syncMutex.withLock {
+        try {
+          val payload = JSONObject().apply {
+            put("oldName", oldName)
+            put("newName", newName)
+          }
+          callGasAction(targetUrl, "renameCategory", payload)
+          true
+        } catch (_: Exception) {
+          false
+        }
+      }
+      if (renameSuccess) {
+        val msg = "Liste « $oldName » renommée en « $newName » et synchronisée."
+        recordSyncSuccess(context, msg)
+        SyncResult(success = true, message = msg, totalGames = db.getAllGames().size, hasChanges = true, mode = "PUSH_CHANGE")
+      } else {
+        // Fallback rétrocompatible : les jeux renommés sont marqués dirty dans SQLite -> synchro standard
+        performSync(context, targetUrl, mode = "PUSH_CHANGE")
+      }
+    }
+
+  suspend fun pushBatchToRemote(
+    context: Context,
+    mode: String,
+    ids: List<String>,
+    status: String? = null,
+    category: String? = null
+  ): SyncResult = withContext(Dispatchers.IO) {
+    val targetUrl = getSavedUrl(context).trim()
+    val db = GameDatabaseHelper.getInstance(context)
+    if (targetUrl.isEmpty() || !targetUrl.contains("script.google.com")) {
+      return@withContext SyncResult(
+        success = true,
+        message = "Action par lot appliquée sur l'appareil.",
+        totalGames = db.getAllGames().size,
+        hasChanges = true,
+        mode = "LOCAL_ONLY"
+      )
+    }
+    syncMutex.withLock {
+      try {
+        val idsArr = JSONArray()
+        ids.forEach { idsArr.put(it) }
+        val payload = JSONObject().apply {
+          put("mode", mode)
+          put("ids", idsArr)
+          if (status != null) put("status", status)
+          if (category != null) put("category", category)
+        }
+        val data = callGasAction(targetUrl, "batchUpdateGames", payload)
+        val remoteGames = parseGamesFromGasData(data)
+        if (remoteGames.isNotEmpty() || mode == "delete") {
+          db.clearSyncFlags()
+          db.mergeFromRemoteSheet(remoteGames, replaceAll = true)
+        }
+        val total = db.getAllGames().size
+        val msg = "Action par lot synchronisée ($total jeux)."
+        recordSyncSuccess(context, msg)
+        SyncResult(success = true, message = msg, totalGames = total, hasChanges = true, mode = "PUSH_CHANGE")
+      } catch (e: Exception) {
+        // Fallback: le jeu reste marqué dirty / deleted dans SQLite pour la prochaine synchro complète
+        val msg = e.message ?: "Synchro par lot reportée."
+        recordSyncError(context, msg)
+        SyncResult(success = false, message = msg, totalGames = db.getAllGames().size, hasChanges = false, mode = "PUSH_CHANGE")
+      }
+    }
   }
 
   private fun recordSyncSuccess(context: Context, message: String) {
@@ -97,136 +205,212 @@ object GoogleSheetSyncService {
 
   private fun buildFingerprint(games: List<GameItem>): String {
     return games.sortedBy { it.id }.joinToString("||") { g ->
-      "${g.id}:${g.title}:${g.category}:${g.status}:${g.releaseYear}:${g.rating}:${g.notes}:${g.coverUrl}"
+      "${g.id}:${g.title}:${g.category}:${g.status}:${g.releaseYear}:${g.platforms}:${g.rating}:${g.notes}:${g.coverUrl}"
     }
   }
 
+  fun validateSyncUrl(url: String): String? {
+    val clean = url.trim()
+    if (clean.isEmpty()) return "Veuillez coller le lien de synchro Google Sheets (/exec)."
+    val isGas = Regex("^https://script\\.google\\.com/macros/s/[a-zA-Z0-9_-]+/exec(\\?.*)?$").matches(clean)
+    val isSheet = Regex("^https://docs\\.google\\.com/spreadsheets/d/[a-zA-Z0-9_-]+").containsMatchIn(clean)
+    if (!isGas && !isSheet) {
+      return if (clean.contains("script.google.com") && !clean.endsWith("/exec")) {
+        "L'URL Google Apps Script semble tronquée : elle doit se terminer par /exec."
+      } else {
+        "Lien invalide. Collez l'URL /exec de votre application Web ou l'URL de votre Google Sheet."
+      }
+    }
+    return null
+  }
+
   /**
-   * Synchronise la base SQLite interne avec le Google Sheet.
-   * Modes :
-   * - "AUTO_OPEN" : Vérifie le Google Sheet à l'ouverture de l'app Android, pousse les modifs locales en attente et met à jour SQLite s'il y a du nouveau.
-   * - "PUSH_CHANGE" : Appelé immédiatement après un ajout, une modification, un changement de statut ou une suppression dans l'app Android.
-   * - "SYNC" : Synchronisation manuelle depuis les Paramètres.
-   * - "RESTORE_REPLACE" : Restauration intégrale depuis le Google Sheet.
-   * - "EXPORT_ALL" : Envoie tous les jeux de la base SQLite vers le Google Sheet.
+   * Synchronise la base SQLite interne avec le Google Sheet (protégé par Mutex).
    */
   suspend fun performSync(context: Context, customUrl: String? = null, mode: String = "SYNC"): SyncResult =
     withContext(Dispatchers.IO) {
-      val targetUrl = (customUrl ?: getSavedUrl(context)).trim()
-      val db = GameDatabaseHelper.getInstance(context)
+      syncMutex.withLock {
+        val targetUrl = (customUrl ?: getSavedUrl(context)).trim()
+        val db = GameDatabaseHelper.getInstance(context)
 
-      if (targetUrl.isEmpty()) {
-        return@withContext SyncResult(
-          success = false,
-          message = "Veuillez coller le lien de votre application Web (/exec) dans les Paramètres.",
-          totalGames = db.getAllGames().size,
-          hasChanges = false,
-          mode = mode
-        )
-      }
-
-      saveUrl(context, targetUrl)
-      val beforeGames = db.getAllGames()
-      val beforeFingerprint = buildFingerprint(beforeGames)
-
-      try {
-        // CAS 1 : Lien direct vers un Google Sheet (https://docs.google.com/spreadsheets/d/ID/...)
-        val sheetIdMatch = Regex("/spreadsheets/d/([a-zA-Z0-9-_]+)").find(targetUrl)
-        if (sheetIdMatch != null) {
-          val spreadsheetId = sheetIdMatch.groupValues[1]
-          val remoteGames = fetchFromDirectGoogleSheet(spreadsheetId)
-          val replaceAll = (mode == "RESTORE_REPLACE" || mode == "AUTO_OPEN" || mode == "SYNC")
-          db.mergeFromRemoteSheet(remoteGames, replaceAll = replaceAll)
-          val afterGames = db.getAllGames()
-          val changed = buildFingerprint(afterGames) != beforeFingerprint
-          val msg = "Synchronisé avec Google Sheets (${afterGames.size} jeux)."
-          recordSyncSuccess(context, msg)
-          return@withContext SyncResult(
-            success = true,
-            message = msg,
-            totalGames = afterGames.size,
-            hasChanges = changed,
+        val validationErr = validateSyncUrl(targetUrl)
+        if (validationErr != null) {
+          return@withLock SyncResult(
+            success = false,
+            message = validationErr,
+            totalGames = db.getAllGames().size,
+            hasChanges = false,
             mode = mode
           )
         }
 
-        // CAS 2 : URL de l'application Web Google Apps Script (https://script.google.com/macros/s/.../exec)
-        val deletedIdsToPush = if (mode != "RESTORE_REPLACE") db.getDeletedGameIds() else emptyList()
-        val upsertsToPush = when (mode) {
-          "RESTORE_REPLACE" -> emptyList()
-          "EXPORT_ALL" -> db.getAllGames()
-          else -> db.getDirtyGames()
-        }
+        saveUrl(context, targetUrl)
+        val beforeGames = db.getAllGames()
+        val beforeFingerprint = buildFingerprint(beforeGames)
 
-        // 1. Envoyer chaque suppression locale au Google Sheet via GET ?api=1&action=deleteGame
-        for (delId in deletedIdsToPush) {
-          val payload = JSONObject().put("id", delId).toString()
-          callGasActionViaGet(targetUrl, "deleteGame", payload)
-        }
-
-        // 2. Envoyer chaque jeu ajouté ou modifié localement au Google Sheet via GET ?api=1&action=addGame
-        // (Dans Code.gs, addGame met à jour la ligne si l'ID existe déjà ou l'ajoute sinon)
-        for (game in upsertsToPush) {
-          val gameObj = JSONObject().apply {
-            put("id", game.id)
-            put("title", game.title)
-            put("category", game.category)
-            put("status", game.status)
-            put("coverUrl", game.coverUrl)
-            put("synopsis", game.synopsis)
-            put("releaseYear", game.releaseYear)
-            put("platforms", game.platforms)
-            put("rating", game.rating)
-            put("notes", game.notes)
-            put("createdAt", game.createdAt)
-            put("updatedAt", game.updatedAt)
+        try {
+          // CAS 1 : Lien direct vers un Google Sheet (lecture seule -> protéger les jeux locaux dirty!)
+          val sheetIdMatch = Regex("/spreadsheets/d/([a-zA-Z0-9-_]+)").find(targetUrl)
+          if (sheetIdMatch != null) {
+            val spreadsheetId = sheetIdMatch.groupValues[1]
+            val remoteGames = fetchFromDirectGoogleSheet(spreadsheetId)
+            val replaceAll = (mode == "RESTORE_REPLACE")
+            db.mergeFromRemoteSheet(remoteGames, replaceAll = replaceAll)
+            val afterGames = db.getAllGames()
+            val changed = buildFingerprint(afterGames) != beforeFingerprint
+            val msg = if (replaceAll) {
+              "Collection restaurée depuis Google Sheets (${afterGames.size} jeux)."
+            } else {
+              "Importé depuis Google Sheets (${afterGames.size} jeux, modifs locales préservées)."
+            }
+            recordSyncSuccess(context, msg)
+            return@withLock SyncResult(
+              success = true,
+              message = msg,
+              totalGames = afterGames.size,
+              hasChanges = changed,
+              mode = mode
+            )
           }
-          callGasActionViaGet(targetUrl, "addGame", gameObj.toString())
+
+          // CAS 2 : URL de l'application Web Google Apps Script (/exec)
+          val deletedIdsToPush = if (mode != "RESTORE_REPLACE") db.getDeletedGameIds() else emptyList()
+          val upsertsToPush = when (mode) {
+            "RESTORE_REPLACE" -> emptyList()
+            "EXPORT_ALL" -> db.getAllGames()
+            else -> db.getDirtyGames()
+          }
+
+          // Utiliser syncGames en un seul appel POST (avec fallback individuel pour anciens déploiements)
+          val responseData: JSONObject = if (upsertsToPush.isNotEmpty() || deletedIdsToPush.isNotEmpty()) {
+            val upsertsArr = JSONArray()
+            for (game in upsertsToPush) {
+              upsertsArr.put(gameToJson(game))
+            }
+            val delArr = JSONArray()
+            for (delId in deletedIdsToPush) {
+              delArr.put(delId)
+            }
+            val syncPayload = JSONObject().apply {
+              put("upserts", upsertsArr)
+              put("deletedIds", delArr)
+            }
+            try {
+              callGasAction(targetUrl, "syncGames", syncPayload)
+            } catch (_: Exception) {
+              // Fallback compatible avec très anciens déploiements
+              for (delId in deletedIdsToPush) {
+                callGasAction(targetUrl, "deleteGame", JSONObject().put("id", delId))
+              }
+              for (game in upsertsToPush) {
+                callGasAction(targetUrl, "addGame", gameToJson(game))
+              }
+              callGasAction(targetUrl, "getInitialPayload", JSONObject())
+            }
+          } else {
+            callGasAction(targetUrl, "getInitialPayload", JSONObject())
+          }
+
+          val remoteGames = parseGamesFromGasData(responseData)
+          val remoteCats = parseCategoriesFromGasData(responseData)
+          if (remoteCats.isNotEmpty()) {
+            val mergedCats = (remoteCats + getCategories(context)).distinct()
+            saveCategories(context, mergedCats)
+          }
+
+          db.clearSyncFlags()
+          db.mergeFromRemoteSheet(remoteGames, replaceAll = true)
+
+          val afterGames = db.getAllGames()
+          val hasChanges = buildFingerprint(afterGames) != beforeFingerprint ||
+            upsertsToPush.isNotEmpty() ||
+            deletedIdsToPush.isNotEmpty()
+
+          val msg = when (mode) {
+            "RESTORE_REPLACE" -> "Collection restaurée depuis Google Sheets (${afterGames.size} jeux)."
+            "EXPORT_ALL" -> "${upsertsToPush.size} jeux exportés vers Google Sheets."
+            else -> "Synchronisé avec Google Sheets (${afterGames.size} jeux)."
+          }
+          recordSyncSuccess(context, msg)
+
+          return@withLock SyncResult(
+            success = true,
+            message = msg,
+            totalGames = afterGames.size,
+            hasChanges = hasChanges,
+            mode = mode
+          )
+        } catch (e: Exception) {
+          val errMsg = e.message ?: "Impossible de joindre Google Sheets."
+          recordSyncError(context, errMsg)
+          return@withLock SyncResult(
+            success = false,
+            message = errMsg,
+            totalGames = db.getAllGames().size,
+            hasChanges = false,
+            mode = mode
+          )
         }
-
-        // 3. Récupérer l'état complet du Google Sheet pour vérifier s'il y a une mise à jour côté Web
-        val responseData = callGasActionViaGet(targetUrl, "getInitialPayload", "{}")
-        val remoteGames = parseGamesFromGasData(responseData)
-        val remoteCats = parseCategoriesFromGasData(responseData)
-        if (remoteCats.isNotEmpty()) {
-          saveCategories(context, remoteCats)
-        }
-
-        // 4. Mettre à jour la base SQLite interne pour qu'elle reflète exactement le Google Sheet à jour
-        db.clearSyncFlags()
-        db.mergeFromRemoteSheet(remoteGames, replaceAll = true)
-
-        val afterGames = db.getAllGames()
-        val hasChanges = buildFingerprint(afterGames) != beforeFingerprint ||
-          upsertsToPush.isNotEmpty() ||
-          deletedIdsToPush.isNotEmpty()
-
-        val msg = when (mode) {
-          "RESTORE_REPLACE" -> "Collection restaurée depuis le Google Sheet (${afterGames.size} jeux)."
-          "EXPORT_ALL" -> "${upsertsToPush.size} jeux exportés vers le Google Sheet."
-          else -> "Synchronisé avec l'application Web (${afterGames.size} jeux)."
-        }
-        recordSyncSuccess(context, msg)
-
-        return@withContext SyncResult(
-          success = true,
-          message = msg,
-          totalGames = afterGames.size,
-          hasChanges = hasChanges,
-          mode = mode
-        )
-      } catch (e: Exception) {
-        val errMsg = e.message ?: "Impossible de joindre le Google Sheet."
-        recordSyncError(context, errMsg)
-        return@withContext SyncResult(
-          success = false,
-          message = errMsg,
-          totalGames = db.getAllGames().size,
-          hasChanges = false,
-          mode = mode
-        )
       }
     }
+
+  private fun gameToJson(game: GameItem): JSONObject {
+    return JSONObject().apply {
+      put("id", game.id)
+      put("title", game.title)
+      put("category", game.category)
+      put("status", game.status)
+      put("coverUrl", game.coverUrl)
+      put("synopsis", game.synopsis)
+      put("releaseYear", game.releaseYear)
+      put("platforms", game.platforms)
+      put("rating", game.rating)
+      put("notes", game.notes)
+      put("createdAt", game.createdAt)
+      put("updatedAt", game.updatedAt)
+      put("completedAt", game.completedAt)
+    }
+  }
+
+  /**
+   * Appelle l'API Google Apps Script en POST JSON en priorité (évite 414 URI Too Long),
+   * avec fallback automatique en GET pour les petits payloads / anciens déploiements.
+   */
+  private fun callGasAction(execUrl: String, action: String, payloadObj: JSONObject): JSONObject {
+    val postBody = JSONObject().apply {
+      put("action", action)
+      put("payload", payloadObj)
+    }.toString()
+
+    val postRaw = GameMetadataService.postJsonText(execUrl, postBody)
+    if (postRaw != null) {
+      val parsed = tryParseGasResponse(postRaw, action)
+      if (parsed != null) return parsed
+    }
+
+    // Fallback GET (rétrocompatibilité)
+    val payloadJson = payloadObj.toString()
+    if (payloadJson.length > 6000) {
+      throw IllegalStateException("La requête POST a échoué et le lot est trop volumineux pour un repli GET.")
+    }
+    return callGasActionViaGet(execUrl, action, payloadJson)
+  }
+
+  private fun tryParseGasResponse(raw: String, action: String): JSONObject? {
+    val trimmed = raw.trim()
+    if (trimmed.isEmpty() || trimmed.startsWith("<!DOCTYPE html", ignoreCase = true) || trimmed.startsWith("<html", ignoreCase = true)) {
+      return null
+    }
+    val parsed = try {
+      JSONObject(trimmed)
+    } catch (_: Exception) {
+      return null
+    }
+    if (!parsed.optBoolean("ok", false)) {
+      throw IllegalStateException(parsed.optString("error", "Erreur API Google Apps Script ($action)."))
+    }
+    return parsed.optJSONObject("data") ?: JSONObject()
+  }
 
   private fun callGasActionViaGet(execUrl: String, action: String, payloadJson: String): JSONObject {
     val sep = if (execUrl.contains("?")) "&" else "?"
@@ -241,7 +425,7 @@ object GoogleSheetSyncService {
     if (trimmed.startsWith("<!DOCTYPE html", ignoreCase = true) || trimmed.startsWith("<html", ignoreCase = true)) {
       throw IllegalStateException(
         "L'URL Web App a renvoyé une page HTML au lieu des données JSON. " +
-          "Vérifiez que vous avez bien mis à jour Code.gs et déployé une Nouvelle version (Accès : Tout le monde)."
+          "Vérifiez que l'URL se termine bien par /exec et que le déploiement est en accès « Tout le monde »."
       )
     }
 
@@ -262,7 +446,7 @@ object GoogleSheetSyncService {
     val endIdx = raw.lastIndexOf("});")
     if (startIdx == -1 || endIdx == -1 || endIdx <= startIdx) {
       throw IllegalStateException(
-        "Le Google Sheet nécessite une autorisation. Collez plutôt l'URL /exec de votre application Web Google Apps Script."
+        "Le Google Sheet nécessite une autorisation. Collez plutôt le lien /exec de votre application Web Google Apps Script."
       )
     }
 
@@ -298,6 +482,7 @@ object GoogleSheetSyncService {
           notes = cellStr(9),
           createdAt = cellStr(10),
           updatedAt = cellStr(11),
+          completedAt = cellStr(12),
           dirty = false
         )
       )
@@ -326,6 +511,7 @@ object GoogleSheetSyncService {
           notes = obj.optString("notes", ""),
           createdAt = obj.optString("createdAt", ""),
           updatedAt = obj.optString("updatedAt", ""),
+          completedAt = obj.optString("completedAt", ""),
           dirty = false
         )
       )

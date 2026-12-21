@@ -23,7 +23,7 @@ class GameDatabaseHelper(context: Context) :
 
   companion object {
     const val DATABASE_NAME = "gamecheck.db"
-    const val DATABASE_VERSION = 1
+    const val DATABASE_VERSION = 2
     const val TABLE_GAMES = "games"
     const val TABLE_DELETED = "deleted_games"
 
@@ -59,6 +59,7 @@ class GameDatabaseHelper(context: Context) :
         notes TEXT NOT NULL DEFAULT '',
         createdAt TEXT NOT NULL DEFAULT '',
         updatedAt TEXT NOT NULL DEFAULT '',
+        completedAt TEXT NOT NULL DEFAULT '',
         dirty INTEGER NOT NULL DEFAULT 0
       )
       """.trimIndent()
@@ -74,8 +75,32 @@ class GameDatabaseHelper(context: Context) :
     )
   }
 
+  private fun hasColumn(db: SQLiteDatabase, tableName: String, columnName: String): Boolean {
+    db.rawQuery("PRAGMA table_info($tableName)", null).use { cursor ->
+      val nameIdx = cursor.getColumnIndex("name")
+      while (cursor.moveToNext()) {
+        if (nameIdx >= 0 && cursor.getString(nameIdx).equals(columnName, ignoreCase = true)) {
+          return true
+        }
+      }
+    }
+    return false
+  }
+
   override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
-    onCreate(db)
+    if (oldVersion < 2) {
+      if (!hasColumn(db, TABLE_GAMES, "completedAt")) {
+        db.execSQL("ALTER TABLE $TABLE_GAMES ADD COLUMN completedAt TEXT NOT NULL DEFAULT ''")
+      }
+      db.execSQL(
+        """
+        CREATE TABLE IF NOT EXISTS $TABLE_DELETED (
+          id TEXT PRIMARY KEY,
+          deletedAt TEXT NOT NULL
+        )
+        """.trimIndent()
+      )
+    }
   }
 
   @Synchronized
@@ -104,6 +129,7 @@ class GameDatabaseHelper(context: Context) :
       val idxNotes = c.getColumnIndexOrThrow("notes")
       val idxCreated = c.getColumnIndexOrThrow("createdAt")
       val idxUpdated = c.getColumnIndexOrThrow("updatedAt")
+      val idxCompleted = c.getColumnIndex("completedAt")
       val idxDirty = c.getColumnIndexOrThrow("dirty")
 
       while (c.moveToNext()) {
@@ -121,6 +147,7 @@ class GameDatabaseHelper(context: Context) :
             notes = c.getString(idxNotes) ?: "",
             createdAt = c.getString(idxCreated) ?: "",
             updatedAt = c.getString(idxUpdated) ?: "",
+            completedAt = if (idxCompleted >= 0) (c.getString(idxCompleted) ?: "") else "",
             dirty = c.getInt(idxDirty) == 1
           )
         )
@@ -134,11 +161,17 @@ class GameDatabaseHelper(context: Context) :
     val db = writableDatabase
     val now = nowIso()
     val cleanId = game.id.ifBlank { UUID.randomUUID().toString() }
+    val cleanStatus = game.status.ifBlank { DEFAULT_STATUSES[0] }
+    val resolvedCompletedAt = if (cleanStatus == "Terminé") {
+      game.completedAt.ifBlank { now }
+    } else {
+      ""
+    }
     val values = ContentValues().apply {
       put("id", cleanId)
       put("title", game.title.trim())
       put("category", game.category.ifBlank { DEFAULT_CATEGORIES[0] })
-      put("status", game.status.ifBlank { DEFAULT_STATUSES[0] })
+      put("status", cleanStatus)
       put("coverUrl", game.coverUrl.trim())
       put("synopsis", game.synopsis.trim())
       put("releaseYear", game.releaseYear.ifBlank { "N/A" })
@@ -147,6 +180,7 @@ class GameDatabaseHelper(context: Context) :
       put("notes", game.notes.trim())
       put("createdAt", game.createdAt.ifBlank { now })
       put("updatedAt", if (markDirty) now else game.updatedAt.ifBlank { now })
+      put("completedAt", resolvedCompletedAt)
       put("dirty", if (markDirty) 1 else 0)
     }
     db.insertWithOnConflict(TABLE_GAMES, null, values, SQLiteDatabase.CONFLICT_REPLACE)
@@ -156,12 +190,34 @@ class GameDatabaseHelper(context: Context) :
   @Synchronized
   fun updateStatus(id: String, newStatus: String) {
     val db = writableDatabase
+    val now = nowIso()
+    val existing = getAllGames().find { it.id == id }
+    val nextCompletedAt = if (newStatus == "Terminé") {
+      existing?.completedAt?.takeIf { it.isNotBlank() } ?: now
+    } else {
+      ""
+    }
     val values = ContentValues().apply {
       put("status", newStatus)
-      put("updatedAt", nowIso())
+      put("updatedAt", now)
+      put("completedAt", nextCompletedAt)
       put("dirty", 1)
     }
     db.update(TABLE_GAMES, values, "id = ?", arrayOf(id))
+  }
+
+  @Synchronized
+  fun renameCategory(oldName: String, newName: String): Int {
+    val cleanOld = oldName.trim()
+    val cleanNew = newName.trim()
+    if (cleanOld.isEmpty() || cleanNew.isEmpty() || cleanOld == cleanNew) return 0
+    val db = writableDatabase
+    val values = ContentValues().apply {
+      put("category", cleanNew)
+      put("updatedAt", nowIso())
+      put("dirty", 1)
+    }
+    return db.update(TABLE_GAMES, values, "category = ?", arrayOf(cleanOld))
   }
 
   @Synchronized
@@ -256,6 +312,13 @@ class GameDatabaseHelper(context: Context) :
           put("notes", remote.notes.ifBlank { matchById?.notes ?: "" })
           put("createdAt", remote.createdAt.ifBlank { now })
           put("updatedAt", remote.updatedAt.ifBlank { now })
+          val remoteStatus = remote.status.ifBlank { DEFAULT_STATUSES[0] }
+          val mergedCompletedAt = if (remoteStatus == "Terminé") {
+            remote.completedAt.ifBlank { matchById?.completedAt ?: matchByTitle?.completedAt ?: "" }
+          } else {
+            ""
+          }
+          put("completedAt", mergedCompletedAt)
           put("dirty", 0)
         }
         db.insertWithOnConflict(TABLE_GAMES, null, values, SQLiteDatabase.CONFLICT_REPLACE)

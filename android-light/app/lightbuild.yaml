@@ -14,10 +14,10 @@ android:
   targetSdk:
     version:
       release:
-        apiLevel: 34
+        apiLevel: 35
   applicationId: com.gamecheck.app
   dependencies:
     module:
       - //app-core
-  versionCode: 8
-  versionName: "4.2"
+  versionCode: 9
+  versionName: "5.0"

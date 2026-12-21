@@ -2,45 +2,15 @@
 <html lang="fr" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#070913" />
   <title>GameCheck — Ma Collection Gaming</title>
 
-  <!-- Tailwind CSS via CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Tailwind CSS statique embarqué (100% hors-ligne) -->
+  <link rel="stylesheet" href="tailwind.min.css" />
 
-  <!-- Google Fonts : Outfit & Plus Jakarta Sans -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-
-  <!-- Lucide Icons -->
-  <script src="https://unpkg.com/lucide@latest"></script>
-
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            display: ['Outfit', 'sans-serif'],
-            sans: ['Plus Jakarta Sans', 'sans-serif'],
-          },
-          colors: {
-            obsidian: '#070913',
-            surface: '#0f1424',
-            neon: {
-              purple: '#8b5cf6',
-              cyan: '#06b6d4',
-              emerald: '#10b981',
-              amber: '#f59e0b',
-              rose: '#f43f5e'
-            }
-          }
-        }
-      }
-    };
-  </script>
+  <!-- Lucide Icons local (100% hors-ligne) -->
+  <script src="lucide.min.js"></script>
 
   <style>
     :root {
@@ -50,6 +20,10 @@
     select option {
       background-color: #0f172a;
       color: #f8fafc;
+    }
+
+    html, body {
+      overflow-x: clip;
     }
 
     body {
@@ -113,11 +87,155 @@
       scrollbar-width: none;
     }
 
+    .line-clamp-2 {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
     .line-clamp-3 {
       display: -webkit-box;
       -webkit-line-clamp: 3;
       -webkit-box-orient: vertical;
       overflow: hidden;
+    }
+
+    .modal-sticky-header,
+    .modal-sticky-footer {
+      background-color: #0f1424;
+    }
+
+    /* =====================================================================
+       THÈME CLAIR (Système / Manuel) — Contraste WCAG AA garanti
+       ===================================================================== */
+    html.light {
+      color-scheme: light;
+    }
+    html.light body {
+      background-color: #f1f5f9;
+      background-image:
+        radial-gradient(at 10% 10%, rgba(124, 58, 237, 0.10) 0px, transparent 48%),
+        radial-gradient(at 90% 15%, rgba(6, 182, 212, 0.10) 0px, transparent 48%),
+        radial-gradient(at 50% 95%, rgba(16, 185, 129, 0.08) 0px, transparent 52%);
+      color: #0f172a;
+    }
+    html.light select option {
+      background-color: #ffffff;
+      color: #0f172a;
+    }
+    html.light .glass-panel {
+      background: rgba(255, 255, 255, 0.90);
+      border-color: rgba(15, 23, 42, 0.10);
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
+    }
+    html.light .glass-card {
+      background: linear-gradient(165deg, #ffffff 0%, #f8fafc 100%);
+      border-color: rgba(15, 23, 42, 0.10);
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
+    }
+    html.light .modal-sticky-header,
+    html.light .modal-sticky-footer {
+      background-color: #ffffff;
+    }
+    html.light .text-white {
+      color: #0f172a;
+    }
+    html.light .bg-gradient-to-r,
+    html.light .bg-gradient-to-br,
+    html.light .bg-gradient-to-tr,
+    html.light .bg-violet-600,
+    html.light .card-category,
+    html.light .keep-white-text {
+      color: #ffffff !important;
+    }
+    html.light .bg-gradient-to-r *,
+    html.light .bg-gradient-to-br *,
+    html.light .bg-gradient-to-tr * {
+      color: inherit;
+    }
+    html.light header h1 {
+      background: none !important;
+      background-image: none !important;
+      -webkit-background-clip: border-box !important;
+      background-clip: border-box !important;
+      -webkit-text-fill-color: #1e1b4b !important;
+      color: #1e1b4b !important;
+    }
+    html.light .text-slate-200 { color: #1e293b; }
+    html.light .text-slate-300 { color: #334155; }
+    html.light .text-slate-400 { color: #475569; }
+    html.light .text-slate-500 { color: #64748b; }
+    html.light .text-violet-300,
+    html.light .text-violet-200 { color: #6d28d9; }
+    html.light .text-cyan-300,
+    html.light .text-cyan-300\/90,
+    html.light .text-cyan-200 { color: #0e7490; }
+    html.light .text-emerald-300,
+    html.light .text-emerald-300\/90,
+    html.light .text-emerald-200 { color: #047857; }
+    html.light .text-amber-300,
+    html.light .text-amber-300\/90,
+    html.light .text-amber-200 { color: #b45309; }
+    html.light .text-rose-300,
+    html.light .text-rose-200 { color: #be123c; }
+    html.light .text-indigo-200 { color: #4338ca; }
+    html.light .bg-slate-900\/80,
+    html.light .bg-slate-900\/90,
+    html.light .bg-slate-900\/70,
+    html.light .bg-slate-900 {
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+    html.light .bg-slate-950\/90,
+    html.light .bg-slate-950\/80,
+    html.light .bg-slate-950\/75,
+    html.light .bg-slate-950\/70,
+    html.light .bg-slate-950\/60,
+    html.light .bg-slate-950\/40 {
+      background-color: #f8fafc;
+    }
+    html.light .bg-white\/5,
+    html.light .bg-white\/10 {
+      background-color: rgba(15, 23, 42, 0.05);
+    }
+    html.light .border-white\/10,
+    html.light .border-white\/15 {
+      border-color: rgba(15, 23, 42, 0.12);
+    }
+    html.light .bg-slate-800 {
+      background-color: #e2e8f0;
+    }
+    html.light .nav-item.is-active {
+      background: rgba(124, 58, 237, 0.14);
+      border-color: rgba(124, 58, 237, 0.35);
+    }
+    html.light .nav-item.is-active span {
+      color: #5b21b6;
+    }
+    html.light #gameModal > div::before,
+    html.light #settingsModal > div::before,
+    html.light #randomizerModal > div::before,
+    html.light #analyticsModal > div::before,
+    html.light #categoriesModal > div::before,
+    html.light #filtersModal > div::before,
+    html.light #updateModal > div::before {
+      background: rgba(15, 23, 42, 0.20);
+    }
+    html.light #toastContainer > div {
+      background-color: rgba(255, 255, 255, 0.98) !important;
+      color: #0f172a !important;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.16);
+    }
+    html.light .card-cover .bg-black\/70,
+    html.light .card-cover .bg-black\/65 {
+      color: #f8fafc !important;
+    }
+    html.light .card-cover .text-amber-300 {
+      color: #fde68a !important;
+    }
+    html.light #detailModalContent h2 {
+      color: #ffffff !important;
     }
 
     /* =====================================================================
@@ -146,9 +264,21 @@
         padding-bottom: calc(84px + env(safe-area-inset-bottom));
       }
 
-      /* En-tête compact sur 2 lignes */
+      /* En-tête compact sur 2 lignes + masquage barre de recherche au scroll */
       header.app-header {
         padding-top: env(safe-area-inset-top);
+      }
+      header.app-header #headerSearchWrap {
+        transition: max-height 0.22s ease, opacity 0.2s ease, margin 0.22s ease;
+        max-height: 54px;
+        opacity: 1;
+        overflow: hidden;
+      }
+      header.app-header.is-scrolled #headerSearchWrap {
+        max-height: 0;
+        opacity: 0;
+        margin-top: 0 !important;
+        pointer-events: none;
       }
 
       /* Contenu principal plus aéré mais compact */
@@ -205,26 +335,21 @@
         min-height: 36px;
       }
       .filters-panel #statusPills {
-        display: grid !important;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 6px;
-        width: 100%;
-        overflow: visible !important;
-      }
-      .filters-panel #statusPills button {
-        width: 100%;
-        min-height: 40px;
+        display: none !important;
       }
       .filters-panel .filters-bottom-row {
-        flex-direction: column;
-        align-items: stretch !important;
+        flex-direction: row;
+        align-items: center !important;
+        padding-top: 8px !important;
       }
       .filters-panel .filters-bottom-row > div:last-child {
         margin-left: 0 !important;
         width: 100%;
       }
       .filters-panel #sortSelect {
-        flex: 1;
+        flex: 1 1 0%;
+        min-width: 0;
+        width: 0;
         min-height: 38px;
       }
 
@@ -286,16 +411,31 @@
       #settingsModal,
       #randomizerModal,
       #analyticsModal,
-      #categoriesModal {
+      #categoriesModal,
+      #filtersModal,
+      #updateModal {
         align-items: flex-end !important;
         padding: 0 !important;
       }
-      #gameModal > div,
+      #gameModal > div {
+        width: 100% !important;
+        max-width: 100% !important;
+        max-height: 94vh !important;
+        overflow: hidden !important;
+        border-radius: 26px 26px 0 0 !important;
+        border-bottom: none !important;
+        animation: sheetUp 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      #gameModal .modal-sticky-footer {
+        padding-bottom: calc(12px + env(safe-area-inset-bottom)) !important;
+      }
       #detailModal > div,
       #settingsModal > div,
       #randomizerModal > div,
       #analyticsModal > div,
-      #categoriesModal > div {
+      #categoriesModal > div,
+      #filtersModal > div,
+      #updateModal > div {
         width: 100% !important;
         max-width: 100% !important;
         max-height: 94vh !important;
@@ -309,7 +449,9 @@
       #settingsModal > div::before,
       #randomizerModal > div::before,
       #analyticsModal > div::before,
-      #categoriesModal > div::before {
+      #categoriesModal > div::before,
+      #filtersModal > div::before,
+      #updateModal > div::before {
         content: '';
         display: block;
         width: 42px;
@@ -317,8 +459,9 @@
         border-radius: 9999px;
         background: rgba(255, 255, 255, 0.22);
         margin: 8px auto 0 auto;
+        flex-shrink: 0;
       }
-      #gameForm {
+      #gameFormBody {
         padding: 16px !important;
       }
       #gameForm input,
@@ -330,13 +473,15 @@
         font-size: 16px !important;
       }
 
-      /* Notifications pleine largeur au-dessus de la barre de navigation */
+      /* Notifications ancrées en haut sur mobile pour ne jamais masquer modales, candidats ni clavier */
       #toastContainer {
         left: 12px !important;
         right: 12px !important;
         width: auto !important;
         max-width: none !important;
-        bottom: calc(88px + env(safe-area-inset-bottom)) !important;
+        top: calc(12px + env(safe-area-inset-top)) !important;
+        bottom: auto !important;
+        z-index: 60 !important;
       }
 
       /* Barre de navigation inférieure */
@@ -365,27 +510,27 @@
 <body class="min-h-screen flex flex-col selection:bg-violet-500 selection:text-white pb-24 lg:pb-10">
 
   <!-- TOP NAVIGATION BAR -->
-  <header class="app-header sticky top-0 z-30 glass-panel border-b border-white/10">
-    <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2.5 sm:py-0 sm:h-20 flex flex-wrap sm:flex-nowrap items-center justify-between gap-x-3 gap-y-2.5 sm:gap-4">
-      <div class="flex items-center gap-2.5 sm:gap-3.5 order-1 min-w-0">
-        <div class="w-9 h-9 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl bg-gradient-to-br from-violet-600 via-indigo-600 to-cyan-500 flex items-center justify-center shadow-lg shadow-violet-500/30 ring-1 ring-white/20 shrink-0">
-          <i data-lucide="gamepad-2" class="w-5 h-5 sm:w-6 sm:h-6 text-white"></i>
+  <header id="appHeader" class="app-header sticky top-0 z-30 glass-panel border-b border-white/10">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2 sm:py-0 sm:h-20 flex flex-wrap sm:flex-nowrap items-center justify-between gap-x-2 gap-y-2 sm:gap-4">
+      <div class="flex items-center gap-2 sm:gap-3.5 order-1 sm:order-none min-w-0 flex-1 sm:flex-none">
+        <div class="w-8 h-8 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl bg-gradient-to-br from-violet-600 via-indigo-600 to-cyan-500 flex items-center justify-center shadow-lg shadow-violet-500/30 ring-1 ring-white/20 shrink-0">
+          <i data-lucide="gamepad-2" class="w-4 h-4 sm:w-6 sm:h-6 text-white shrink-0"></i>
         </div>
-        <div>
-          <div class="flex items-center gap-2">
-            <h1 class="font-display font-extrabold text-xl sm:text-2xl tracking-tight bg-gradient-to-r from-white via-slate-100 to-violet-300 bg-clip-text text-transparent">
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5 sm:gap-2">
+            <h1 class="font-display font-extrabold text-lg sm:text-2xl tracking-tight bg-gradient-to-r from-white via-slate-100 to-violet-300 bg-clip-text text-transparent truncate">
               GameCheck
             </h1>
-            <span id="appVersionBadge" class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-violet-500/20 text-violet-300 border border-violet-500/35">
-              v4.2
+            <span id="appVersionBadge" class="inline-flex items-center px-1.5 sm:px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-bold bg-violet-500/20 text-violet-300 border border-violet-500/35 shrink-0">
+              v5.0
             </span>
           </div>
-          <p class="text-xs text-slate-400 hidden sm:block">Collection & Avancement Gaming synchronisé avec Google Sheets</p>
+          <p class="text-xs text-slate-400 hidden lg:block">Collection & Avancement Gaming synchronisé avec Google Sheets</p>
         </div>
       </div>
 
-      <!-- Barre de recherche centrale (pleine largeur sur smartphone) -->
-      <div class="order-3 w-full sm:order-none sm:w-auto sm:flex-1 sm:max-w-md sm:mx-2">
+      <!-- Barre de recherche centrale (pleine largeur sur smartphone, repliable au scroll) -->
+      <div id="headerSearchWrap" class="order-3 w-full sm:order-none sm:w-auto sm:flex-1 sm:max-w-md sm:mx-2">
         <div class="relative">
           <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
           <input
@@ -393,11 +538,12 @@
             type="text"
             oninput="handleSearch(this.value)"
             placeholder="Rechercher un jeu, console, note..."
-            class="w-full pl-10 pr-9 py-2.5 rounded-xl bg-slate-900/80 border border-white/10 text-[15px] sm:text-sm text-white placeholder-slate-400 focus:outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-500/25 transition"
+            class="w-full pl-10 pr-9 py-2 sm:py-2.5 rounded-xl bg-slate-900/80 border border-white/10 text-[15px] sm:text-sm text-white placeholder-slate-400 focus:outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-500/25 transition"
           />
           <button
             id="clearSearchBtn"
             onclick="clearSearch()"
+            aria-label="Effacer la recherche"
             class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white p-1"
             title="Effacer la recherche"
           >
@@ -406,64 +552,70 @@
         </div>
       </div>
 
-      <!-- Actions rapides -->
-      <div class="flex items-center gap-2 sm:gap-2.5 order-2 sm:order-none shrink-0">
+      <!-- Actions rapides (compactes sur 1 ligne mobile) -->
+      <div class="flex items-center gap-1.5 sm:gap-2.5 order-2 sm:order-none shrink-0">
         <div class="hidden sm:flex items-center bg-slate-900/90 p-1 rounded-xl border border-white/10">
           <button
             id="viewGridBtn"
             onclick="setViewMode('grid')"
+            aria-label="Affichage en grille"
             class="p-2 rounded-lg text-xs font-medium transition bg-violet-600 text-white shadow"
             title="Affichage en grille"
           >
-            <i data-lucide="layout-grid" class="w-4 h-4"></i>
+            <i data-lucide="layout-grid" class="w-4 h-4 shrink-0"></i>
           </button>
           <button
             id="viewListBtn"
             onclick="setViewMode('list')"
+            aria-label="Affichage en liste"
             class="p-2 rounded-lg text-xs font-medium text-slate-400 hover:text-white transition"
             title="Affichage en liste compacte"
           >
-            <i data-lucide="list" class="w-4 h-4"></i>
+            <i data-lucide="list" class="w-4 h-4 shrink-0"></i>
           </button>
         </div>
 
         <button
           id="randomizerBtn"
           onclick="openRandomizerModal()"
-          class="inline-flex items-center justify-center gap-1.5 min-w-[40px] h-11 sm:h-auto px-2.5 sm:px-3 py-2.5 rounded-xl text-xs font-semibold bg-amber-500/15 hover:bg-amber-500/25 text-amber-200 border border-amber-500/30 active:scale-95 transition"
+          aria-label="Roulette : choisir un jeu au hasard"
+          class="inline-flex items-center justify-center gap-1.5 min-w-[40px] h-10 sm:h-auto px-2 sm:px-3 py-1.5 sm:py-2.5 rounded-xl text-xs font-semibold bg-amber-500/15 hover:bg-amber-500/25 text-amber-200 border border-amber-500/30 active:scale-95 transition shrink-0"
           title="Roulette : Quel jeu lancer ? (Raccourci : R)"
         >
-          <i data-lucide="dices" class="w-4 h-4 text-amber-400"></i>
+          <i data-lucide="dices" class="w-4 h-4 text-amber-400 shrink-0"></i>
           <span class="hidden lg:inline">Quoi jouer ?</span>
         </button>
 
         <button
           id="analyticsBtn"
           onclick="openAnalyticsModal()"
-          class="inline-flex items-center justify-center gap-1.5 min-w-[40px] h-11 sm:h-auto px-2.5 sm:px-3 py-2.5 rounded-xl text-xs font-semibold bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-200 border border-emerald-500/30 active:scale-95 transition"
+          aria-label="Statistiques et progression"
+          class="inline-flex items-center justify-center gap-1.5 min-w-[40px] h-10 sm:h-auto px-2 sm:px-3 py-1.5 sm:py-2.5 rounded-xl text-xs font-semibold bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-200 border border-emerald-500/30 active:scale-95 transition shrink-0"
           title="Statistiques & Progression détaillée"
         >
-          <i data-lucide="bar-chart-3" class="w-4 h-4 text-emerald-400"></i>
+          <i data-lucide="bar-chart-3" class="w-4 h-4 text-emerald-400 shrink-0"></i>
           <span class="hidden lg:inline">Stats</span>
         </button>
 
         <button
           id="settingsSyncBtn"
           onclick="openSettingsModal()"
-          class="inline-flex items-center justify-center gap-2 min-w-[44px] h-11 sm:h-auto px-3 py-2.5 rounded-xl text-xs font-semibold bg-slate-900/90 hover:bg-slate-800 text-slate-200 border border-white/10 active:scale-95 transition"
+          aria-label="Paramètres et synchronisation Google Sheets"
+          class="inline-flex items-center justify-center gap-1.5 sm:gap-2 min-w-[44px] h-10 sm:h-auto px-2 sm:px-3 py-1.5 sm:py-2.5 rounded-xl text-xs font-semibold bg-slate-900/90 hover:bg-slate-800 text-slate-200 border border-white/10 active:scale-95 transition shrink-0"
           title="Paramètres & Synchronisation Google Sheet"
         >
-          <span id="syncStatusDot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
-          <i id="syncStatusIcon" data-lucide="settings" class="w-5 h-5 sm:w-4 sm:h-4 text-cyan-400"></i>
-          <span class="hidden md:inline">Paramètres</span>
+          <span id="syncStatusDot" class="w-2 h-2 rounded-full bg-slate-400 shrink-0"></span>
+          <i id="syncStatusIcon" data-lucide="settings" class="w-4 h-4 text-cyan-400 shrink-0"></i>
+          <span class="hidden lg:inline">Paramètres</span>
         </button>
 
         <button
           onclick="openGameModal()"
-          class="hidden sm:inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-gradient-to-r from-violet-600 to-cyan-600 hover:from-violet-500 hover:to-cyan-500 text-white shadow-lg shadow-violet-600/25 active:scale-95 transition"
+          aria-label="Ajouter un jeu"
+          class="hidden sm:inline-flex items-center gap-2 px-3 lg:px-4 py-2.5 rounded-xl text-sm font-semibold bg-gradient-to-r from-violet-600 to-cyan-600 hover:from-violet-500 hover:to-cyan-500 text-white shadow-lg shadow-violet-600/25 active:scale-95 transition shrink-0"
         >
-          <i data-lucide="plus" class="w-4 h-4"></i>
-          <span class="hidden sm:inline">Ajouter un jeu</span>
+          <i data-lucide="plus" class="w-4 h-4 shrink-0"></i>
+          <span class="hidden lg:inline">Ajouter un jeu</span>
         </button>
       </div>
     </div>
@@ -473,26 +625,26 @@
   <main class="app-main flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-6 space-y-6">
 
     <!-- 1. CARTES STATISTIQUES -->
-    <section class="stats-grid grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-5">
+    <section id="statsSection" class="stats-grid grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-5">
       <div onclick="setStatusFilter('ALL')" class="glass-panel rounded-2xl p-4 sm:p-5 flex items-center justify-between cursor-pointer hover:border-violet-500/40 transition">
         <div>
           <p class="text-xs font-medium text-slate-400 uppercase tracking-wider"><span class="sm:hidden">Total</span><span class="hidden sm:inline">Collection Totale</span></p>
           <p id="statTotal" class="font-display text-2xl sm:text-3xl font-extrabold text-white mt-1">0</p>
           <p id="statCompletionRate" class="text-[11px] text-slate-400 mt-1">0% complété</p>
         </div>
-        <div class="w-11 h-11 rounded-2xl bg-violet-500/15 border border-violet-500/30 flex items-center justify-center text-violet-400">
-          <i data-lucide="library" class="w-5 h-5"></i>
+        <div class="w-11 h-11 rounded-2xl bg-violet-500/15 border border-violet-500/30 flex items-center justify-center text-violet-400 shrink-0">
+          <i data-lucide="library" class="w-5 h-5 shrink-0"></i>
         </div>
       </div>
 
       <div onclick="setStatusFilter('À faire')" class="glass-panel rounded-2xl p-4 sm:p-5 flex items-center justify-between cursor-pointer hover:border-amber-500/40 transition">
         <div>
-          <p class="text-xs font-medium text-amber-300/90 uppercase tracking-wider"><span class="sm:hidden">À faire</span><span class="hidden sm:inline">À faire (Backlog)</span></p>
+          <p class="text-xs font-medium text-amber-300/90 uppercase tracking-wider">À faire</p>
           <p id="statTodo" class="font-display text-2xl sm:text-3xl font-extrabold text-amber-400 mt-1">0</p>
           <p class="text-[11px] text-slate-400 mt-1">En attente</p>
         </div>
-        <div class="w-11 h-11 rounded-2xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400">
-          <i data-lucide="bookmark" class="w-5 h-5"></i>
+        <div class="w-11 h-11 rounded-2xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400 shrink-0">
+          <i data-lucide="bookmark" class="w-5 h-5 shrink-0"></i>
         </div>
       </div>
 
@@ -502,8 +654,8 @@
           <p id="statPlaying" class="font-display text-2xl sm:text-3xl font-extrabold text-cyan-400 mt-1">0</p>
           <p class="text-[11px] text-slate-400 mt-1"><span class="sm:hidden">Actifs</span><span class="hidden sm:inline">Sessions actives</span></p>
         </div>
-        <div class="w-11 h-11 rounded-2xl bg-cyan-500/15 border border-cyan-500/30 flex items-center justify-center text-cyan-400">
-          <i data-lucide="flame" class="w-5 h-5"></i>
+        <div class="w-11 h-11 rounded-2xl bg-cyan-500/15 border border-cyan-500/30 flex items-center justify-center text-cyan-400 shrink-0">
+          <i data-lucide="flame" class="w-5 h-5 shrink-0"></i>
         </div>
       </div>
 
@@ -513,18 +665,18 @@
           <p id="statDone" class="font-display text-2xl sm:text-3xl font-extrabold text-emerald-400 mt-1">0</p>
           <p class="text-[11px] text-slate-400 mt-1"><span class="sm:hidden">Cochés</span><span class="hidden sm:inline">Jeux cochés</span></p>
         </div>
-        <div class="w-11 h-11 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
-          <i data-lucide="trophy" class="w-5 h-5"></i>
+        <div class="w-11 h-11 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shrink-0">
+          <i data-lucide="trophy" class="w-5 h-5 shrink-0"></i>
         </div>
       </div>
     </section>
 
     <!-- 2. FILTRES PAR CATÉGORIE & PAR STATUT -->
-    <section class="filters-panel glass-panel rounded-2xl p-3.5 sm:p-4 space-y-3.5">
+    <section id="filtersSection" class="filters-panel glass-panel rounded-2xl p-3.5 sm:p-4 space-y-3.5">
       <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" id="categoryTabs"></div>
 
-      <div class="filters-bottom-row flex flex-wrap items-center justify-between gap-2.5 sm:gap-3 pt-2 border-t border-white/10">
-        <div class="grid grid-cols-2 sm:flex sm:items-center gap-1.5 w-full sm:w-auto" id="statusPills">
+      <div class="filters-bottom-row flex flex-wrap items-center justify-between gap-2 sm:gap-3 pt-2 border-t border-white/10">
+        <div class="hidden sm:flex sm:items-center gap-1.5 w-full sm:w-auto" id="statusPills">
           <button onclick="setStatusFilter('ALL')" data-status="ALL" class="status-pill shrink-0 px-3 py-2 sm:py-1.5 rounded-xl text-xs font-semibold bg-white/10 text-white border border-white/15 transition flex items-center justify-between sm:justify-start gap-2">
             <span>Tous les statuts</span>
             <span id="statusCountAll" class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-white/15 text-slate-200 leading-none">0</span>
@@ -552,35 +704,50 @@
           </button>
         </div>
 
-        <div class="flex items-center gap-2.5 ml-auto">
+        <div class="flex items-center gap-1.5 sm:gap-2.5 ml-auto w-full sm:w-auto min-w-0">
           <button
             id="mobileViewToggle"
             onclick="setViewMode(state.viewMode === 'grid' ? 'list' : 'grid')"
-            class="sm:hidden inline-flex items-center justify-center gap-1.5 h-[38px] px-3 rounded-xl text-xs font-semibold bg-slate-900/90 text-slate-200 border border-white/10 active:scale-95 transition shrink-0"
+            aria-label="Basculer l'affichage grille ou liste"
+            class="sm:hidden inline-flex items-center justify-center gap-1.5 h-[40px] px-2.5 rounded-xl text-xs font-semibold bg-slate-900/90 text-slate-200 border border-white/10 active:scale-95 transition shrink-0"
             title="Changer l'affichage"
           >
-            <i data-lucide="list" class="w-4 h-4 text-emerald-400"></i>
+            <i data-lucide="list" class="w-4 h-4 text-emerald-400 shrink-0"></i>
             <span>Liste</span>
           </button>
           <select
             id="sortSelect"
+            aria-label="Trier les jeux"
             onchange="handleSortChange(this.value)"
-            class="bg-slate-900/90 border border-white/10 rounded-xl px-3 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-violet-500"
+            class="min-w-0 w-0 flex-1 sm:w-auto sm:flex-none h-[40px] sm:h-auto bg-slate-900/90 border border-white/10 rounded-xl px-2.5 sm:px-3 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-violet-500"
           >
-            <option value="recent">Tri : Ajout récent</option>
-            <option value="alpha">Tri : Ordre A → Z</option>
-            <option value="year_desc">Tri : Année (Récent → Ancien)</option>
-            <option value="year_asc">Tri : Année (Ancien → Récent)</option>
-            <option value="rating">Tri : Meilleure note</option>
+            <option value="recent">Tri : Récent</option>
+            <option value="alpha">Tri : A → Z</option>
+            <option value="year_desc">Tri : Année ↓</option>
+            <option value="year_asc">Tri : Année ↑</option>
+            <option value="rating">Tri : Note ↓</option>
           </select>
+
+          <button
+            id="openFiltersBtn"
+            onclick="openFiltersModal()"
+            aria-label="Filtres avancés"
+            class="relative inline-flex items-center justify-center gap-1.5 min-w-[40px] h-[40px] sm:h-auto px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-900/90 hover:bg-slate-800 text-slate-300 border border-white/10 active:scale-95 transition shrink-0"
+            title="Filtres avancés (plateforme, décennie, note, fiches incomplètes)"
+          >
+            <i data-lucide="sliders-horizontal" class="w-4 h-4 text-cyan-400 shrink-0"></i>
+            <span class="hidden md:inline">Filtres</span>
+            <span id="activeFiltersBadge" class="hidden absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full text-[10px] font-extrabold bg-violet-600 text-white keep-white-text flex items-center justify-center shadow">0</span>
+          </button>
 
           <button
             id="batchModeToggle"
             onclick="toggleBatchMode()"
-            class="inline-flex items-center justify-center gap-1.5 h-[38px] sm:h-auto px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-900/90 hover:bg-slate-800 text-slate-300 border border-white/10 active:scale-95 transition shrink-0"
+            aria-label="Activer la sélection multiple"
+            class="inline-flex items-center justify-center gap-1.5 min-w-[40px] h-[40px] sm:h-auto px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-900/90 hover:bg-slate-800 text-slate-300 border border-white/10 active:scale-95 transition shrink-0"
             title="Sélection multiple (actions par lot)"
           >
-            <i data-lucide="list-checks" class="w-4 h-4 text-violet-400"></i>
+            <i data-lucide="list-checks" class="w-4 h-4 text-violet-400 shrink-0"></i>
             <span class="hidden md:inline">Sélection</span>
           </button>
 
@@ -591,32 +758,26 @@
             class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium bg-emerald-500/10 text-emerald-300 border border-emerald-500/25 hover:bg-emerald-500/20 transition"
             title="Ouvrir la base Google Sheets associée"
           >
-            <i data-lucide="table" class="w-3.5 h-3.5"></i>
+            <i data-lucide="table" class="w-3.5 h-3.5 shrink-0"></i>
             <span>Sheet</span>
           </a>
         </div>
       </div>
-
-      <!-- BARRE D'ACTIONS PAR LOT (MODE SÉLECTION MULTIPLE) -->
-      <div id="batchActionBar" class="hidden pt-2.5 border-t border-violet-500/30 flex flex-wrap items-center justify-between gap-2">
-        <div class="flex items-center gap-2">
-          <span id="batchCountBadge" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-violet-600/30 text-violet-200 border border-violet-400/40">0 sélectionné</span>
-          <button type="button" onclick="selectAllVisibleGames()" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white/10 hover:bg-white/15 text-slate-200 transition">Tout cocher</button>
-          <button type="button" onclick="clearBatchSelection()" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-white transition">Effacer</button>
-        </div>
-        <div class="flex flex-wrap items-center gap-1.5">
-          <select id="batchStatusSelect" class="bg-slate-900 border border-white/15 rounded-lg px-2 py-1.5 text-xs text-slate-200">
-            <option value="À faire">⏳ À faire</option>
-            <option value="En cours">🔥 En cours</option>
-            <option value="Terminé">✅ Terminé</option>
-          </select>
-          <button type="button" onclick="runBatchAction('status')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-200 border border-cyan-500/35 transition">Appliquer statut</button>
-          <select id="batchCategorySelect" class="bg-slate-900 border border-white/15 rounded-lg px-2 py-1.5 text-xs text-slate-200 max-w-[140px]"></select>
-          <button type="button" onclick="runBatchAction('category')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-violet-500/20 hover:bg-violet-500/30 text-violet-200 border border-violet-500/35 transition">Déplacer</button>
-          <button type="button" onclick="runBatchAction('delete')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-rose-500/20 hover:bg-rose-500/30 text-rose-200 border border-rose-500/35 transition">Supprimer</button>
-        </div>
-      </div>
     </section>
+
+    <!-- CHIPS DES FILTRES AVANCÉS ACTIFS (EFFAÇABLES EN 1 TAP) -->
+    <div id="activeFilterChips" class="hidden flex flex-wrap items-center gap-1.5"></div>
+
+    <!-- COMPTEUR DE RÉSULTATS DE RECHERCHE / FILTRES -->
+    <div id="searchResultsBar" class="hidden flex items-center justify-between gap-2 px-3.5 py-2 rounded-2xl bg-violet-500/10 border border-violet-500/25 text-xs">
+      <div class="flex items-center gap-2 min-w-0">
+        <i data-lucide="filter" class="w-3.5 h-3.5 text-violet-300 shrink-0"></i>
+        <span id="searchResultsCountText" class="text-slate-200 font-semibold truncate">0 résultat</span>
+      </div>
+      <button type="button" onclick="resetAllFilters()" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white/10 hover:bg-white/20 text-white shrink-0 transition">
+        Réinitialiser
+      </button>
+    </div>
 
     <!-- 3. SQUELETTE DE CHARGEMENT -->
     <section id="loadingSection" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
@@ -658,30 +819,82 @@
       </div>
     </section>
 
-    <!-- 4. ÉTAT VIDE -->
-    <section id="emptyState" class="hidden glass-panel rounded-3xl p-8 sm:p-12 text-center max-w-2xl mx-auto my-6">
-      <div class="w-16 h-16 rounded-2xl bg-violet-500/15 border border-violet-500/30 flex items-center justify-center mx-auto mb-5 text-violet-400">
-        <i data-lucide="joystick" class="w-8 h-8"></i>
+    <!-- 4. ÉTATS VIDES CONTEXTUALISÉS (ONBOARDING BIENVENUE VS FILTRE SANS RÉSULTAT) -->
+    <section id="emptyState" class="hidden max-w-2xl mx-auto my-4 sm:my-8">
+      <!-- 4a. Carte de bienvenue (0 jeu dans la collection) -->
+      <div id="welcomeEmptyCard" class="glass-panel rounded-3xl p-6 sm:p-10 text-center space-y-5 border border-violet-500/25">
+        <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-violet-600/30 to-cyan-500/20 border border-violet-500/35 flex items-center justify-center mx-auto text-violet-300 shadow-lg shadow-violet-600/15">
+          <i data-lucide="gamepad-2" class="w-8 h-8 shrink-0"></i>
+        </div>
+        <div class="space-y-2">
+          <h2 class="font-display text-xl sm:text-2xl font-extrabold text-white">Bienvenue sur GameCheck</h2>
+          <p class="text-xs sm:text-sm text-slate-300 max-w-md mx-auto leading-relaxed">
+            Suivez votre backlog gaming, notez vos jeux terminés et retrouvez automatiquement jaquettes, années et plateformes.
+          </p>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1 text-left">
+          <button
+            type="button"
+            onclick="openGameModal()"
+            class="p-4 rounded-2xl bg-gradient-to-br from-violet-600 to-cyan-600 hover:from-violet-500 hover:to-cyan-500 text-white shadow-lg shadow-violet-600/25 transition flex items-start gap-3 active:scale-[0.98]"
+          >
+            <div class="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center shrink-0">
+              <i data-lucide="plus" class="w-5 h-5 shrink-0"></i>
+            </div>
+            <div class="min-w-0 text-left">
+              <p class="font-display font-bold text-sm">Commencer en local</p>
+              <p class="text-[11px] text-white/85 mt-0.5 leading-snug">Ajoutez votre premier jeu — stockage hors-ligne immédiat sans compte.</p>
+            </div>
+          </button>
+          <button
+            type="button"
+            onclick="openSettingsModal()"
+            class="p-4 rounded-2xl bg-slate-900/90 hover:bg-slate-800/90 text-white border border-cyan-500/35 transition flex items-start gap-3 active:scale-[0.98]"
+          >
+            <div class="w-10 h-10 rounded-xl bg-cyan-500/15 border border-cyan-500/30 flex items-center justify-center text-cyan-300 shrink-0">
+              <i data-lucide="cloud" class="w-5 h-5 shrink-0"></i>
+            </div>
+            <div class="min-w-0 text-left">
+              <p class="font-display font-bold text-sm text-cyan-200">Connecter Google Sheets</p>
+              <p class="text-[11px] text-slate-400 mt-0.5 leading-snug">Importez votre collection existante et synchronisez entre Web et mobile.</p>
+            </div>
+          </button>
+        </div>
+        <p class="text-[11px] text-slate-400 flex items-center justify-center gap-1.5">
+          <i data-lucide="shield-check" class="w-3.5 h-3.5 text-emerald-400 shrink-0"></i>
+          <span>Fonctionne 100 % hors-ligne • Sauvegarde locale automatique</span>
+        </p>
       </div>
-      <h2 class="font-display text-xl sm:text-2xl font-bold text-white">Aucun jeu dans cette vue</h2>
-      <p class="text-sm text-slate-400 mt-2 max-w-md mx-auto">
-        Votre liste est vide pour le moment. Cliquez sur « Ajouter un jeu » pour rechercher et enrichir automatiquement votre premier titre.
-      </p>
-      <div class="flex flex-wrap items-center justify-center gap-3 mt-6">
-        <button
-          onclick="openGameModal()"
-          class="inline-flex items-center gap-2 px-5 py-3 rounded-xl text-sm font-semibold bg-gradient-to-r from-violet-600 to-cyan-600 hover:from-violet-500 hover:to-cyan-500 text-white shadow-lg shadow-violet-600/25 transition"
-        >
-          <i data-lucide="plus" class="w-4 h-4"></i>
-          <span>Ajouter un jeu</span>
-        </button>
-        <button
-          onclick="openSettingsModal()"
-          class="inline-flex items-center gap-2 px-5 py-3 rounded-xl text-sm font-semibold bg-slate-900/90 hover:bg-slate-800 text-cyan-300 border border-cyan-500/30 transition"
-        >
-          <i data-lucide="settings" class="w-4 h-4"></i>
-          <span>Paramètres & Synchro</span>
-        </button>
+
+      <!-- 4b. État vide contextuel (collection non vide mais filtres/recherche sans résultat) -->
+      <div id="filteredEmptyCard" class="hidden glass-panel rounded-3xl p-7 sm:p-10 text-center space-y-4">
+        <div class="w-14 h-14 rounded-2xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center mx-auto text-amber-400">
+          <i data-lucide="search-x" class="w-7 h-7 shrink-0"></i>
+        </div>
+        <div>
+          <h2 class="font-display text-lg sm:text-xl font-bold text-white">Aucun jeu ne correspond à vos filtres</h2>
+          <p id="filteredEmptyHint" class="text-xs sm:text-sm text-slate-400 mt-1.5 max-w-md mx-auto">
+            Essayez de modifier votre recherche ou de réinitialiser les filtres actifs.
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center justify-center gap-2.5 pt-1">
+          <button
+            type="button"
+            onclick="resetAllFilters()"
+            class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-gradient-to-r from-violet-600 to-cyan-600 text-white shadow-lg shadow-violet-600/25 transition"
+          >
+            <i data-lucide="rotate-ccw" class="w-4 h-4 shrink-0"></i>
+            <span>Réinitialiser les filtres</span>
+          </button>
+          <button
+            type="button"
+            onclick="openGameModal()"
+            class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-slate-900/90 hover:bg-slate-800 text-slate-200 border border-white/15 transition"
+          >
+            <i data-lucide="plus" class="w-4 h-4 shrink-0"></i>
+            <span>Ajouter ce jeu</span>
+          </button>
+        </div>
       </div>
     </section>
 
@@ -690,15 +903,17 @@
 
   </main>
 
-  <!-- BARRE DE NAVIGATION MOBILE FIXE EN BAS (zone du pouce) -->
-  <nav class="bottom-nav sm:hidden fixed bottom-0 inset-x-0 z-30 glass-panel border-t border-white/10 px-2 pt-2 pb-2 grid grid-cols-5 items-end">
-    <button onclick="setStatusFilter('ALL')" data-nav-status="ALL" class="nav-item flex flex-col items-center justify-center gap-1 h-14 mx-1 rounded-2xl text-[11px] text-slate-400 active:scale-95 transition">
-      <i data-lucide="layers" class="w-5 h-5 text-violet-400"></i>
-      <span>Tous</span>
+  <!-- BARRE DE NAVIGATION MOBILE FIXE EN BAS (zone du pouce, avec compteurs intégrés) -->
+  <nav id="mobileBottomNav" class="bottom-nav sm:hidden fixed bottom-0 inset-x-0 z-30 glass-panel border-t border-white/10 px-2 pt-2 pb-2 grid grid-cols-5 items-end">
+    <button onclick="setStatusFilter('ALL')" data-nav-status="ALL" aria-label="Afficher tous les jeux" class="nav-item relative flex flex-col items-center justify-center gap-0.5 h-14 mx-0.5 rounded-2xl text-[10px] text-slate-400 active:scale-95 transition">
+      <span id="navCountAll" class="absolute top-1 right-1 px-1 rounded-full text-[9px] font-bold bg-white/15 text-slate-200 leading-tight">0</span>
+      <i data-lucide="layers" class="w-5 h-5 text-violet-400 shrink-0"></i>
+      <span class="whitespace-nowrap">Tous</span>
     </button>
-    <button onclick="setStatusFilter('À faire')" data-nav-status="À faire" class="nav-item flex flex-col items-center justify-center gap-1 h-14 mx-1 rounded-2xl text-[11px] text-slate-400 active:scale-95 transition">
-      <i data-lucide="bookmark" class="w-5 h-5 text-amber-400"></i>
-      <span>À faire</span>
+    <button onclick="setStatusFilter('À faire')" data-nav-status="À faire" aria-label="Afficher les jeux à faire" class="nav-item relative flex flex-col items-center justify-center gap-0.5 h-14 mx-0.5 rounded-2xl text-[10px] text-slate-400 active:scale-95 transition">
+      <span id="navCountTodo" class="absolute top-1 right-1 px-1 rounded-full text-[9px] font-bold bg-amber-500/20 text-amber-300 leading-tight">0</span>
+      <i data-lucide="bookmark" class="w-5 h-5 text-amber-400 shrink-0"></i>
+      <span class="whitespace-nowrap">À faire</span>
     </button>
     <div class="flex items-center justify-center">
       <button
@@ -706,52 +921,78 @@
         aria-label="Ajouter un jeu"
         class="w-14 h-14 -mt-7 rounded-2xl bg-gradient-to-tr from-violet-600 to-cyan-500 text-white flex items-center justify-center shadow-xl shadow-violet-600/50 border border-white/25 active:scale-90 transition"
       >
-        <i data-lucide="plus" class="w-7 h-7"></i>
+        <i data-lucide="plus" class="w-7 h-7 shrink-0"></i>
       </button>
     </div>
-    <button onclick="setStatusFilter('En cours')" data-nav-status="En cours" class="nav-item flex flex-col items-center justify-center gap-1 h-14 mx-1 rounded-2xl text-[11px] text-slate-400 active:scale-95 transition">
-      <i data-lucide="flame" class="w-5 h-5 text-cyan-400"></i>
-      <span>En cours</span>
+    <button onclick="setStatusFilter('En cours')" data-nav-status="En cours" aria-label="Afficher les jeux en cours" class="nav-item relative flex flex-col items-center justify-center gap-0.5 h-14 mx-0.5 rounded-2xl text-[10px] text-slate-400 active:scale-95 transition">
+      <span id="navCountPlaying" class="absolute top-1 right-1 px-1 rounded-full text-[9px] font-bold bg-cyan-500/20 text-cyan-300 leading-tight">0</span>
+      <i data-lucide="flame" class="w-5 h-5 text-cyan-400 shrink-0"></i>
+      <span class="whitespace-nowrap">En cours</span>
     </button>
-    <button onclick="setStatusFilter('Terminé')" data-nav-status="Terminé" class="nav-item flex flex-col items-center justify-center gap-1 h-14 mx-1 rounded-2xl text-[11px] text-slate-400 active:scale-95 transition">
-      <i data-lucide="trophy" class="w-5 h-5 text-emerald-400"></i>
-      <span>Terminés</span>
+    <button onclick="setStatusFilter('Terminé')" data-nav-status="Terminé" aria-label="Afficher les jeux terminés" class="nav-item relative flex flex-col items-center justify-center gap-0.5 h-14 mx-0.5 rounded-2xl text-[10px] text-slate-400 active:scale-95 transition">
+      <span id="navCountDone" class="absolute top-1 right-1 px-1 rounded-full text-[9px] font-bold bg-emerald-500/20 text-emerald-300 leading-tight">0</span>
+      <i data-lucide="trophy" class="w-5 h-5 text-emerald-400 shrink-0"></i>
+      <span class="whitespace-nowrap">Terminés</span>
     </button>
   </nav>
 
+  <!-- BARRE STICKY D'ACTIONS PAR LOT (MODE SÉLECTION MULTIPLE — LAISSE LES JEUX VISIBLES) -->
+  <div id="batchActionBar" class="hidden fixed bottom-0 inset-x-0 z-40 modal-sticky-footer border-t border-violet-500/40 shadow-2xl px-3 py-2.5" style="padding-bottom: calc(10px + env(safe-area-inset-bottom));">
+    <div class="max-w-7xl mx-auto flex items-center justify-between gap-2">
+      <div class="flex items-center gap-1.5 shrink-0">
+        <span id="batchCountBadge" class="px-2 py-1 rounded-lg text-[11px] font-bold bg-violet-600/35 text-violet-100 border border-violet-400/50">0 sél.</span>
+        <button type="button" onclick="selectAllVisibleGames()" class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-white/10 hover:bg-white/15 text-slate-200 transition">Tout</button>
+        <button type="button" onclick="toggleBatchMode()" aria-label="Quitter la sélection multiple" class="p-1.5 rounded-lg text-slate-400 hover:text-white bg-white/5 transition" title="Quitter la sélection">
+          <i data-lucide="x" class="w-4 h-4 shrink-0"></i>
+        </button>
+      </div>
+      <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar min-w-0 flex-1 sm:flex-none sm:justify-end">
+        <select id="batchStatusSelect" aria-label="Nouveau statut pour la sélection" class="bg-slate-900 border border-white/15 rounded-lg px-2 py-1.5 text-[11px] text-slate-200 shrink-0">
+          <option value="À faire">⏳ À faire</option>
+          <option value="En cours">🔥 En cours</option>
+          <option value="Terminé">✅ Terminé</option>
+        </select>
+        <button type="button" onclick="runBatchAction('status')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-200 border border-cyan-500/35 shrink-0 transition">Statut</button>
+        <select id="batchCategorySelect" aria-label="Nouvelle liste pour la sélection" class="bg-slate-900 border border-white/15 rounded-lg px-2 py-1.5 text-[11px] text-slate-200 max-w-[115px] shrink-0"></select>
+        <button type="button" onclick="runBatchAction('category')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-violet-500/20 hover:bg-violet-500/30 text-violet-200 border border-violet-500/35 shrink-0 transition">Déplacer</button>
+        <button type="button" onclick="runBatchAction('delete')" aria-label="Supprimer les jeux sélectionnés" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-rose-500/20 hover:bg-rose-500/30 text-rose-200 border border-rose-500/35 shrink-0 transition">Suppr.</button>
+      </div>
+    </div>
+  </div>
+
   <!-- MODALE D'AJOUT / MODIFICATION DE JEU (AVEC SÉLECTEUR DE CANDIDATS) -->
   <div id="gameModal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6 bg-black/75 backdrop-blur-md">
-    <div class="glass-panel rounded-3xl w-full max-w-2xl max-h-[92vh] overflow-y-auto border border-white/15 shadow-2xl">
+    <div class="glass-panel rounded-3xl w-full max-w-2xl max-h-[92vh] flex flex-col overflow-hidden border border-white/15 shadow-2xl">
       
-      <div class="sticky top-0 z-20 glass-panel px-6 py-4 border-b border-white/10 flex items-center justify-between">
-        <div class="flex items-center gap-2.5">
-          <div class="w-9 h-9 rounded-xl bg-violet-500/20 border border-violet-500/30 flex items-center justify-center text-violet-400">
-            <i data-lucide="wand-2" class="w-5 h-5"></i>
+      <div class="shrink-0 modal-sticky-header px-5 sm:px-6 py-3.5 sm:py-4 border-b border-white/10 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-violet-500/20 border border-violet-500/30 flex items-center justify-center text-violet-400 shrink-0">
+            <i data-lucide="wand-2" class="w-5 h-5 shrink-0"></i>
           </div>
-          <div>
-            <h3 id="modalTitle" class="font-display font-bold text-lg text-white">Ajouter un jeu</h3>
-            <p class="text-xs text-slate-400">Tapez même un nom approximatif pour voir la liste des possibilités</p>
+          <div class="min-w-0">
+            <h3 id="modalTitle" class="font-display font-bold text-base sm:text-lg text-white truncate">Ajouter un jeu</h3>
+            <p class="text-xs text-slate-400 truncate">Tapez même un nom approximatif pour auto-remplir</p>
           </div>
         </div>
-        <button onclick="closeGameModal()" class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/10 transition">
-          <i data-lucide="x" class="w-5 h-5"></i>
+        <button type="button" onclick="closeGameModal()" aria-label="Fermer la modale" class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/10 transition shrink-0">
+          <i data-lucide="x" class="w-5 h-5 shrink-0"></i>
         </button>
       </div>
 
-      <form id="gameForm" onsubmit="handleGameSubmit(event)" class="p-6 space-y-5">
+      <form id="gameForm" novalidate onsubmit="handleGameSubmit(event)" class="flex-1 flex flex-col min-h-0 overflow-hidden">
+        <div id="gameFormBody" class="flex-1 overflow-y-auto p-5 sm:p-6 space-y-5">
         <input type="hidden" id="fieldId" />
 
         <!-- Titre + Bouton Recherche de possibilités -->
         <div>
-          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-2">
+          <label for="fieldTitle" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-2">
             Titre du jeu (même approximatif) *
           </label>
           <div class="flex flex-col sm:flex-row gap-2.5">
             <input
               id="fieldTitle"
               type="text"
-              required
-              oninput="checkDuplicateTitle(this.value)"
+              oninput="clearTitleValidationError(); checkDuplicateTitle(this.value)"
               onkeydown="if(event.key === 'Enter'){ event.preventDefault(); searchCandidatesFromInput(); }"
               placeholder="Ex: New Super Mario Bros, Zelda Link, Professeur Layton..."
               class="flex-1 px-4 py-3 rounded-xl bg-slate-900/90 border border-white/15 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-500/25"
@@ -762,10 +1003,14 @@
               onclick="searchCandidatesFromInput()"
               class="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-xs font-semibold bg-violet-600/30 hover:bg-violet-600/50 text-violet-100 border border-violet-500/50 transition shrink-0 shadow-lg shadow-violet-600/15"
             >
-              <i data-lucide="search-check" class="w-4 h-4 text-violet-300"></i>
+              <i data-lucide="search-check" class="w-4 h-4 text-violet-300 shrink-0"></i>
               <span>Chercher & Auto-remplir</span>
             </button>
           </div>
+          <p id="fieldTitleError" class="hidden mt-1.5 text-xs font-semibold text-rose-400 flex items-center gap-1.5" role="alert">
+            <i data-lucide="alert-circle" class="w-3.5 h-3.5 shrink-0"></i>
+            <span>Veuillez saisir un titre de jeu avant d'enregistrer.</span>
+          </p>
 
           <!-- ALERTE DOUBLON INTELLIGENTE -->
           <div id="duplicateWarningBanner" class="hidden mt-2 px-3.5 py-2.5 rounded-xl bg-amber-500/15 border border-amber-400/40 text-xs text-amber-200 flex items-center gap-2">
@@ -796,8 +1041,8 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <div class="flex items-center justify-between mb-2">
-              <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300">
-                Catégorie (Liste Keep) *
+              <label for="fieldCategory" class="block text-xs font-semibold uppercase tracking-wider text-slate-300">
+                Liste / Collection *
               </label>
               <button
                 type="button"
@@ -862,8 +1107,8 @@
         <div class="p-4 rounded-2xl bg-slate-900/70 border border-white/10 space-y-4">
           <div class="flex items-center justify-between">
             <span class="text-xs font-semibold uppercase tracking-wider text-violet-300 flex items-center gap-1.5">
-              <i data-lucide="database" class="w-3.5 h-3.5"></i>
-              Métadonnées & Jaquette (Auto-remplies ou modifiables)
+              <i data-lucide="database" class="w-3.5 h-3.5 shrink-0"></i>
+              <span>Métadonnées & Jaquette</span>
             </span>
           </div>
 
@@ -957,7 +1202,9 @@
           </div>
         </div>
 
-        <div class="flex items-center justify-end gap-3 pt-2">
+        </div>
+
+        <div class="shrink-0 modal-sticky-footer px-5 sm:px-6 py-3.5 border-t border-white/10 flex items-center justify-end gap-3">
           <button
             type="button"
             onclick="closeGameModal()"
@@ -970,7 +1217,7 @@
             id="submitGameBtn"
             class="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl text-sm font-semibold bg-gradient-to-r from-violet-600 to-cyan-600 hover:from-violet-500 hover:to-cyan-500 text-white shadow-lg shadow-violet-600/30 transition"
           >
-            <i data-lucide="check" class="w-4 h-4"></i>
+            <i data-lucide="check" class="w-4 h-4 shrink-0"></i>
             <span id="submitGameBtnText">Enregistrer le jeu</span>
           </button>
         </div>
@@ -985,49 +1232,66 @@
 
   <!-- MODALE PARAMÈTRES & SYNCHRONISATION GOOGLE SHEET / APPLICATION WEB -->
   <div id="settingsModal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6 bg-black/80 backdrop-blur-md">
-    <div class="glass-panel rounded-3xl w-full max-w-lg overflow-hidden border border-white/15 shadow-2xl">
-      <div class="px-6 py-4 border-b border-white/10 flex items-center justify-between">
-        <div class="flex items-center gap-2.5">
-          <div class="w-9 h-9 rounded-xl bg-cyan-500/20 border border-cyan-500/30 flex items-center justify-center text-cyan-400">
-            <i data-lucide="settings" class="w-5 h-5"></i>
+    <div class="glass-panel rounded-3xl w-full max-w-lg max-h-[92vh] overflow-y-auto border border-white/15 shadow-2xl">
+      <div class="sticky top-0 z-20 modal-sticky-header px-5 sm:px-6 py-4 border-b border-white/10 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-cyan-500/20 border border-cyan-500/30 flex items-center justify-center text-cyan-400 shrink-0">
+            <i data-lucide="settings" class="w-5 h-5 shrink-0"></i>
           </div>
-          <div>
-            <h3 class="font-display font-bold text-lg text-white">Paramètres & Synchronisation</h3>
-            <p class="text-xs text-slate-400">Liez l'application Web pour synchroniser vos données</p>
+          <div class="min-w-0">
+            <h3 class="font-display font-bold text-base sm:text-lg text-white truncate">Paramètres & Synchronisation</h3>
+            <p class="text-xs text-slate-400 truncate">Synchronisation Google Sheets et sauvegarde locale</p>
           </div>
         </div>
-        <button onclick="closeSettingsModal()" class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/10 transition">
-          <i data-lucide="x" class="w-5 h-5"></i>
+        <button type="button" onclick="closeSettingsModal()" aria-label="Fermer les paramètres" class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/10 transition shrink-0">
+          <i data-lucide="x" class="w-5 h-5 shrink-0"></i>
         </button>
       </div>
 
-      <div class="p-6 space-y-4">
+      <div class="p-5 sm:p-6 space-y-4">
         <div class="p-3.5 rounded-2xl bg-slate-950/80 border border-white/10 space-y-1.5 text-xs">
-          <div class="flex items-center justify-between">
+          <div class="flex items-center justify-between gap-2">
             <span class="font-semibold text-cyan-300 flex items-center gap-1.5">
-              <i data-lucide="database" class="w-3.5 h-3.5"></i>
-              État de la synchronisation
+              <i data-lucide="database" class="w-3.5 h-3.5 shrink-0"></i>
+              <span>État de la synchronisation</span>
             </span>
-            <span id="settingsLocalCountBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-violet-500/20 text-violet-300 border border-violet-500/30">
+            <span id="settingsLocalCountBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-violet-500/20 text-violet-300 border border-violet-500/30 shrink-0">
               0 jeu
             </span>
           </div>
           <p id="settingsLastSyncText" class="text-slate-300">Dernière synchro : —</p>
-          <p id="settingsSyncStatusText" class="text-slate-400 text-[11px]">Synchro auto à l'ouverture et à chaque ajout/modification activée.</p>
+          <p id="settingsSyncStatusText" class="text-slate-400 text-[11px] break-words">Mode local actif. Collez un lien Google Sheets pour synchroniser.</p>
         </div>
 
         <div>
-          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-2">
-            Lien de l'application Web (/exec) ou du Google Sheet
+          <label for="settingsWebAppUrlInput" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-2">
+            Lien de synchro Google Sheets
           </label>
-          <input
-            id="settingsWebAppUrlInput"
-            type="url"
-            placeholder="https://script.google.com/macros/s/.../exec"
-            class="w-full px-4 py-3 rounded-xl bg-slate-900/90 border border-white/15 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/25"
-          />
+          <div class="flex items-center gap-2">
+            <input
+              id="settingsWebAppUrlInput"
+              type="url"
+              oninput="clearSettingsUrlError()"
+              placeholder="https://script.google.com/macros/s/.../exec"
+              class="flex-1 min-w-0 px-3.5 py-3 rounded-xl bg-slate-900/90 border border-white/15 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/25"
+            />
+            <button
+              type="button"
+              onclick="pasteSyncUrlFromClipboard()"
+              aria-label="Coller le lien depuis le presse-papiers"
+              class="inline-flex items-center justify-center gap-1.5 px-3 py-3 rounded-xl text-xs font-semibold bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-200 border border-cyan-500/35 shrink-0 transition"
+              title="Coller depuis le presse-papiers"
+            >
+              <i data-lucide="clipboard-paste" class="w-4 h-4 shrink-0"></i>
+              <span>Coller</span>
+            </button>
+          </div>
+          <p id="settingsUrlError" class="hidden mt-1.5 text-xs font-semibold text-rose-400 flex items-center gap-1.5" role="alert">
+            <i data-lucide="alert-circle" class="w-3.5 h-3.5 shrink-0"></i>
+            <span id="settingsUrlErrorText"></span>
+          </p>
           <p class="text-[11px] text-slate-400 mt-1.5 leading-relaxed">
-            Collez ici l'URL <code class="text-cyan-300">/exec</code> de votre application Web Google Apps Script. L'application Android synchronisera automatiquement vos jeux à chaque ouverture et à chaque ajout ou modification.
+            Collez l'URL <code class="text-cyan-300">/exec</code> de votre Web App Google Apps Script ou le lien de votre Google Sheet.
           </p>
         </div>
 
@@ -1038,8 +1302,8 @@
             onclick="saveSettingsAndSync('SYNC')"
             class="w-full py-3 px-4 rounded-xl text-xs sm:text-sm font-semibold bg-gradient-to-r from-violet-600 to-cyan-600 hover:from-violet-500 hover:to-cyan-500 text-white shadow-lg shadow-violet-600/25 flex items-center justify-center gap-2 transition"
           >
-            <i data-lucide="refresh-cw" class="w-4 h-4"></i>
-            <span>Enregistrer & Synchroniser maintenant</span>
+            <i data-lucide="refresh-cw" class="w-4 h-4 shrink-0"></i>
+            <span>Enregistrer & Synchroniser</span>
           </button>
 
           <div class="grid grid-cols-2 gap-2.5">
@@ -1049,8 +1313,8 @@
               class="py-2.5 px-3 rounded-xl text-xs font-semibold bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 flex items-center justify-center gap-1.5 transition"
               title="Remplace la base du téléphone par le contenu exact du Google Sheet"
             >
-              <i data-lucide="download-cloud" class="w-3.5 h-3.5"></i>
-              <span>Restaurer du Sheet</span>
+              <i data-lucide="download-cloud" class="w-3.5 h-3.5 shrink-0"></i>
+              <span>Restaurer</span>
             </button>
 
             <button
@@ -1059,27 +1323,68 @@
               class="py-2.5 px-3 rounded-xl text-xs font-semibold bg-violet-500/15 hover:bg-violet-500/25 text-violet-300 border border-violet-500/30 flex items-center justify-center gap-1.5 transition"
               title="Envoie tous les jeux du téléphone vers le Google Sheet"
             >
-              <i data-lucide="upload-cloud" class="w-3.5 h-3.5"></i>
-              <span>Tout exporter vers Sheet</span>
+              <i data-lucide="upload-cloud" class="w-3.5 h-3.5 shrink-0"></i>
+              <span>Tout envoyer</span>
             </button>
           </div>
 
           <div class="pt-3 border-t border-white/10 space-y-2">
-            <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Outils & Sauvegarde locale</p>
-            <div class="grid grid-cols-3 gap-2">
-              <button type="button" onclick="closeSettingsModal(); openCategoriesModal();" class="py-2 px-2.5 rounded-xl text-[11px] font-semibold bg-white/5 hover:bg-white/10 text-slate-200 border border-white/10 flex items-center justify-center gap-1.5 transition">
-                <i data-lucide="folder-plus" class="w-3.5 h-3.5 text-violet-400"></i>
-                <span>Listes</span>
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Apparence / Thème</p>
+            <div class="grid grid-cols-3 gap-2" role="radiogroup" aria-label="Choix du thème">
+              <button type="button" id="themeBtnSystem" onclick="setThemePreference('system')" class="theme-opt-btn py-2 px-2.5 rounded-xl text-[11px] font-semibold border border-white/10 bg-white/5 text-slate-300 flex items-center justify-center gap-1.5 transition">
+                <i data-lucide="smartphone" class="w-3.5 h-3.5 shrink-0"></i>
+                <span>Système</span>
               </button>
-              <button type="button" onclick="exportCollection('json')" class="py-2 px-2.5 rounded-xl text-[11px] font-semibold bg-white/5 hover:bg-white/10 text-slate-200 border border-white/10 flex items-center justify-center gap-1.5 transition">
-                <i data-lucide="file-json" class="w-3.5 h-3.5 text-cyan-400"></i>
+              <button type="button" id="themeBtnDark" onclick="setThemePreference('dark')" class="theme-opt-btn py-2 px-2.5 rounded-xl text-[11px] font-semibold border border-white/10 bg-white/5 text-slate-300 flex items-center justify-center gap-1.5 transition">
+                <i data-lucide="moon" class="w-3.5 h-3.5 shrink-0"></i>
+                <span>Sombre</span>
+              </button>
+              <button type="button" id="themeBtnLight" onclick="setThemePreference('light')" class="theme-opt-btn py-2 px-2.5 rounded-xl text-[11px] font-semibold border border-white/10 bg-white/5 text-slate-300 flex items-center justify-center gap-1.5 transition">
+                <i data-lucide="sun" class="w-3.5 h-3.5 shrink-0"></i>
+                <span>Clair</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="pt-3 border-t border-white/10 space-y-2">
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Outils & Sauvegarde locale</p>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" onclick="closeSettingsModal(); openCategoriesModal();" class="py-2.5 px-2.5 rounded-xl text-[11px] font-semibold bg-white/5 hover:bg-white/10 text-slate-200 border border-white/10 flex items-center justify-center gap-1.5 transition">
+                <i data-lucide="folder-plus" class="w-3.5 h-3.5 text-violet-400 shrink-0"></i>
+                <span>Gérer les listes</span>
+              </button>
+              <button type="button" onclick="triggerImportJson()" class="py-2.5 px-2.5 rounded-xl text-[11px] font-semibold bg-white/5 hover:bg-white/10 text-slate-200 border border-white/10 flex items-center justify-center gap-1.5 transition">
+                <i data-lucide="upload" class="w-3.5 h-3.5 text-amber-400 shrink-0"></i>
+                <span>Import JSON</span>
+              </button>
+              <button type="button" onclick="exportCollection('json')" class="py-2.5 px-2.5 rounded-xl text-[11px] font-semibold bg-white/5 hover:bg-white/10 text-slate-200 border border-white/10 flex items-center justify-center gap-1.5 transition">
+                <i data-lucide="file-json" class="w-3.5 h-3.5 text-cyan-400 shrink-0"></i>
                 <span>Export JSON</span>
               </button>
-              <button type="button" onclick="exportCollection('csv')" class="py-2 px-2.5 rounded-xl text-[11px] font-semibold bg-white/5 hover:bg-white/10 text-slate-200 border border-white/10 flex items-center justify-center gap-1.5 transition">
-                <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 text-emerald-400"></i>
+              <button type="button" onclick="exportCollection('csv')" class="py-2.5 px-2.5 rounded-xl text-[11px] font-semibold bg-white/5 hover:bg-white/10 text-slate-200 border border-white/10 flex items-center justify-center gap-1.5 transition">
+                <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 text-emerald-400 shrink-0"></i>
                 <span>Export CSV</span>
               </button>
             </div>
+            <input id="importJsonInput" type="file" accept=".json,application/json" class="hidden" onchange="handleImportJsonFile(event)" />
+          </div>
+
+          <!-- SECTION MISE À JOUR OTA ANDROID (GITHUB RELEASES — COMME LITERA) -->
+          <div id="otaSettingsSection" class="hidden pt-3 border-t border-white/10 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Mise à jour (OTA)</p>
+              <span id="otaVersionBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-violet-500/20 text-violet-300 border border-violet-500/30">v5.0</span>
+            </div>
+            <button
+              type="button"
+              id="checkOtaUpdateBtn"
+              onclick="triggerManualOtaCheck()"
+              class="w-full py-2.5 px-3 rounded-xl text-xs font-semibold bg-violet-500/15 hover:bg-violet-500/25 text-violet-200 border border-violet-500/35 flex items-center justify-center gap-2 transition"
+            >
+              <i data-lucide="download-cloud" class="w-4 h-4 shrink-0"></i>
+              <span id="checkOtaUpdateBtnLabel">Vérifier les mises à jour</span>
+            </button>
+            <p id="otaSettingsHint" class="text-[11px] text-slate-400 text-center">Vérifie automatiquement les nouvelles versions sur GitHub Releases.</p>
           </div>
         </div>
       </div>
@@ -1088,54 +1393,54 @@
 
   <!-- MODALE ROULETTE "QUOI JOUER ?" -->
   <div id="randomizerModal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6 bg-black/80 backdrop-blur-md">
-    <div class="glass-panel rounded-3xl w-full max-w-md overflow-hidden border border-amber-500/30 shadow-2xl">
-      <div class="px-5 py-4 border-b border-white/10 flex items-center justify-between">
-        <div class="flex items-center gap-2.5">
-          <div class="w-9 h-9 rounded-xl bg-amber-500/20 border border-amber-500/35 flex items-center justify-center text-amber-400">
-            <i data-lucide="dices" class="w-5 h-5"></i>
+    <div class="glass-panel rounded-3xl w-full max-w-md max-h-[92vh] overflow-y-auto border border-amber-500/30 shadow-2xl">
+      <div class="sticky top-0 z-20 modal-sticky-header px-5 py-4 border-b border-white/10 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-amber-500/20 border border-amber-500/35 flex items-center justify-center text-amber-400 shrink-0">
+            <i data-lucide="dices" class="w-5 h-5 shrink-0"></i>
           </div>
-          <div>
-            <h3 class="font-display font-bold text-lg text-white">Quel jeu lancer ?</h3>
-            <p class="text-xs text-slate-400">Laissez le hasard choisir votre prochaine partie</p>
+          <div class="min-w-0">
+            <h3 class="font-display font-bold text-base sm:text-lg text-white truncate">Quel jeu lancer ?</h3>
+            <p class="text-xs text-slate-400 truncate">Laissez le hasard choisir votre prochaine partie</p>
           </div>
         </div>
-        <button onclick="closeRandomizerModal()" class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/10 transition">
-          <i data-lucide="x" class="w-5 h-5"></i>
+        <button type="button" onclick="closeRandomizerModal()" aria-label="Fermer la roulette" class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/10 transition shrink-0">
+          <i data-lucide="x" class="w-5 h-5 shrink-0"></i>
         </button>
       </div>
       <div class="p-5 space-y-4">
         <div class="grid grid-cols-2 gap-2">
-          <select id="randomizerScopeStatus" class="bg-slate-900 border border-white/15 rounded-xl px-3 py-2 text-xs text-slate-200">
-            <option value="À faire">⏳ Uniquement « À faire »</option>
-            <option value="En cours">🔥 Uniquement « En cours »</option>
+          <select id="randomizerScopeStatus" class="min-w-0 bg-slate-900 border border-white/15 rounded-xl px-2.5 py-2 text-xs text-slate-200">
+            <option value="À faire">⏳ À faire</option>
+            <option value="En cours">🔥 En cours</option>
             <option value="BACKLOG">🎯 À faire + En cours</option>
-            <option value="ALL">🎮 Tous les jeux</option>
+            <option value="ALL">🎮 Tous</option>
           </select>
-          <select id="randomizerScopeCategory" class="bg-slate-900 border border-white/15 rounded-xl px-3 py-2 text-xs text-slate-200">
+          <select id="randomizerScopeCategory" class="min-w-0 bg-slate-900 border border-white/15 rounded-xl px-2.5 py-2 text-xs text-slate-200">
             <option value="CURRENT">📂 Liste actuelle</option>
             <option value="ALL">🌐 Toutes les listes</option>
           </select>
         </div>
 
         <div id="randomizerCard" class="rounded-2xl bg-slate-950/90 border border-white/10 p-4 text-center min-h-[210px] flex flex-col items-center justify-center gap-3">
-          <div class="w-14 h-14 rounded-2xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400">
-            <i data-lucide="sparkles" class="w-7 h-7"></i>
+          <div class="w-14 h-14 rounded-2xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400 shrink-0">
+            <i data-lucide="sparkles" class="w-7 h-7 shrink-0"></i>
           </div>
           <p class="text-xs text-slate-400 max-w-xs">Cliquez sur « Lancer la roulette » pour tirer au sort un jeu de votre collection.</p>
         </div>
 
         <div class="flex flex-col gap-2">
           <button type="button" id="spinRandomizerBtn" onclick="spinRandomizer()" class="w-full py-3 px-4 rounded-xl text-sm font-bold bg-gradient-to-r from-amber-500 to-violet-600 hover:from-amber-400 hover:to-violet-500 text-white shadow-lg shadow-amber-500/20 flex items-center justify-center gap-2 transition">
-            <i data-lucide="dices" class="w-4 h-4"></i>
+            <i data-lucide="dices" class="w-4 h-4 shrink-0"></i>
             <span>Lancer la roulette</span>
           </button>
           <div id="randomizerActions" class="hidden grid grid-cols-2 gap-2">
             <button type="button" onclick="playRandomizerPick()" class="py-2.5 px-3 rounded-xl text-xs font-semibold bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-200 border border-cyan-500/35 flex items-center justify-center gap-1.5 transition">
-              <i data-lucide="flame" class="w-3.5 h-3.5"></i>
+              <i data-lucide="flame" class="w-3.5 h-3.5 shrink-0"></i>
               <span>Passer En cours</span>
             </button>
             <button type="button" onclick="openRandomizerPickDetail()" class="py-2.5 px-3 rounded-xl text-xs font-semibold bg-white/10 hover:bg-white/15 text-white flex items-center justify-center gap-1.5 transition">
-              <i data-lucide="eye" class="w-3.5 h-3.5"></i>
+              <i data-lucide="eye" class="w-3.5 h-3.5 shrink-0"></i>
               <span>Voir la fiche</span>
             </button>
           </div>
@@ -1147,18 +1452,18 @@
   <!-- MODALE STATISTIQUES & INSIGHTS -->
   <div id="analyticsModal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6 bg-black/80 backdrop-blur-md">
     <div class="glass-panel rounded-3xl w-full max-w-2xl max-h-[92vh] overflow-y-auto border border-emerald-500/25 shadow-2xl">
-      <div class="sticky top-0 z-20 glass-panel px-5 py-4 border-b border-white/10 flex items-center justify-between">
-        <div class="flex items-center gap-2.5">
-          <div class="w-9 h-9 rounded-xl bg-emerald-500/20 border border-emerald-500/35 flex items-center justify-center text-emerald-400">
-            <i data-lucide="bar-chart-3" class="w-5 h-5"></i>
+      <div class="sticky top-0 z-20 modal-sticky-header px-5 py-4 border-b border-white/10 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-emerald-500/20 border border-emerald-500/35 flex items-center justify-center text-emerald-400 shrink-0">
+            <i data-lucide="bar-chart-3" class="w-5 h-5 shrink-0"></i>
           </div>
-          <div>
-            <h3 class="font-display font-bold text-lg text-white">Statistiques & Progression</h3>
-            <p class="text-xs text-slate-400">Vue analytique de votre collection gaming</p>
+          <div class="min-w-0">
+            <h3 class="font-display font-bold text-base sm:text-lg text-white truncate">Statistiques & Progression</h3>
+            <p class="text-xs text-slate-400 truncate">Vue analytique de votre collection gaming</p>
           </div>
         </div>
-        <button onclick="closeAnalyticsModal()" class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/10 transition">
-          <i data-lucide="x" class="w-5 h-5"></i>
+        <button type="button" onclick="closeAnalyticsModal()" aria-label="Fermer les statistiques" class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/10 transition shrink-0">
+          <i data-lucide="x" class="w-5 h-5 shrink-0"></i>
         </button>
       </div>
       <div id="analyticsContent" class="p-5 space-y-5"></div>
@@ -1167,19 +1472,19 @@
 
   <!-- MODALE GESTION DES LISTES / CATÉGORIES PERSONNALISÉES -->
   <div id="categoriesModal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6 bg-black/80 backdrop-blur-md">
-    <div class="glass-panel rounded-3xl w-full max-w-md overflow-hidden border border-violet-500/30 shadow-2xl">
-      <div class="px-5 py-4 border-b border-white/10 flex items-center justify-between">
-        <div class="flex items-center gap-2.5">
-          <div class="w-9 h-9 rounded-xl bg-violet-500/20 border border-violet-500/35 flex items-center justify-center text-violet-400">
-            <i data-lucide="folder-plus" class="w-5 h-5"></i>
+    <div class="glass-panel rounded-3xl w-full max-w-md max-h-[92vh] overflow-y-auto border border-violet-500/30 shadow-2xl">
+      <div class="sticky top-0 z-20 modal-sticky-header px-5 py-4 border-b border-white/10 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-violet-500/20 border border-violet-500/35 flex items-center justify-center text-violet-400 shrink-0">
+            <i data-lucide="folder-plus" class="w-5 h-5 shrink-0"></i>
           </div>
-          <div>
-            <h3 class="font-display font-bold text-lg text-white">Gérer mes listes</h3>
-            <p class="text-xs text-slate-400">Créez vos propres catégories (ex: Jeux Switch 2)</p>
+          <div class="min-w-0">
+            <h3 class="font-display font-bold text-base sm:text-lg text-white truncate">Gérer mes listes</h3>
+            <p class="text-xs text-slate-400 truncate">Organisez vos collections (ex : Switch 2, Indés)</p>
           </div>
         </div>
-        <button onclick="closeCategoriesModal()" class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/10 transition">
-          <i data-lucide="x" class="w-5 h-5"></i>
+        <button type="button" onclick="closeCategoriesModal()" aria-label="Fermer la gestion des listes" class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/10 transition shrink-0">
+          <i data-lucide="x" class="w-5 h-5 shrink-0"></i>
         </button>
       </div>
       <div class="p-5 space-y-4">
@@ -1192,12 +1497,147 @@
     </div>
   </div>
 
+  <!-- MODALE FILTRES AVANCÉS (PLATEFORME, DÉCENNIE, NOTE, FICHES INCOMPLÈTES) -->
+  <div id="filtersModal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6 bg-black/80 backdrop-blur-md">
+    <div class="glass-panel rounded-3xl w-full max-w-md max-h-[92vh] overflow-y-auto border border-cyan-500/30 shadow-2xl">
+      <div class="sticky top-0 z-20 modal-sticky-header px-5 py-4 border-b border-white/10 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-cyan-500/20 border border-cyan-500/35 flex items-center justify-center text-cyan-400 shrink-0">
+            <i data-lucide="sliders-horizontal" class="w-5 h-5 shrink-0"></i>
+          </div>
+          <div class="min-w-0">
+            <h3 class="font-display font-bold text-base sm:text-lg text-white truncate">Filtres avancés</h3>
+            <p class="text-xs text-slate-400 truncate">Affinez par console, époque, note ou complétude</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeFiltersModal()" aria-label="Fermer les filtres avancés" class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/10 transition shrink-0">
+          <i data-lucide="x" class="w-5 h-5 shrink-0"></i>
+        </button>
+      </div>
+      <div class="p-5 space-y-4">
+        <div>
+          <label for="filterPlatformSelect" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">Console / Plateforme</label>
+          <select id="filterPlatformSelect" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-white/15 text-sm text-white focus:outline-none focus:border-cyan-500">
+            <option value="ALL">Toutes les plateformes</option>
+          </select>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="filterDecadeSelect" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">Époque</label>
+            <select id="filterDecadeSelect" class="w-full px-3 py-2.5 rounded-xl bg-slate-900/90 border border-white/15 text-xs sm:text-sm text-white focus:outline-none focus:border-cyan-500">
+              <option value="ALL">Toutes années</option>
+              <option value="2020s">2020 et +</option>
+              <option value="2010s">2010 – 2019</option>
+              <option value="2000s">2000 – 2009</option>
+              <option value="retro">Rétro (&lt; 2000)</option>
+              <option value="unknown">Année N/A</option>
+            </select>
+          </div>
+          <div>
+            <label for="filterRatingSelect" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">Note</label>
+            <select id="filterRatingSelect" class="w-full px-3 py-2.5 rounded-xl bg-slate-900/90 border border-white/15 text-xs sm:text-sm text-white focus:outline-none focus:border-cyan-500">
+              <option value="ALL">Toutes notes</option>
+              <option value="5">★ 5 étoiles</option>
+              <option value="4">★ 4 et +</option>
+              <option value="3">★ 3 et +</option>
+              <option value="unrated">Non notés</option>
+            </select>
+          </div>
+        </div>
+
+        <label class="flex items-center justify-between gap-3 p-3 rounded-2xl bg-slate-950/75 border border-white/10 cursor-pointer">
+          <div class="min-w-0">
+            <p class="text-xs font-semibold text-white">Fiches incomplètes uniquement</p>
+            <p class="text-[11px] text-slate-400">Jaquette manquante ou année N/A</p>
+          </div>
+          <input id="filterIncompleteCheck" type="checkbox" class="w-5 h-5 rounded accent-violet-500 shrink-0" />
+        </label>
+
+        <div class="flex items-center justify-between gap-2.5 pt-2 border-t border-white/10">
+          <button type="button" onclick="resetAdvancedFilters(); closeFiltersModal();" class="px-4 py-2.5 rounded-xl text-xs font-semibold text-slate-300 hover:text-white bg-white/5 hover:bg-white/10 transition">
+            Réinitialiser
+          </button>
+          <button type="button" onclick="applyFiltersFromModal()" class="flex-1 py-2.5 px-5 rounded-xl text-xs sm:text-sm font-bold bg-gradient-to-r from-violet-600 to-cyan-600 text-white shadow-lg shadow-violet-600/25 transition">
+            Appliquer les filtres
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODALE DE MISE À JOUR OTA (INSPIRÉE DE LITERA) -->
+  <div id="updateModal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6 bg-black/80 backdrop-blur-md">
+    <div class="glass-panel rounded-3xl w-full max-w-md max-h-[92vh] overflow-y-auto border border-violet-500/40 shadow-2xl">
+      <div class="sticky top-0 z-20 modal-sticky-header px-5 py-4 border-b border-white/10 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-violet-500/20 border border-violet-500/35 flex items-center justify-center text-violet-400 shrink-0">
+            <i data-lucide="sparkles" class="w-5 h-5 shrink-0"></i>
+          </div>
+          <div class="min-w-0">
+            <h3 id="otaModalTitle" class="font-display font-bold text-base sm:text-lg text-white truncate">Mise à jour disponible</h3>
+            <p id="otaModalSubtitle" class="text-xs text-slate-400 truncate">Nouvelle version sur GitHub</p>
+          </div>
+        </div>
+        <button type="button" onclick="postponeCurrentOtaUpdate()" aria-label="Reporter la mise à jour" class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/10 transition shrink-0">
+          <i data-lucide="x" class="w-5 h-5 shrink-0"></i>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-4">
+        <div class="p-3.5 rounded-2xl bg-slate-950/75 border border-white/10 space-y-1.5">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-violet-300">Nouveautés</p>
+          <div id="otaModalChangelog" class="text-xs text-slate-200 leading-relaxed max-h-52 overflow-y-auto whitespace-pre-line pr-1"></div>
+        </div>
+
+        <div id="otaProgressWrap" class="hidden space-y-1.5">
+          <div class="flex items-center justify-between text-xs">
+            <span id="otaProgressLabel" class="font-semibold text-cyan-300">Téléchargement de l'APK…</span>
+            <span id="otaProgressPct" class="font-bold text-white">0%</span>
+          </div>
+          <div class="h-2.5 rounded-full bg-slate-800 overflow-hidden">
+            <div id="otaProgressBar" class="h-full rounded-full bg-gradient-to-r from-violet-500 to-cyan-400 transition-all duration-150" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-2">
+          <button
+            type="button"
+            id="otaInstallBtn"
+            onclick="startOtaDownloadAndInstall()"
+            class="w-full py-3 px-4 rounded-xl text-sm font-bold bg-gradient-to-r from-violet-600 to-cyan-600 hover:from-violet-500 hover:to-cyan-500 text-white shadow-lg shadow-violet-600/25 flex items-center justify-center gap-2 transition"
+          >
+            <i data-lucide="download" class="w-4 h-4 shrink-0"></i>
+            <span id="otaInstallBtnText">Installer la mise à jour</span>
+          </button>
+          <div class="grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              onclick="openOtaInBrowser()"
+              class="py-2.5 px-3 rounded-xl text-xs font-semibold bg-white/5 hover:bg-white/10 text-cyan-300 border border-cyan-500/30 flex items-center justify-center gap-1.5 transition"
+            >
+              <i data-lucide="external-link" class="w-3.5 h-3.5 shrink-0"></i>
+              <span>Via navigateur</span>
+            </button>
+            <button
+              type="button"
+              onclick="postponeCurrentOtaUpdate()"
+              class="py-2.5 px-3 rounded-xl text-xs font-semibold bg-white/5 hover:bg-white/10 text-slate-300 border border-white/10 transition"
+            >
+              Plus tard (24h)
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- CONTENEUR DE NOTIFICATIONS TOAST -->
-  <div id="toastContainer" class="fixed bottom-20 sm:bottom-6 right-4 sm:right-6 z-50 flex flex-col gap-2.5 max-w-sm w-full pointer-events-none"></div>
+  <div id="toastContainer" class="fixed top-3 sm:top-4 right-3 sm:right-6 z-[60] flex flex-col gap-2.5 max-w-sm w-full pointer-events-none"></div>
 
   <!-- LOGIQUE JAVASCRIPT FRONTEND -->
   <script>
-    const APP_VERSION = '4.2';
+    const APP_VERSION = '5.0';
 
     const state = {
       games: [],
@@ -1210,29 +1650,151 @@
       ],
       selectedCategory: 'ALL',
       selectedStatus: 'ALL',
+      selectedPlatform: 'ALL',
+      selectedDecade: 'ALL',
+      selectedMinRating: 'ALL',
+      onlyIncomplete: false,
       searchQuery: '',
       sortBy: 'recent',
       viewMode: 'grid',
+      themePref: 'system',
+      androidSystemDark: null,
+      editingCategoryIdx: -1,
       lastCandidates: [],
       selectedCandidateIndex: -1,
       webAppUrl: '',
       isSyncing: false,
       batchMode: false,
       selectedIds: [],
-      randomizerResult: null
+      randomizerResult: null,
+      pendingDeletes: {},
+      otaRelease: null,
+      otaBusy: false
     };
 
     function isAndroidApk() {
       return typeof window.AndroidBridge !== 'undefined';
     }
 
+    function hasRemoteSyncConfigured() {
+      return Boolean(state.webAppUrl && state.webAppUrl.trim().length > 0);
+    }
+
+    function safeCreateIcons() {
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        try {
+          window.lucide.createIcons();
+        } catch (e) {}
+      }
+    }
+
     document.addEventListener('DOMContentLoaded', function() {
-      lucide.createIcons();
+      initTheme();
+      safeCreateIcons();
       populateCategorySelect();
       renderCategoryTabs();
       renderStatusPills();
+      setupHeaderScrollBehavior();
       loadInitialData();
     });
+
+    // --- GESTION DU THÈME CLAIR / SOMBRE / SYSTÈME ---
+    function initTheme() {
+      try {
+        const saved = localStorage.getItem('gamecheck_theme_pref');
+        if (saved === 'dark' || saved === 'light' || saved === 'system') {
+          state.themePref = saved;
+        }
+      } catch (e) {}
+      if (isAndroidApk() && typeof window.AndroidBridge.isSystemDarkMode === 'function') {
+        try {
+          state.androidSystemDark = Boolean(window.AndroidBridge.isSystemDarkMode());
+        } catch (e) {}
+      }
+      if (window.matchMedia) {
+        const mq = window.matchMedia('(prefers-color-scheme: dark)');
+        const onMqChange = function() {
+          if (state.themePref === 'system') applyResolvedTheme();
+        };
+        if (typeof mq.addEventListener === 'function') mq.addEventListener('change', onMqChange);
+        else if (typeof mq.addListener === 'function') mq.addListener(onMqChange);
+      }
+      applyResolvedTheme();
+    }
+
+    window.onAndroidSystemThemeChanged = function(isDark) {
+      state.androidSystemDark = Boolean(isDark);
+      if (state.themePref === 'system') {
+        applyResolvedTheme();
+      }
+    };
+
+    function setThemePreference(pref) {
+      state.themePref = (pref === 'light' || pref === 'dark') ? pref : 'system';
+      try { localStorage.setItem('gamecheck_theme_pref', state.themePref); } catch (e) {}
+      applyResolvedTheme();
+      updateThemeButtonsUI();
+    }
+
+    function applyResolvedTheme() {
+      let useDark = true;
+      if (state.themePref === 'light') {
+        useDark = false;
+      } else if (state.themePref === 'dark') {
+        useDark = true;
+      } else {
+        if (state.androidSystemDark !== null) {
+          useDark = state.androidSystemDark;
+        } else if (window.matchMedia) {
+          useDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        }
+      }
+
+      const root = document.documentElement;
+      if (useDark) {
+        root.classList.add('dark');
+        root.classList.remove('light');
+      } else {
+        root.classList.remove('dark');
+        root.classList.add('light');
+      }
+      const themeMeta = document.querySelector('meta[name="theme-color"]');
+      if (themeMeta) themeMeta.setAttribute('content', useDark ? '#070913' : '#f1f5f9');
+      if (isAndroidApk() && typeof window.AndroidBridge.setNativeSystemBarTheme === 'function') {
+        try { window.AndroidBridge.setNativeSystemBarTheme(useDark); } catch (e) {}
+      }
+      updateThemeButtonsUI();
+    }
+
+    function updateThemeButtonsUI() {
+      const map = { system: 'themeBtnSystem', dark: 'themeBtnDark', light: 'themeBtnLight' };
+      Object.keys(map).forEach(function(k) {
+        const el = document.getElementById(map[k]);
+        if (!el) return;
+        const active = state.themePref === k;
+        el.className = 'theme-opt-btn py-2 px-2.5 rounded-xl text-[11px] font-semibold border flex items-center justify-center gap-1.5 transition ' +
+          (active
+            ? 'bg-gradient-to-r from-violet-600 to-cyan-600 text-white border-violet-400 shadow'
+            : 'border-white/10 bg-white/5 text-slate-300 hover:bg-white/10');
+      });
+    }
+
+    function setupHeaderScrollBehavior() {
+      let lastY = 0;
+      window.addEventListener('scroll', function() {
+        const header = document.getElementById('appHeader');
+        if (!header) return;
+        const searchInput = document.getElementById('searchInput');
+        const isSearchActive = searchInput && (document.activeElement === searchInput || searchInput.value.trim().length > 0);
+        const y = window.scrollY || 0;
+        if (window.innerWidth < 640 && !isSearchActive && y > 80 && y > lastY) {
+          header.classList.add('is-scrolled');
+        } else if (y < 40 || y < lastY - 12 || isSearchActive) {
+          header.classList.remove('is-scrolled');
+        }
+        lastY = y;
+      }, { passive: true });
+    }
 
     // Appelé automatiquement par MainActivity.kt à chaque fois que l'application Android est ouverte / reprise au premier plan
     window.onAndroidAppResume = function() {
@@ -1274,17 +1836,36 @@
         closeCategoriesModal();
         return true;
       }
+      const filtersModal = document.getElementById('filtersModal');
+      if (filtersModal && !filtersModal.classList.contains('hidden')) {
+        closeFiltersModal();
+        return true;
+      }
+      const updateModal = document.getElementById('updateModal');
+      if (updateModal && !updateModal.classList.contains('hidden')) {
+        if (!state.otaBusy) postponeCurrentOtaUpdate();
+        return true;
+      }
+      if (state.batchMode) {
+        toggleBatchMode();
+        return true;
+      }
       return false;
     };
 
     // Raccourcis clavier (PC) : '/' recherche, 'n' nouveau jeu, 'r' roulette, 'Échap' fermer
     document.addEventListener('keydown', function(e) {
+      const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+      const isEditable = tag === 'input' || tag === 'textarea' || tag === 'select';
       if (e.key === 'Escape') {
+        if (isEditable && e.target && typeof e.target.blur === 'function') {
+          e.target.blur();
+          return;
+        }
         window.handleAndroidBack();
         return;
       }
-      const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
-      if (tag === 'input' || tag === 'textarea' || tag === 'select' || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (isEditable || e.ctrlKey || e.metaKey || e.altKey) return;
       if (e.key === '/') {
         e.preventDefault();
         const search = document.getElementById('searchInput');
@@ -1305,7 +1886,7 @@
       const saveBtn = document.getElementById('saveSyncBtn');
       if (saveBtn) {
         saveBtn.disabled = false;
-        saveBtn.innerHTML = '<i data-lucide="refresh-cw" class="w-4 h-4"></i><span>Enregistrer & Synchroniser maintenant</span>';
+        saveBtn.innerHTML = '<i data-lucide="refresh-cw" class="w-4 h-4 shrink-0"></i><span>Enregistrer & Synchroniser</span>';
       }
 
       if (!resultObj) {
@@ -1316,25 +1897,34 @@
       if (Array.isArray(resultObj.games)) {
         state.games = resultObj.games;
       }
-      mergeAllCategories(Array.isArray(resultObj.categories) ? resultObj.categories : []);
+      if (Array.isArray(resultObj.categories) && resultObj.categories.length > 0) {
+        state.categories = resultObj.categories.slice();
+        try { localStorage.setItem('gamecheck_custom_categories', JSON.stringify(state.categories)); } catch (e) {}
+      }
+      mergeAllCategories([]);
       populateCategorySelect();
 
       renderAll();
       refreshSettingsModalStats();
 
-      if (resultObj.success) {
+      if (resultObj.mode === 'LOCAL_ONLY' || resultObj.mode === 'LOCAL_ENRICHED') {
+        setSyncIndicatorState('local');
+        if (resultObj.mode === 'LOCAL_ENRICHED' && resultObj.hasChanges) {
+          showToast('Métadonnées et jaquette complétées automatiquement !', 'info');
+        }
+      } else if (resultObj.success) {
         setSyncIndicatorState('synced');
         if (resultObj.mode === 'AUTO_OPEN') {
           if (resultObj.hasChanges) {
-            showToast('🔄 Synchronisation auto : collection mise à jour depuis le Google Sheet !', 'success');
+            showToast('🔄 Synchronisation auto : collection mise à jour depuis Google Sheets !', 'success');
           }
         } else if (resultObj.mode === 'PUSH_CHANGE') {
-          showToast('☁️ Synchronisé avec le Google Sheet !', 'success');
+          showToast('☁️ Synchronisé avec Google Sheets !', 'success');
         } else if (resultObj.message) {
           showToast(resultObj.message, 'success');
         }
       } else {
-        setSyncIndicatorState('warning');
+        setSyncIndicatorState(hasRemoteSyncConfigured() ? 'warning' : 'local');
         if (resultObj.mode !== 'AUTO_OPEN' && resultObj.message) {
           showToast(resultObj.message, 'error');
         }
@@ -1343,15 +1933,22 @@
 
     function setSyncIndicatorState(status) {
       const dot = document.getElementById('syncStatusDot');
+      const btn = document.getElementById('settingsSyncBtn');
       if (!dot) return;
       if (status === 'syncing') {
-        dot.className = 'w-2 h-2 rounded-full bg-cyan-400 animate-ping';
+        dot.className = 'w-2 h-2 rounded-full bg-cyan-400 animate-ping shrink-0';
+        if (btn) btn.title = 'Synchronisation en cours…';
       } else if (status === 'synced') {
-        dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-400 shrink-0';
+        if (btn) btn.title = 'Synchronisé avec Google Sheets';
+      } else if (status === 'local') {
+        dot.className = 'w-2 h-2 rounded-full bg-slate-400 shrink-0';
+        if (btn) btn.title = 'Mode local uniquement (cliquez pour lier Google Sheets)';
       } else if (status === 'warning') {
-        dot.className = 'w-2 h-2 rounded-full bg-amber-400';
+        dot.className = 'w-2 h-2 rounded-full bg-amber-400 shrink-0';
+        if (btn) btn.title = 'Synchronisation en attente ou erreur';
       } else {
-        dot.className = 'w-2 h-2 rounded-full bg-slate-400';
+        dot.className = 'w-2 h-2 rounded-full bg-slate-400 shrink-0';
       }
     }
 
@@ -1384,7 +1981,11 @@
           if (localPayloadJson) {
             const localPayload = JSON.parse(localPayloadJson);
             state.games = localPayload.games || [];
-            mergeAllCategories(localPayload.categories || []);
+            if (Array.isArray(localPayload.categories) && localPayload.categories.length > 0) {
+              state.categories = localPayload.categories.slice();
+              try { localStorage.setItem('gamecheck_custom_categories', JSON.stringify(state.categories)); } catch (e) {}
+            }
+            mergeAllCategories([]);
             state.webAppUrl = localPayload.savedUrl || '';
           }
         } catch (e) {}
@@ -1398,8 +1999,16 @@
           setSyncIndicatorState('syncing');
           window.AndroidBridge.triggerAutoSyncOnOpen();
         } else {
-          setSyncIndicatorState('warning');
+          setSyncIndicatorState('local');
         }
+
+        // 3. Vérification silencieuse des mises à jour OTA (cache 2h, report 24h comme Litera)
+        initOtaUi();
+        setTimeout(function() {
+          if (isAndroidApk() && typeof window.AndroidBridge.checkForAppUpdate === 'function') {
+            window.AndroidBridge.checkForAppUpdate(false);
+          }
+        }, 2200);
       } else {
         setLoading(false);
         renderAll();
@@ -1407,11 +2016,16 @@
     }
 
     function renderAll() {
+      const hasGames = state.games.length > 0;
+      const statsSec = document.getElementById('statsSection');
+      const filtersSec = document.getElementById('filtersSection');
+      if (statsSec) statsSec.classList.toggle('hidden', !hasGames);
+      if (filtersSec) filtersSec.classList.toggle('hidden', !hasGames);
       updateStats();
       renderCategoryTabs();
       renderStatusPills();
       renderGames();
-      lucide.createIcons();
+      safeCreateIcons();
     }
 
     function updateStats() {
@@ -1486,6 +2100,15 @@
       if (elPlaying) elPlaying.textContent = countPlaying;
       if (elDone) elDone.textContent = countDone;
 
+      const navAll = document.getElementById('navCountAll');
+      const navTodo = document.getElementById('navCountTodo');
+      const navPlaying = document.getElementById('navCountPlaying');
+      const navDone = document.getElementById('navCountDone');
+      if (navAll) navAll.textContent = countAll;
+      if (navTodo) navTodo.textContent = countTodo;
+      if (navPlaying) navPlaying.textContent = countPlaying;
+      if (navDone) navDone.textContent = countDone;
+
       const pills = document.querySelectorAll('.status-pill');
       pills.forEach(function(btn) {
         const st = btn.getAttribute('data-status');
@@ -1512,23 +2135,222 @@
       });
     }
 
+    function normalizePlatformName(raw) {
+      const clean = String(raw || '').trim();
+      if (!clean || clean.toLowerCase() === 'non spécifié') return '';
+      if (/^(pc\s*\(.*\)|microsoft windows|windows|steam|pc)$/i.test(clean)) return 'PC';
+      if (/^super nintendo(\s*\(snes\))?$/i.test(clean) || /^snes$/i.test(clean)) return 'Super Nintendo (SNES)';
+      return clean;
+    }
+
+    function getNormalizedGamePlatforms(game) {
+      const out = [];
+      String(game && game.platforms || '').split(',').forEach(function(part) {
+        const norm = normalizePlatformName(part);
+        if (norm && out.indexOf(norm) === -1) out.push(norm);
+      });
+      return out;
+    }
+
+    function isGameIncomplete(g) {
+      return !g.coverUrl || g.coverUrl.indexOf('placehold.co') !== -1 || !g.releaseYear || g.releaseYear === 'N/A';
+    }
+
+    function countAdvancedFilters() {
+      let c = 0;
+      if (state.selectedPlatform !== 'ALL') c++;
+      if (state.selectedDecade !== 'ALL') c++;
+      if (state.selectedMinRating !== 'ALL') c++;
+      if (state.onlyIncomplete) c++;
+      return c;
+    }
+
+    function hasActiveFilters() {
+      return Boolean(
+        (state.searchQuery && state.searchQuery.trim().length > 0) ||
+        state.selectedCategory !== 'ALL' ||
+        state.selectedStatus !== 'ALL' ||
+        countAdvancedFilters() > 0
+      );
+    }
+
+    function resetAdvancedFilters() {
+      state.selectedPlatform = 'ALL';
+      state.selectedDecade = 'ALL';
+      state.selectedMinRating = 'ALL';
+      state.onlyIncomplete = false;
+      renderAll();
+    }
+
+    function resetAllFilters() {
+      state.searchQuery = '';
+      state.selectedCategory = 'ALL';
+      state.selectedStatus = 'ALL';
+      state.selectedPlatform = 'ALL';
+      state.selectedDecade = 'ALL';
+      state.selectedMinRating = 'ALL';
+      state.onlyIncomplete = false;
+      const input = document.getElementById('searchInput');
+      if (input) input.value = '';
+      const clearBtn = document.getElementById('clearSearchBtn');
+      if (clearBtn) clearBtn.classList.add('hidden');
+      renderAll();
+    }
+
+    function openFiltersModal() {
+      const modal = document.getElementById('filtersModal');
+      const platSelect = document.getElementById('filterPlatformSelect');
+      if (platSelect) {
+        const counts = {};
+        state.games.forEach(function(g) {
+          getNormalizedGamePlatforms(g).forEach(function(p) {
+            counts[p] = (counts[p] || 0) + 1;
+          });
+        });
+        const sortedPlats = Object.keys(counts).sort(function(a, b) { return counts[b] - counts[a] || a.localeCompare(b); });
+        platSelect.innerHTML = '<option value="ALL">Toutes les plateformes</option>' +
+          sortedPlats.map(function(p) {
+            return '<option value="' + escapeHtml(p) + '">' + escapeHtml(p) + ' (' + counts[p] + ')</option>';
+          }).join('');
+        platSelect.value = state.selectedPlatform;
+      }
+      const decEl = document.getElementById('filterDecadeSelect');
+      if (decEl) decEl.value = state.selectedDecade;
+      const ratEl = document.getElementById('filterRatingSelect');
+      if (ratEl) ratEl.value = state.selectedMinRating;
+      const incEl = document.getElementById('filterIncompleteCheck');
+      if (incEl) incEl.checked = Boolean(state.onlyIncomplete);
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      safeCreateIcons();
+    }
+
+    function closeFiltersModal() {
+      const modal = document.getElementById('filtersModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function applyFiltersFromModal() {
+      const platEl = document.getElementById('filterPlatformSelect');
+      const decEl = document.getElementById('filterDecadeSelect');
+      const ratEl = document.getElementById('filterRatingSelect');
+      const incEl = document.getElementById('filterIncompleteCheck');
+      state.selectedPlatform = platEl ? platEl.value : 'ALL';
+      state.selectedDecade = decEl ? decEl.value : 'ALL';
+      state.selectedMinRating = ratEl ? ratEl.value : 'ALL';
+      state.onlyIncomplete = incEl ? Boolean(incEl.checked) : false;
+      closeFiltersModal();
+      renderAll();
+    }
+
+    function clearSingleAdvancedFilter(key) {
+      if (key === 'platform') state.selectedPlatform = 'ALL';
+      if (key === 'decade') state.selectedDecade = 'ALL';
+      if (key === 'rating') state.selectedMinRating = 'ALL';
+      if (key === 'incomplete') state.onlyIncomplete = false;
+      renderAll();
+    }
+
+    function filterByPlatformFromAnalytics(platformName) {
+      state.selectedPlatform = platformName;
+      closeAnalyticsModal();
+      renderAll();
+      showToast('Filtré sur la plateforme : ' + platformName, 'info', 2200);
+    }
+
+    function renderActiveFilterChips() {
+      const badge = document.getElementById('activeFiltersBadge');
+      const advCount = countAdvancedFilters();
+      if (badge) {
+        if (advCount > 0) {
+          badge.textContent = String(advCount);
+          badge.classList.remove('hidden');
+        } else {
+          badge.classList.add('hidden');
+        }
+      }
+      const container = document.getElementById('activeFilterChips');
+      if (!container) return;
+      if (advCount === 0) {
+        container.classList.add('hidden');
+        container.innerHTML = '';
+        return;
+      }
+      const chips = [];
+      if (state.selectedPlatform !== 'ALL') {
+        chips.push({ key: 'platform', label: 'Console : ' + state.selectedPlatform });
+      }
+      if (state.selectedDecade !== 'ALL') {
+        const labels = { '2020s': '2020+', '2010s': '2010–2019', '2000s': '2000–2009', 'retro': 'Rétro (<2000)', 'unknown': 'Année N/A' };
+        chips.push({ key: 'decade', label: 'Époque : ' + (labels[state.selectedDecade] || state.selectedDecade) });
+      }
+      if (state.selectedMinRating !== 'ALL') {
+        const rLabel = state.selectedMinRating === 'unrated' ? 'Non notés' : ('Note ≥ ' + state.selectedMinRating + '★');
+        chips.push({ key: 'rating', label: rLabel });
+      }
+      if (state.onlyIncomplete) {
+        chips.push({ key: 'incomplete', label: 'Fiches incomplètes' });
+      }
+
+      container.classList.remove('hidden');
+      container.innerHTML = chips.map(function(c) {
+        return '<button type="button" onclick="clearSingleAdvancedFilter(\'' + c.key + '\')" ' +
+          'class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-[11px] font-semibold bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-200 border border-cyan-500/35 transition">' +
+          '<span>' + escapeHtml(c.label) + '</span><i data-lucide="x" class="w-3 h-3 shrink-0"></i></button>';
+      }).join('');
+    }
+
+    function matchesCurrentFilters(g) {
+      const matchCat = state.selectedCategory === 'ALL' || g.category === state.selectedCategory;
+      const matchStatus = state.selectedStatus === 'ALL' || g.status === state.selectedStatus;
+      const q = state.searchQuery.toLowerCase().trim();
+      const matchQuery = !q ||
+        (g.title && g.title.toLowerCase().indexOf(q) !== -1) ||
+        (g.platforms && g.platforms.toLowerCase().indexOf(q) !== -1) ||
+        (g.synopsis && g.synopsis.toLowerCase().indexOf(q) !== -1) ||
+        (g.notes && g.notes.toLowerCase().indexOf(q) !== -1) ||
+        (g.category && g.category.toLowerCase().indexOf(q) !== -1);
+
+      let matchPlat = true;
+      if (state.selectedPlatform !== 'ALL') {
+        matchPlat = getNormalizedGamePlatforms(g).indexOf(state.selectedPlatform) !== -1;
+      }
+
+      let matchDecade = true;
+      if (state.selectedDecade !== 'ALL') {
+        const yr = parseInt(g.releaseYear, 10);
+        if (state.selectedDecade === 'unknown') matchDecade = isNaN(yr);
+        else if (state.selectedDecade === '2020s') matchDecade = !isNaN(yr) && yr >= 2020;
+        else if (state.selectedDecade === '2010s') matchDecade = !isNaN(yr) && yr >= 2010 && yr <= 2019;
+        else if (state.selectedDecade === '2000s') matchDecade = !isNaN(yr) && yr >= 2000 && yr <= 2009;
+        else if (state.selectedDecade === 'retro') matchDecade = !isNaN(yr) && yr < 2000;
+      }
+
+      let matchRating = true;
+      if (state.selectedMinRating !== 'ALL') {
+        const r = Number(g.rating || 0);
+        if (state.selectedMinRating === 'unrated') matchRating = r === 0;
+        else matchRating = r >= Number(state.selectedMinRating);
+      }
+
+      const matchIncomplete = !state.onlyIncomplete || isGameIncomplete(g);
+      return matchCat && matchStatus && matchQuery && matchPlat && matchDecade && matchRating && matchIncomplete;
+    }
+
     function renderGames() {
       const container = document.getElementById('gamesContainer');
       const emptyState = document.getElementById('emptyState');
+      const welcomeCard = document.getElementById('welcomeEmptyCard');
+      const filteredCard = document.getElementById('filteredEmptyCard');
+      const filteredHint = document.getElementById('filteredEmptyHint');
+      const resultsBar = document.getElementById('searchResultsBar');
+      const resultsCountText = document.getElementById('searchResultsCountText');
 
-      let filtered = state.games.filter(function(g) {
-        const matchCat = state.selectedCategory === 'ALL' || g.category === state.selectedCategory;
-        const matchStatus = state.selectedStatus === 'ALL' || g.status === state.selectedStatus;
-        const q = state.searchQuery.toLowerCase().trim();
-        const matchQuery = !q ||
-          (g.title && g.title.toLowerCase().indexOf(q) !== -1) ||
-          (g.platforms && g.platforms.toLowerCase().indexOf(q) !== -1) ||
-          (g.synopsis && g.synopsis.toLowerCase().indexOf(q) !== -1) ||
-          (g.notes && g.notes.toLowerCase().indexOf(q) !== -1) ||
-          (g.category && g.category.toLowerCase().indexOf(q) !== -1);
+      renderActiveFilterChips();
 
-        return matchCat && matchStatus && matchQuery;
-      });
+      let filtered = state.games.filter(matchesCurrentFilters);
 
       filtered.sort(function(a, b) {
         if (state.sortBy === 'alpha') {
@@ -1546,9 +2368,34 @@
         return 0;
       });
 
+      const showResultsBar = state.games.length > 0 && hasActiveFilters();
+      if (resultsBar && resultsCountText) {
+        if (showResultsBar) {
+          resultsBar.classList.remove('hidden');
+          const q = state.searchQuery.trim();
+          const base = filtered.length + (filtered.length > 1 ? ' résultats' : ' résultat');
+          resultsCountText.textContent = q ? (base + ' pour « ' + q + ' »') : (base + ' affiché(s)');
+        } else {
+          resultsBar.classList.add('hidden');
+        }
+      }
+
       if (filtered.length === 0) {
         container.classList.add('hidden');
         emptyState.classList.remove('hidden');
+        if (state.games.length === 0) {
+          if (welcomeCard) welcomeCard.classList.remove('hidden');
+          if (filteredCard) filteredCard.classList.add('hidden');
+        } else {
+          if (welcomeCard) welcomeCard.classList.add('hidden');
+          if (filteredCard) filteredCard.classList.remove('hidden');
+          if (filteredHint) {
+            const q = state.searchQuery.trim();
+            filteredHint.textContent = q
+              ? 'Aucun jeu trouvé pour « ' + q + ' » avec les filtres actuels.'
+              : 'Aucun jeu dans cette sélection. Réinitialisez les filtres pour tout afficher.';
+          }
+        }
         return;
       }
 
@@ -1601,7 +2448,7 @@
       const isSelected = state.batchMode && state.selectedIds.indexOf(game.id) !== -1;
       const statusBadge = getStatusBadgeHtml(game.status);
       const accent = getStatusAccentClasses(game.status);
-      const stars = game.rating > 0 ? '★'.repeat(Math.min(5, game.rating)) : '';
+      const stars = game.rating > 0 ? '★ ' + Math.min(5, game.rating) : '';
       const cover = game.coverUrl || ('https://placehold.co/600x360/1e1b4b/a78bfa?font=montserrat&text=' + encodeURIComponent(game.title));
       const clickHandler = state.batchMode
         ? 'toggleGameSelection(\'' + escapeQuotes(game.id) + '\')'
@@ -1628,6 +2475,7 @@
               '</div>' +
 
               '<button onclick="event.stopPropagation(); ' + (state.batchMode ? 'toggleGameSelection' : 'toggleDoneCheckbox') + '(\'' + escapeQuotes(game.id) + '\')" ' +
+                      'aria-label="' + (state.batchMode ? 'Sélectionner ' + escapeHtml(game.title) : (isDone ? 'Marquer comme À faire' : 'Cocher comme Terminé')) + '" ' +
                       'title="' + (state.batchMode ? 'Sélectionner ce jeu' : (isDone ? 'Marquer comme À faire' : 'Cocher comme Terminé')) + '" ' +
                       'class="card-check absolute top-3 right-3 z-20 w-9 h-9 rounded-xl flex items-center justify-center backdrop-blur-md border transition ' +
                       (state.batchMode
@@ -1647,7 +2495,7 @@
             '</div>' +
 
             '<div class="card-body p-4 space-y-2.5">' +
-              '<h3 onclick="openDetailModal(\'' + escapeQuotes(game.id) + '\')" class="card-title font-display font-bold text-base text-white group-hover:text-violet-300 transition cursor-pointer line-clamp-1 ' + (isDone ? 'line-through decoration-emerald-500/60 text-slate-300' : '') + '">' +
+              '<h3 onclick="openDetailModal(\'' + escapeQuotes(game.id) + '\')" class="card-title font-display font-bold text-base text-white group-hover:text-violet-300 transition cursor-pointer line-clamp-1 ' + (isDone ? 'text-slate-200' : '') + '">' +
                 escapeHtml(game.title) +
               '</h3>' +
 
@@ -1673,13 +2521,13 @@
             buildStatusSelectHtml(game, 'card-select w-full sm:w-auto') +
 
             '<div class="card-actions flex items-center gap-1">' +
-              '<button onclick="openDetailModal(\'' + escapeQuotes(game.id) + '\')" class="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition" title="Voir la fiche complète">' +
+              '<button onclick="openDetailModal(\'' + escapeQuotes(game.id) + '\')" aria-label="Voir la fiche de ' + escapeHtml(game.title) + '" class="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition" title="Voir la fiche complète">' +
                 '<i data-lucide="eye" class="w-4 h-4"></i>' +
               '</button>' +
-              '<button onclick="openGameModal(\'' + escapeQuotes(game.id) + '\')" class="p-2 rounded-lg text-slate-400 hover:text-cyan-300 hover:bg-cyan-500/10 transition" title="Modifier">' +
+              '<button onclick="openGameModal(\'' + escapeQuotes(game.id) + '\')" aria-label="Modifier ' + escapeHtml(game.title) + '" class="p-2 rounded-lg text-slate-400 hover:text-cyan-300 hover:bg-cyan-500/10 transition" title="Modifier">' +
                 '<i data-lucide="pencil" class="w-4 h-4"></i>' +
               '</button>' +
-              '<button onclick="confirmDeleteGame(\'' + escapeQuotes(game.id) + '\')" class="p-2 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 transition" title="Supprimer">' +
+              '<button onclick="confirmDeleteGame(\'' + escapeQuotes(game.id) + '\')" aria-label="Supprimer ' + escapeHtml(game.title) + '" class="p-2 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 transition" title="Supprimer">' +
                 '<i data-lucide="trash-2" class="w-4 h-4"></i>' +
               '</button>' +
             '</div>' +
@@ -1701,6 +2549,7 @@
         '<div class="glass-card rounded-2xl p-3 sm:p-4 flex flex-col sm:flex-row sm:items-center gap-2.5 sm:gap-4 ' + (isSelected ? 'ring-2 ring-violet-400 border-violet-400' : accent.cardBorder) + '">' +
           '<div class="flex items-center gap-2.5 sm:gap-4 flex-1 min-w-0">' +
             '<button onclick="' + (state.batchMode ? 'toggleGameSelection' : 'toggleDoneCheckbox') + '(\'' + escapeQuotes(game.id) + '\')" ' +
+                    'aria-label="' + (state.batchMode ? 'Sélectionner ' + escapeHtml(game.title) : (isDone ? 'Marquer comme À faire' : 'Cocher comme Terminé')) + '" ' +
                     'class="w-10 h-10 sm:w-9 sm:h-9 rounded-xl shrink-0 flex items-center justify-center border transition ' +
                     (state.batchMode
                       ? (isSelected ? 'bg-violet-500 text-white border-violet-300' : 'bg-slate-900 text-violet-300 border-violet-400/50')
@@ -1715,7 +2564,7 @@
                  'class="w-14 h-16 sm:w-20 sm:h-14 rounded-xl object-contain bg-slate-950 shrink-0 cursor-pointer border border-white/10" />' +
 
             '<div class="flex-1 min-w-0 cursor-pointer" onclick="' + clickHandler + '">' +
-              '<h3 class="font-display font-bold text-sm sm:text-base text-white line-clamp-1 ' + (isDone ? 'line-through text-slate-400' : '') + '">' +
+              '<h3 class="font-display font-bold text-sm sm:text-base text-white line-clamp-1 ' + (isDone ? 'text-slate-200' : '') + '">' +
                 escapeHtml(game.title) +
               '</h3>' +
               '<div class="flex items-center gap-1.5 flex-wrap mt-1">' +
@@ -1732,10 +2581,10 @@
           '<div class="flex items-center justify-between sm:justify-end gap-2 pt-2 border-t border-white/10 sm:pt-0 sm:border-t-0 shrink-0">' +
             buildStatusSelectHtml(game, 'min-h-[36px] flex-1 sm:flex-none') +
             '<div class="flex items-center gap-1 shrink-0">' +
-              '<button onclick="openGameModal(\'' + escapeQuotes(game.id) + '\')" class="w-9 h-9 flex items-center justify-center rounded-xl bg-white/5 sm:bg-transparent text-slate-300 hover:text-cyan-300 hover:bg-cyan-500/10 border border-white/10 sm:border-transparent transition" title="Modifier">' +
+              '<button onclick="openGameModal(\'' + escapeQuotes(game.id) + '\')" aria-label="Modifier ' + escapeHtml(game.title) + '" class="w-10 h-10 sm:w-9 sm:h-9 flex items-center justify-center rounded-xl bg-white/5 sm:bg-transparent text-slate-300 hover:text-cyan-300 hover:bg-cyan-500/10 border border-white/10 sm:border-transparent transition" title="Modifier">' +
                 '<i data-lucide="pencil" class="w-4 h-4"></i>' +
               '</button>' +
-              '<button onclick="confirmDeleteGame(\'' + escapeQuotes(game.id) + '\')" class="w-9 h-9 flex items-center justify-center rounded-xl bg-white/5 sm:bg-transparent text-slate-300 hover:text-rose-400 hover:bg-rose-500/10 border border-white/10 sm:border-transparent transition" title="Supprimer">' +
+              '<button onclick="confirmDeleteGame(\'' + escapeQuotes(game.id) + '\')" aria-label="Supprimer ' + escapeHtml(game.title) + '" class="w-10 h-10 sm:w-9 sm:h-9 flex items-center justify-center rounded-xl bg-white/5 sm:bg-transparent text-slate-300 hover:text-rose-400 hover:bg-rose-500/10 border border-white/10 sm:border-transparent transition" title="Supprimer">' +
                 '<i data-lucide="trash-2" class="w-4 h-4"></i>' +
               '</button>' +
             '</div>' +
@@ -1756,7 +2605,9 @@
       if (!game) return;
 
       const previousStatus = game.status;
+      const previousCompletedAt = game.completedAt || '';
       game.status = newStatus;
+      game.completedAt = newStatus === 'Terminé' ? (game.completedAt || new Date().toISOString()) : '';
       renderAll();
 
       if (typeof google !== 'undefined' && google.script && google.script.run) {
@@ -1771,7 +2622,8 @@
           })
           .updateGame({ id: gameId, status: newStatus });
       } else if (isAndroidApk()) {
-        setSyncIndicatorState('syncing');
+        if (hasRemoteSyncConfigured()) setSyncIndicatorState('syncing');
+        else setSyncIndicatorState('local');
         showToast('« ' + game.title + ' » passé en ' + newStatus, 'success');
         window.AndroidBridge.updateStatusAndSync(gameId, newStatus);
       }
@@ -1784,6 +2636,7 @@
       hideCandidatesPanel();
       const dupBanner = document.getElementById('duplicateWarningBanner');
       if (dupBanner) dupBanner.classList.add('hidden');
+      clearTitleValidationError();
       toggleInlineNewCategory(false);
       mergeAllCategories([]);
       populateCategorySelect();
@@ -1818,7 +2671,7 @@
 
       modal.classList.remove('hidden');
       modal.classList.add('flex');
-      lucide.createIcons();
+      safeCreateIcons();
     }
 
     function closeGameModal() {
@@ -1833,7 +2686,7 @@
         btn.disabled = false;
         btn.innerHTML = '<i data-lucide="search-check" class="w-4 h-4 text-violet-300"></i><span>Chercher & Auto-remplir</span>';
       }
-      lucide.createIcons();
+      safeCreateIcons();
 
       const list = Array.isArray(candidatesList) ? candidatesList : [];
       state.lastCandidates = list;
@@ -1849,7 +2702,7 @@
       if (list.length > 1) {
         renderCandidatesList();
         document.getElementById('candidatesPanel').classList.remove('hidden');
-        lucide.createIcons();
+        safeCreateIcons();
         showToast(list.length + ' possibilités trouvées ! Cliquez sur celle de votre choix.', 'success');
       } else {
         hideCandidatesPanel();
@@ -1873,14 +2726,14 @@
       const originalHtml = btn.innerHTML;
       btn.disabled = true;
       btn.innerHTML = '<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>Recherche...</span>';
-      lucide.createIcons();
+      safeCreateIcons();
 
       if (typeof google !== 'undefined' && google.script && google.script.run) {
         google.script.run
           .withSuccessHandler(function(res) {
             btn.disabled = false;
             btn.innerHTML = originalHtml;
-            lucide.createIcons();
+            safeCreateIcons();
 
             const list = (res && res.candidates) ? res.candidates : [];
             window.onAndroidCandidatesFound(list, query);
@@ -1888,7 +2741,7 @@
           .withFailureHandler(function(err) {
             btn.disabled = false;
             btn.innerHTML = originalHtml;
-            lucide.createIcons();
+            safeCreateIcons();
             showToast('Erreur de recherche : ' + err.message, 'error');
           })
           .searchGameCandidates(query);
@@ -1905,34 +2758,35 @@
 
         return (
           '<button type="button" onclick="selectCandidate(' + idx + ', true)" ' +
-                  'class="w-full text-left p-2.5 rounded-xl flex items-center gap-3 border transition ' +
+                  'class="w-full text-left p-2.5 rounded-xl flex items-center gap-2.5 border transition ' +
                   (isSelected
                     ? 'bg-violet-600/25 border-violet-400 text-white shadow-md'
                     : 'bg-slate-900/80 hover:bg-slate-800/90 border-white/10 text-slate-200') + '">' +
             '<img src="' + escapeHtml(thumb) + '" alt="" ' +
                  'onerror="this.src=\'https://placehold.co/120x90/1e1b4b/a78bfa?text=Jeu\'" ' +
-                 'class="w-12 h-12 rounded-lg object-contain bg-slate-950 border border-white/10 shrink-0" />' +
+                 'class="w-11 h-12 rounded-lg object-contain bg-slate-950 border border-white/10 shrink-0" />' +
             '<div class="flex-1 min-w-0">' +
-              '<div class="flex items-center gap-2 flex-wrap">' +
-                '<span class="font-display font-bold text-xs sm:text-sm text-white truncate">' +
-                  escapeHtml(c.matchedTitle) +
-                '</span>' +
-                '<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">' +
+              '<p class="font-display font-bold text-xs sm:text-sm text-white leading-snug line-clamp-2">' +
+                escapeHtml(c.matchedTitle) +
+              '</p>' +
+              '<div class="flex items-center gap-1.5 mt-1 min-w-0">' +
+                '<span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30 shrink-0">' +
                   escapeHtml(c.releaseYear || 'N/A') +
                 '</span>' +
+                '<span class="text-[11px] text-cyan-300/90 truncate">' +
+                  escapeHtml(c.platforms || 'Plateforme non spécifiée') +
+                '</span>' +
               '</div>' +
-              '<p class="text-[11px] text-cyan-300/90 truncate mt-0.5">' +
-                escapeHtml(c.platforms || 'Plateforme non spécifiée') +
-              '</p>' +
             '</div>' +
-            '<div class="shrink-0 pr-1">' +
+            '<div class="shrink-0">' +
               (isSelected
-                ? '<span class="px-2.5 py-1 rounded-lg text-[10px] font-bold bg-emerald-500 text-slate-950">Sélectionné</span>'
-                : '<span class="px-2.5 py-1 rounded-lg text-[10px] font-semibold bg-white/10 text-slate-300">Choisir</span>') +
+                ? '<span class="w-7 h-7 rounded-full bg-emerald-500 text-slate-950 flex items-center justify-center shadow" aria-label="Sélectionné"><i data-lucide="check" class="w-4 h-4 shrink-0"></i></span>'
+                : '<span class="w-7 h-7 rounded-full bg-white/10 text-slate-400 flex items-center justify-center"><i data-lucide="circle" class="w-3.5 h-3.5 shrink-0"></i></span>') +
             '</div>' +
           '</button>'
         );
       }).join('');
+      safeCreateIcons();
     }
 
     function selectCandidate(index, notifyUser) {
@@ -1962,8 +2816,34 @@
       if (panel) panel.classList.add('hidden');
     }
 
+    function clearTitleValidationError() {
+      const errEl = document.getElementById('fieldTitleError');
+      const titleInput = document.getElementById('fieldTitle');
+      if (errEl) errEl.classList.add('hidden');
+      if (titleInput) titleInput.classList.remove('border-rose-500', 'ring-2', 'ring-rose-500/30');
+    }
+
+    function showTitleValidationError() {
+      const errEl = document.getElementById('fieldTitleError');
+      const titleInput = document.getElementById('fieldTitle');
+      if (errEl) errEl.classList.remove('hidden');
+      if (titleInput) {
+        titleInput.classList.add('border-rose-500', 'ring-2', 'ring-rose-500/30');
+        titleInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        titleInput.focus();
+      }
+      safeCreateIcons();
+    }
+
     function handleGameSubmit(event) {
       event.preventDefault();
+
+      const rawTitle = document.getElementById('fieldTitle').value.trim();
+      if (!rawTitle) {
+        showTitleValidationError();
+        return;
+      }
+      clearTitleValidationError();
 
       const inlineCatInput = document.getElementById('inlineNewCategoryInput');
       const inlineCatRow = document.getElementById('inlineNewCategoryRow');
@@ -1972,24 +2852,27 @@
       }
 
       const id = document.getElementById('fieldId').value.trim();
+      const existingGame = id ? state.games.find(function(g) { return g.id === id; }) : null;
+      const nextStatusVal = document.getElementById('fieldStatus').value;
       const payload = {
         id: id,
-        title: document.getElementById('fieldTitle').value.trim(),
+        title: rawTitle,
         category: document.getElementById('fieldCategory').value,
-        status: document.getElementById('fieldStatus').value,
+        status: nextStatusVal,
         releaseYear: document.getElementById('fieldReleaseYear').value.trim(),
         platforms: document.getElementById('fieldPlatforms').value.trim(),
         coverUrl: document.getElementById('fieldCoverUrl').value.trim(),
         synopsis: document.getElementById('fieldSynopsis').value.trim(),
         rating: Number(document.getElementById('fieldRating').value || 0),
-        notes: document.getElementById('fieldNotes').value.trim()
+        notes: document.getElementById('fieldNotes').value.trim(),
+        completedAt: nextStatusVal === 'Terminé' ? ((existingGame && existingGame.completedAt) || new Date().toISOString()) : ''
       };
 
       const submitBtn = document.getElementById('submitGameBtn');
       const originalHtml = submitBtn.innerHTML;
       submitBtn.disabled = true;
       submitBtn.innerHTML = '<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>Enregistrement...</span>';
-      lucide.createIcons();
+      safeCreateIcons();
 
       if (typeof google !== 'undefined' && google.script && google.script.run) {
         if (id) {
@@ -2006,7 +2889,7 @@
             .withFailureHandler(function(err) {
               submitBtn.disabled = false;
               submitBtn.innerHTML = originalHtml;
-              lucide.createIcons();
+              safeCreateIcons();
               showToast('Erreur : ' + err.message, 'error');
             })
             .updateGame(payload);
@@ -2023,20 +2906,22 @@
             .withFailureHandler(function(err) {
               submitBtn.disabled = false;
               submitBtn.innerHTML = originalHtml;
-              lucide.createIcons();
+              safeCreateIcons();
               showToast('Erreur : ' + err.message, 'error');
             })
             .addGame(payload);
         }
       } else if (isAndroidApk()) {
-        // Enregistrement immédiat dans la base SQLite interne + Synchronisation automatique avec le Google Sheet
-        setSyncIndicatorState('syncing');
+        const synced = hasRemoteSyncConfigured();
+        setSyncIndicatorState(synced ? 'syncing' : 'local');
         const savedJson = window.AndroidBridge.upsertGameAndSync(JSON.stringify(payload));
         submitBtn.disabled = false;
         submitBtn.innerHTML = originalHtml;
+        let finalTitle = payload.title;
         if (savedJson) {
           try {
             const savedGame = JSON.parse(savedJson);
+            if (savedGame && savedGame.title) finalTitle = savedGame.title;
             if (id) {
               const idx = state.games.findIndex(function(g) { return g.id === id; });
               if (idx !== -1) state.games[idx] = savedGame;
@@ -2047,43 +2932,107 @@
         }
         closeGameModal();
         renderAll();
-        showToast(id ? '« ' + payload.title + ' » mis à jour et synchronisé !' : '« ' + payload.title + ' » ajouté et synchronisé !', 'success');
+        const suffix = synced ? ' et en cours de synchro…' : ' sur l\'appareil !';
+        showToast((id ? '« ' + finalTitle + ' » mis à jour' : '« ' + finalTitle + ' » enregistré') + suffix, 'success');
       }
     }
 
-    function confirmDeleteGame(gameId) {
+    function quickRatingChange(gameId, newRating) {
       const game = state.games.find(function(g) { return g.id === gameId; });
       if (!game) return;
-      if (!confirm('Supprimer définitivement « ' + game.title + ' » de votre collection ?')) return;
-
-      const backup = state.games.slice();
-      state.games = state.games.filter(function(g) { return g.id !== gameId; });
+      const nextRating = Number(game.rating) === Number(newRating) ? 0 : Number(newRating);
+      const previousRating = Number(game.rating || 0);
+      game.rating = nextRating;
       renderAll();
+
+      const detailModal = document.getElementById('detailModal');
+      if (detailModal && !detailModal.classList.contains('hidden')) {
+        openDetailModal(gameId);
+      }
 
       if (typeof google !== 'undefined' && google.script && google.script.run) {
         google.script.run
           .withSuccessHandler(function() {
-            showToast('« ' + game.title + ' » supprimé.', 'info');
+            showToast(nextRating > 0 ? 'Note mise à jour : ' + nextRating + '/5 ★' : 'Note retirée.', 'success');
           })
           .withFailureHandler(function(err) {
-            state.games = backup;
+            game.rating = previousRating;
             renderAll();
-            showToast('Erreur lors de la suppression : ' + err.message, 'error');
+            showToast('Erreur note : ' + err.message, 'error');
           })
-          .deleteGame(gameId);
+          .updateGame({ id: gameId, rating: nextRating });
       } else if (isAndroidApk()) {
-        setSyncIndicatorState('syncing');
-        window.AndroidBridge.deleteGameAndSync(gameId);
-        showToast('« ' + game.title + ' » supprimé et synchronisé.', 'info');
+        if (hasRemoteSyncConfigured()) setSyncIndicatorState('syncing');
+        else setSyncIndicatorState('local');
+        if (typeof window.AndroidBridge.updateRatingAndSync === 'function') {
+          window.AndroidBridge.updateRatingAndSync(gameId, nextRating);
+        } else {
+          window.AndroidBridge.upsertGameAndSync(JSON.stringify(game));
+        }
+        showToast(nextRating > 0 ? 'Note enregistrée : ' + nextRating + '/5 ★' : 'Note retirée.', 'success');
       }
+    }
+
+    function flushPendingDeletes() {
+      Object.keys(state.pendingDeletes).forEach(function(key) {
+        const item = state.pendingDeletes[key];
+        if (item) {
+          clearTimeout(item.timerId);
+          delete state.pendingDeletes[key];
+          if (typeof item.commit === 'function') item.commit();
+        }
+      });
+    }
+
+    window.addEventListener('beforeunload', flushPendingDeletes);
+
+    function confirmDeleteGame(gameId) {
+      const idx = state.games.findIndex(function(g) { return g.id === gameId; });
+      if (idx === -1) return;
+      const game = state.games[idx];
+
+      state.games.splice(idx, 1);
+      renderAll();
+
+      const commitDelete = function() {
+        delete state.pendingDeletes[gameId];
+        if (typeof google !== 'undefined' && google.script && google.script.run) {
+          google.script.run
+            .withFailureHandler(function(err) {
+              state.games.splice(Math.min(idx, state.games.length), 0, game);
+              renderAll();
+              showToast('Erreur lors de la suppression : ' + err.message, 'error');
+            })
+            .deleteGame(gameId);
+        } else if (isAndroidApk()) {
+          const synced = hasRemoteSyncConfigured();
+          setSyncIndicatorState(synced ? 'syncing' : 'local');
+          window.AndroidBridge.deleteGameAndSync(gameId);
+        }
+      };
+
+      const undoDelete = function() {
+        const pending = state.pendingDeletes[gameId];
+        if (!pending) return;
+        clearTimeout(pending.timerId);
+        delete state.pendingDeletes[gameId];
+        state.games.splice(Math.min(idx, state.games.length), 0, game);
+        renderAll();
+        showToast('« ' + game.title + ' » restauré !', 'success', 2200);
+      };
+
+      const timerId = setTimeout(commitDelete, 5000);
+      state.pendingDeletes[gameId] = { timerId: timerId, commit: commitDelete };
+      showUndoToast('« ' + game.title + ' » supprimé.', undoDelete, 5000);
     }
 
     function openSettingsModal() {
       const modal = document.getElementById('settingsModal');
       refreshSettingsModalStats();
+      updateThemeButtonsUI();
       modal.classList.remove('hidden');
       modal.classList.add('flex');
-      lucide.createIcons();
+      safeCreateIcons();
     }
 
     function closeSettingsModal() {
@@ -2103,6 +3052,7 @@
       }
 
       if (isAndroidApk() && typeof window.AndroidBridge.getSyncMetaJson === 'function') {
+        initOtaUi();
         try {
           const meta = JSON.parse(window.AndroidBridge.getSyncMetaJson());
           if (urlInput && !urlInput.value) {
@@ -2125,23 +3075,90 @@
       }
     }
 
+    function clearSettingsUrlError() {
+      const errEl = document.getElementById('settingsUrlError');
+      const input = document.getElementById('settingsWebAppUrlInput');
+      if (errEl) errEl.classList.add('hidden');
+      if (input) input.classList.remove('border-rose-500', 'ring-2', 'ring-rose-500/30');
+    }
+
+    function showSettingsUrlError(msg) {
+      const errEl = document.getElementById('settingsUrlError');
+      const textEl = document.getElementById('settingsUrlErrorText');
+      const input = document.getElementById('settingsWebAppUrlInput');
+      if (textEl) textEl.textContent = msg;
+      if (errEl) errEl.classList.remove('hidden');
+      if (input) {
+        input.classList.add('border-rose-500', 'ring-2', 'ring-rose-500/30');
+        input.focus();
+      }
+      safeCreateIcons();
+    }
+
+    function validateSyncUrlClient(rawUrl) {
+      const clean = String(rawUrl || '').trim();
+      if (!clean) {
+        return 'Veuillez coller votre lien Google Apps Script (/exec) ou Google Sheets.';
+      }
+      if (!/^https:\/\//i.test(clean)) {
+        return 'Le lien doit commencer par https://';
+      }
+      const isGas = clean.indexOf('script.google.com/macros/s/') !== -1 && /\/exec(\?.*)?$/i.test(clean);
+      const isSheet = /docs\.google\.com\/spreadsheets\/d\/[a-zA-Z0-9_-]{10,}/i.test(clean);
+      if (!isGas && !isSheet) {
+        return 'Lien incomplet ou invalide : attendu https://script.google.com/macros/s/.../exec ou https://docs.google.com/spreadsheets/d/...';
+      }
+      return null;
+    }
+
+    function pasteSyncUrlFromClipboard() {
+      const input = document.getElementById('settingsWebAppUrlInput');
+      if (!input) return;
+      if (isAndroidApk() && typeof window.AndroidBridge.getClipboardText === 'function') {
+        const text = window.AndroidBridge.getClipboardText();
+        if (text) {
+          input.value = text.trim();
+          clearSettingsUrlError();
+          showToast('Lien collé depuis le presse-papiers.', 'info', 2000);
+        } else {
+          showToast('Le presse-papiers est vide.', 'info', 2000);
+        }
+        return;
+      }
+      if (navigator.clipboard && typeof navigator.clipboard.readText === 'function') {
+        navigator.clipboard.readText().then(function(text) {
+          if (text && text.trim()) {
+            input.value = text.trim();
+            clearSettingsUrlError();
+            showToast('Lien collé depuis le presse-papiers.', 'info', 2000);
+          } else {
+            showToast('Le presse-papiers est vide.', 'info', 2000);
+          }
+        }).catch(function() {
+          showToast('Collez manuellement le lien dans le champ.', 'info', 2200);
+        });
+      }
+    }
+
     function saveSettingsAndSync(mode) {
+      flushPendingDeletes();
       const urlInput = document.getElementById('settingsWebAppUrlInput');
       const url = urlInput ? urlInput.value.trim() : '';
 
-      if (!url) {
-        showToast('Veuillez coller le lien de votre application Web (/exec) ou de votre Google Sheet.', 'error');
-        if (urlInput) urlInput.focus();
+      const urlError = validateSyncUrlClient(url);
+      if (urlError) {
+        showSettingsUrlError(urlError);
         return;
       }
+      clearSettingsUrlError();
 
       state.webAppUrl = url;
       if (isAndroidApk()) {
         const saveBtn = document.getElementById('saveSyncBtn');
         if (saveBtn) {
           saveBtn.disabled = true;
-          saveBtn.innerHTML = '<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>Synchronisation en cours...</span>';
-          lucide.createIcons();
+          saveBtn.innerHTML = '<i data-lucide="loader-2" class="w-4 h-4 animate-spin shrink-0"></i><span>Synchronisation en cours...</span>';
+          safeCreateIcons();
         }
         setSyncIndicatorState('syncing');
         window.AndroidBridge.saveUrlAndRunSync(url, mode || 'SYNC');
@@ -2159,26 +3176,45 @@
       const modal = document.getElementById('detailModal');
       const content = document.getElementById('detailModalContent');
       const cover = game.coverUrl || ('https://placehold.co/600x360/1e1b4b/a78bfa?font=montserrat&text=' + encodeURIComponent(game.title));
-      const stars = game.rating > 0 ? '⭐'.repeat(Math.min(5, game.rating)) : 'Non noté';
+      const ratingNum = Number(game.rating || 0);
+      const starsButtons = [1, 2, 3, 4, 5].map(function(n) {
+        const active = n <= ratingNum;
+        return '<button type="button" onclick="quickRatingChange(\'' + escapeQuotes(game.id) + '\', ' + n + ')" ' +
+          'aria-label="Noter ' + n + ' sur 5" ' +
+          'class="w-8 h-8 rounded-lg flex items-center justify-center text-base transition active:scale-90 ' +
+          (active ? 'text-amber-400 bg-amber-500/15 border border-amber-400/35' : 'text-slate-500 hover:text-amber-300 bg-white/5 border border-white/10') + '">' +
+          '★</button>';
+      }).join('');
+
+      const accent = getStatusAccentClasses(game.status);
+      const detailStatusSelect =
+        '<select aria-label="Modifier le statut" onchange="quickStatusChange(\'' + escapeQuotes(game.id) + '\', this.value); openDetailModal(\'' + escapeQuotes(game.id) + '\');" ' +
+                'class="rounded-xl border px-3 py-2 text-xs font-semibold focus:outline-none transition cursor-pointer ' + accent.select + '">' +
+          '<option value="À faire" ' + (game.status === 'À faire' ? 'selected' : '') + '>⏳ À faire</option>' +
+          '<option value="En cours" ' + (game.status === 'En cours' ? 'selected' : '') + '>🔥 En cours</option>' +
+          '<option value="Terminé" ' + (game.status === 'Terminé' ? 'selected' : '') + '>✅ Terminé</option>' +
+        '</select>';
 
       content.innerHTML =
-        '<div class="relative h-56 sm:h-72 w-full bg-slate-950 flex items-center justify-center overflow-hidden">' +
+        '<div class="relative h-52 sm:h-64 w-full bg-slate-950 flex items-center justify-center overflow-hidden">' +
           '<img src="' + escapeHtml(cover) + '" alt="" class="absolute inset-0 w-full h-full object-cover blur-md opacity-40 scale-110" />' +
           '<img src="' + escapeHtml(cover) + '" alt="' + escapeHtml(game.title) + '" class="relative z-10 max-h-full max-w-full object-contain drop-shadow-2xl pb-12 pt-3" />' +
           '<div class="absolute inset-0 z-10 bg-gradient-to-t from-[#0f1424] via-[#0f1424]/30 to-transparent"></div>' +
-          '<button onclick="closeDetailModal()" class="absolute top-3.5 right-3.5 sm:top-4 sm:right-4 z-20 w-10 h-10 sm:w-9 sm:h-9 rounded-xl bg-black/65 text-white flex items-center justify-center hover:bg-black border border-white/10">' +
-            '<i data-lucide="x" class="w-5 h-5"></i>' +
+          '<button type="button" onclick="closeDetailModal()" aria-label="Fermer la fiche du jeu" class="absolute top-3.5 right-3.5 sm:top-4 sm:right-4 z-20 w-10 h-10 sm:w-9 sm:h-9 rounded-xl bg-black/65 text-white flex items-center justify-center hover:bg-black border border-white/10">' +
+            '<i data-lucide="x" class="w-5 h-5 shrink-0"></i>' +
           '</button>' +
           '<div class="absolute bottom-3 left-4 right-4 sm:left-6 sm:right-6 z-20">' +
             '<span class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-violet-600 text-white">' + escapeHtml(game.category) + '</span>' +
-            '<h2 class="font-display text-lg sm:text-2xl font-extrabold text-white mt-1.5 drop-shadow">' + escapeHtml(game.title) + '</h2>' +
+            '<h2 class="font-display text-lg sm:text-2xl font-extrabold text-white mt-1.5 drop-shadow leading-snug">' + escapeHtml(game.title) + '</h2>' +
           '</div>' +
         '</div>' +
         '<div class="p-4 sm:p-6 space-y-3.5 sm:space-y-4">' +
-          '<div class="flex flex-wrap items-center gap-2 text-xs">' +
-            getStatusBadgeHtml(game.status) +
-            '<span class="px-3 py-1 rounded-lg bg-white/5 border border-white/10 text-slate-200">Sortie : <strong>' + escapeHtml(game.releaseYear || 'N/A') + '</strong></span>' +
-            '<span class="px-3 py-1 rounded-lg bg-white/5 border border-white/10 text-slate-200">Note : <strong>' + stars + '</strong></span>' +
+          '<div class="flex flex-wrap items-center justify-between gap-2 text-xs">' +
+            '<div class="flex items-center gap-2">' +
+              detailStatusSelect +
+              '<span class="px-2.5 py-2 rounded-xl bg-white/5 border border-white/10 text-slate-200 font-semibold">' + escapeHtml(game.releaseYear || 'N/A') + '</span>' +
+            '</div>' +
+            '<div class="flex items-center gap-1" role="group" aria-label="Note personnelle sur 5">' + starsButtons + '</div>' +
           '</div>' +
           '<div class="text-xs text-cyan-300 font-medium flex items-center gap-2">' +
             '<i data-lucide="cpu" class="w-4 h-4 shrink-0"></i>' +
@@ -2194,26 +3230,26 @@
                 '<div><strong>Note personnelle :</strong> ' + escapeHtml(game.notes) + '</div>' +
               '</div>'
             : '') +
-          '<div class="flex flex-wrap items-center gap-2 pt-1">' +
-            '<a href="https://howlongtobeat.com/?q=' + encodeURIComponent(game.title || '') + '" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[11px] font-semibold bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-200 border border-indigo-500/30 transition">' +
-              '<i data-lucide="clock" class="w-3.5 h-3.5"></i> HowLongToBeat' +
+          '<div class="grid grid-cols-3 gap-2 pt-1">' +
+            '<a href="https://howlongtobeat.com/?q=' + encodeURIComponent(game.title || '') + '" target="_blank" rel="noopener" class="inline-flex items-center justify-center gap-1.5 px-2 py-2 rounded-xl text-[11px] font-semibold bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-200 border border-indigo-500/30 transition truncate">' +
+              '<i data-lucide="clock" class="w-3.5 h-3.5 shrink-0"></i><span class="truncate">HLTB</span>' +
             '</a>' +
-            '<a href="https://retroachievements.org/searchresults.php?s=' + encodeURIComponent(game.title || '') + '" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[11px] font-semibold bg-amber-500/15 hover:bg-amber-500/25 text-amber-200 border border-amber-500/30 transition">' +
-              '<i data-lucide="trophy" class="w-3.5 h-3.5"></i> RetroAchievements' +
+            '<a href="https://retroachievements.org/searchresults.php?s=' + encodeURIComponent(game.title || '') + '" target="_blank" rel="noopener" class="inline-flex items-center justify-center gap-1.5 px-2 py-2 rounded-xl text-[11px] font-semibold bg-amber-500/15 hover:bg-amber-500/25 text-amber-200 border border-amber-500/30 transition truncate">' +
+              '<i data-lucide="trophy" class="w-3.5 h-3.5 shrink-0"></i><span class="truncate">RetroAch.</span>' +
             '</a>' +
-            '<a href="https://www.youtube.com/results?search_query=' + encodeURIComponent((game.title || '') + ' gameplay') + '" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[11px] font-semibold bg-rose-500/15 hover:bg-rose-500/25 text-rose-200 border border-rose-500/30 transition">' +
-              '<i data-lucide="play-circle" class="w-3.5 h-3.5"></i> Gameplay YouTube' +
+            '<a href="https://www.youtube.com/results?search_query=' + encodeURIComponent((game.title || '') + ' gameplay') + '" target="_blank" rel="noopener" class="inline-flex items-center justify-center gap-1.5 px-2 py-2 rounded-xl text-[11px] font-semibold bg-rose-500/15 hover:bg-rose-500/25 text-rose-200 border border-rose-500/30 transition truncate">' +
+              '<i data-lucide="play-circle" class="w-3.5 h-3.5 shrink-0"></i><span class="truncate">YouTube</span>' +
             '</a>' +
           '</div>' +
           '<div class="flex items-center justify-between gap-2 pt-3 border-t border-white/10">' +
-            '<button onclick="closeDetailModal(); confirmDeleteGame(\'' + escapeQuotes(game.id) + '\')" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold bg-rose-500/15 text-rose-300 border border-rose-500/30 hover:bg-rose-500/25 transition">' +
-              '<i data-lucide="trash-2" class="w-4 h-4"></i> Supprimer' +
+            '<button type="button" onclick="closeDetailModal(); confirmDeleteGame(\'' + escapeQuotes(game.id) + '\')" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold bg-rose-500/15 text-rose-300 border border-rose-500/30 hover:bg-rose-500/25 transition">' +
+              '<i data-lucide="trash-2" class="w-4 h-4 shrink-0"></i><span>Supprimer</span>' +
             '</button>' +
             '<div class="flex items-center gap-2">' +
-              '<button onclick="closeDetailModal(); openGameModal(\'' + escapeQuotes(game.id) + '\')" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-semibold bg-cyan-500/20 text-cyan-200 border border-cyan-500/30 hover:bg-cyan-500/30 transition">' +
-                '<i data-lucide="pencil" class="w-4 h-4"></i> Modifier' +
+              '<button type="button" onclick="closeDetailModal(); openGameModal(\'' + escapeQuotes(game.id) + '\')" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-semibold bg-cyan-500/20 text-cyan-200 border border-cyan-500/30 hover:bg-cyan-500/30 transition">' +
+                '<i data-lucide="pencil" class="w-4 h-4 shrink-0"></i><span>Modifier</span>' +
               '</button>' +
-              '<button onclick="closeDetailModal()" class="px-4 py-2.5 rounded-xl text-xs font-semibold bg-white/10 text-white hover:bg-white/20 transition">' +
+              '<button type="button" onclick="closeDetailModal()" class="px-4 py-2.5 rounded-xl text-xs font-semibold bg-white/10 text-white hover:bg-white/20 transition">' +
                 'Fermer' +
               '</button>' +
             '</div>' +
@@ -2222,7 +3258,7 @@
 
       modal.classList.remove('hidden');
       modal.classList.add('flex');
-      lucide.createIcons();
+      safeCreateIcons();
     }
 
     function closeDetailModal() {
@@ -2250,7 +3286,7 @@
         clearBtn.classList.add('hidden');
       }
       renderGames();
-      lucide.createIcons();
+      safeCreateIcons();
     }
 
     function clearSearch() {
@@ -2262,7 +3298,7 @@
     function handleSortChange(sortValue) {
       state.sortBy = sortValue;
       renderGames();
-      lucide.createIcons();
+      safeCreateIcons();
     }
 
     function setViewMode(mode) {
@@ -2287,7 +3323,7 @@
         }
       }
       renderGames();
-      lucide.createIcons();
+      safeCreateIcons();
     }
 
     function populateCategorySelect() {
@@ -2340,7 +3376,33 @@
       return 'folder';
     }
 
-    function showToast(message, type) {
+    function showUndoToast(message, onUndo, durationMs) {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      toast.className = 'pointer-events-auto glass-panel px-4 py-3 rounded-2xl border border-amber-500/50 bg-slate-900/95 text-white shadow-2xl text-xs font-medium flex items-center justify-between gap-3 transition duration-300';
+      const msgSpan = document.createElement('span');
+      msgSpan.className = 'min-w-0 truncate';
+      msgSpan.textContent = message;
+      const undoBtn = document.createElement('button');
+      undoBtn.type = 'button';
+      undoBtn.className = 'px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-400 text-slate-950 hover:bg-amber-300 shrink-0 transition active:scale-95';
+      undoBtn.textContent = 'Annuler';
+      undoBtn.onclick = function() {
+        toast.remove();
+        if (typeof onUndo === 'function') onUndo();
+      };
+      toast.appendChild(msgSpan);
+      toast.appendChild(undoBtn);
+      container.appendChild(toast);
+
+      setTimeout(function() {
+        if (!toast.parentNode) return;
+        toast.style.opacity = '0';
+        setTimeout(function() { if (toast.parentNode) toast.remove(); }, 300);
+      }, durationMs || 5000);
+    }
+
+    function showToast(message, type, durationMs) {
       const container = document.getElementById('toastContainer');
       const toast = document.createElement('div');
       let colorClasses = 'border-violet-500/40 bg-slate-900/95 text-white';
@@ -2351,10 +3413,11 @@
       toast.innerHTML = '<span>' + escapeHtml(message) + '</span>';
       container.appendChild(toast);
 
+      const delay = typeof durationMs === 'number' ? durationMs : (type === 'error' ? 3500 : 2500);
       setTimeout(function() {
         toast.style.opacity = '0';
         setTimeout(function() { toast.remove(); }, 300);
-      }, 3400);
+      }, delay);
     }
 
     // =========================================================================
@@ -2391,7 +3454,7 @@
       if (match) {
         textEl.textContent = 'Déjà dans votre collection : « ' + match.title + ' » (' + match.category + ' • ' + match.status + ')';
         banner.classList.remove('hidden');
-        lucide.createIcons();
+        safeCreateIcons();
       } else {
         banner.classList.add('hidden');
       }
@@ -2404,12 +3467,12 @@
       const btn = document.getElementById('batchModeToggle');
       if (btn) {
         btn.className = state.batchMode
-          ? 'inline-flex items-center justify-center gap-1.5 h-[38px] sm:h-auto px-3 py-1.5 rounded-xl text-xs font-semibold bg-violet-600 text-white border border-violet-400 shadow-md active:scale-95 transition shrink-0'
-          : 'inline-flex items-center justify-center gap-1.5 h-[38px] sm:h-auto px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-900/90 hover:bg-slate-800 text-slate-300 border border-white/10 active:scale-95 transition shrink-0';
+          ? 'inline-flex items-center justify-center gap-1.5 min-w-[40px] h-[40px] sm:h-auto px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold bg-violet-600 text-white border border-violet-400 shadow-md active:scale-95 transition shrink-0'
+          : 'inline-flex items-center justify-center gap-1.5 min-w-[40px] h-[40px] sm:h-auto px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-900/90 hover:bg-slate-800 text-slate-300 border border-white/10 active:scale-95 transition shrink-0';
       }
       updateBatchActionBar();
       renderGames();
-      lucide.createIcons();
+      safeCreateIcons();
     }
 
     function toggleGameSelection(gameId) {
@@ -2418,44 +3481,36 @@
       else state.selectedIds.splice(idx, 1);
       updateBatchActionBar();
       renderGames();
-      lucide.createIcons();
+      safeCreateIcons();
     }
 
     function selectAllVisibleGames() {
-      const q = state.searchQuery.toLowerCase().trim();
-      state.selectedIds = state.games.filter(function(g) {
-        const matchCat = state.selectedCategory === 'ALL' || g.category === state.selectedCategory;
-        const matchStatus = state.selectedStatus === 'ALL' || g.status === state.selectedStatus;
-        const matchQuery = !q ||
-          (g.title && g.title.toLowerCase().indexOf(q) !== -1) ||
-          (g.platforms && g.platforms.toLowerCase().indexOf(q) !== -1) ||
-          (g.synopsis && g.synopsis.toLowerCase().indexOf(q) !== -1) ||
-          (g.notes && g.notes.toLowerCase().indexOf(q) !== -1) ||
-          (g.category && g.category.toLowerCase().indexOf(q) !== -1);
-        return matchCat && matchStatus && matchQuery;
-      }).map(function(g) { return g.id; });
+      state.selectedIds = state.games.filter(matchesCurrentFilters).map(function(g) { return g.id; });
       updateBatchActionBar();
       renderGames();
-      lucide.createIcons();
+      safeCreateIcons();
     }
 
     function clearBatchSelection() {
       state.selectedIds = [];
       updateBatchActionBar();
       renderGames();
-      lucide.createIcons();
+      safeCreateIcons();
     }
 
     function updateBatchActionBar() {
       const bar = document.getElementById('batchActionBar');
       const badge = document.getElementById('batchCountBadge');
+      const bottomNav = document.getElementById('mobileBottomNav');
       if (!bar || !badge) return;
       if (state.batchMode) {
         bar.classList.remove('hidden');
+        if (bottomNav) bottomNav.classList.add('hidden');
         const n = state.selectedIds.length;
-        badge.textContent = n + (n > 1 ? ' sélectionnés' : ' sélectionné');
+        badge.textContent = n + ' sél.';
       } else {
         bar.classList.add('hidden');
+        if (bottomNav) bottomNav.classList.remove('hidden');
       }
     }
 
@@ -2468,15 +3523,17 @@
       const targetStatus = document.getElementById('batchStatusSelect') ? document.getElementById('batchStatusSelect').value : 'Terminé';
       const targetCategory = document.getElementById('batchCategorySelect') ? document.getElementById('batchCategorySelect').value : state.categories[0];
 
-      if (mode === 'delete' && !confirm('Supprimer définitivement ' + ids.length + ' jeu(x) sélectionné(s) ?')) {
-        return;
-      }
-
       const backup = state.games.map(function(g) { return Object.assign({}, g); });
       if (mode === 'delete') {
         state.games = state.games.filter(function(g) { return ids.indexOf(g.id) === -1; });
       } else if (mode === 'status') {
-        state.games.forEach(function(g) { if (ids.indexOf(g.id) !== -1) g.status = targetStatus; });
+        const nowIso = new Date().toISOString();
+        state.games.forEach(function(g) {
+          if (ids.indexOf(g.id) !== -1) {
+            g.status = targetStatus;
+            g.completedAt = targetStatus === 'Terminé' ? (g.completedAt || nowIso) : '';
+          }
+        });
       } else if (mode === 'category') {
         state.games.forEach(function(g) { if (ids.indexOf(g.id) !== -1) g.category = targetCategory; });
       }
@@ -2484,40 +3541,61 @@
       state.selectedIds = [];
       state.batchMode = false;
       const btn = document.getElementById('batchModeToggle');
-      if (btn) btn.className = 'inline-flex items-center justify-center gap-1.5 h-[38px] sm:h-auto px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-900/90 hover:bg-slate-800 text-slate-300 border border-white/10 active:scale-95 transition shrink-0';
+      if (btn) btn.className = 'inline-flex items-center justify-center gap-1.5 min-w-[40px] h-[40px] sm:h-auto px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-900/90 hover:bg-slate-800 text-slate-300 border border-white/10 active:scale-95 transition shrink-0';
       updateBatchActionBar();
       renderAll();
 
-      if (typeof google !== 'undefined' && google.script && google.script.run) {
-        google.script.run
-          .withSuccessHandler(function(res) {
-            if (res && Array.isArray(res.games)) {
-              state.games = res.games;
+      const executeBatchRemote = function() {
+        if (typeof google !== 'undefined' && google.script && google.script.run) {
+          google.script.run
+            .withSuccessHandler(function(res) {
+              if (res && Array.isArray(res.games)) {
+                state.games = res.games;
+                renderAll();
+              }
+            })
+            .withFailureHandler(function(err) {
+              state.games = backup;
               renderAll();
-            }
-            showToast('Action par lot appliquée sur ' + ids.length + ' jeu(x) !', 'success');
-          })
-          .withFailureHandler(function(err) {
-            state.games = backup;
-            renderAll();
-            showToast('Erreur lot : ' + err.message, 'error');
-          })
-          .batchUpdateGames({ mode: mode, ids: ids, status: targetStatus, category: targetCategory });
-      } else if (isAndroidApk()) {
-        setSyncIndicatorState('syncing');
-        ids.forEach(function(id) {
-          if (mode === 'delete') {
-            window.AndroidBridge.deleteGameAndSync(id);
-          } else if (mode === 'status') {
-            window.AndroidBridge.updateStatusAndSync(id, targetStatus);
-          } else if (mode === 'category') {
-            const game = state.games.find(function(g) { return g.id === id; });
-            if (game) window.AndroidBridge.upsertGameAndSync(JSON.stringify(game));
+              showToast('Erreur lot : ' + err.message, 'error');
+            })
+            .batchUpdateGames({ mode: mode, ids: ids, status: targetStatus, category: targetCategory });
+        } else if (isAndroidApk()) {
+          const synced = hasRemoteSyncConfigured();
+          setSyncIndicatorState(synced ? 'syncing' : 'local');
+          if (typeof window.AndroidBridge.batchUpdateAndSync === 'function') {
+            window.AndroidBridge.batchUpdateAndSync(JSON.stringify({
+              mode: mode,
+              ids: ids,
+              status: targetStatus,
+              category: targetCategory
+            }));
           }
-        });
-        showToast('Action par lot synchronisée (' + ids.length + ' jeu(x)) !', 'success');
+        }
+      };
+
+      if (mode === 'delete') {
+        const batchKey = 'batch_' + Date.now();
+        const commitBatch = function() {
+          delete state.pendingDeletes[batchKey];
+          executeBatchRemote();
+        };
+        const undoBatch = function() {
+          const pending = state.pendingDeletes[batchKey];
+          if (!pending) return;
+          clearTimeout(pending.timerId);
+          delete state.pendingDeletes[batchKey];
+          state.games = backup;
+          renderAll();
+          showToast(ids.length + ' jeu(x) restauré(s) !', 'success', 2200);
+        };
+        const timerId = setTimeout(commitBatch, 5000);
+        state.pendingDeletes[batchKey] = { timerId: timerId, commit: commitBatch };
+        showUndoToast(ids.length + ' jeu(x) supprimé(s).', undoBatch, 5000);
       } else {
-        showToast('Action par lot appliquée (' + ids.length + ' jeu(x)).', 'success');
+        executeBatchRemote();
+        const synced = isAndroidApk() && hasRemoteSyncConfigured();
+        showToast('Action par lot appliquée (' + ids.length + ' jeu(x))' + (synced ? ' — synchro…' : '.'), 'success');
       }
     }
 
@@ -2529,7 +3607,7 @@
       if (actions) actions.classList.add('hidden');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
-      lucide.createIcons();
+      safeCreateIcons();
     }
 
     function closeRandomizerModal() {
@@ -2583,7 +3661,7 @@
           state.randomizerResult = pick;
           if (btn) btn.disabled = false;
           if (actions) actions.classList.remove('hidden');
-          lucide.createIcons();
+          safeCreateIcons();
         }
       }, 70);
     }
@@ -2626,20 +3704,17 @@
         );
       }).join('');
 
-      // 2. Top plateformes
+      // 2. Top plateformes (normalisées : PC (Steam) / PC (Windows) -> PC, cliquables)
       const platformCounts = {};
       games.forEach(function(g) {
-        String(g.platforms || '').split(',').forEach(function(p) {
-          const clean = p.trim();
-          if (clean && clean !== 'Non spécifié') {
-            platformCounts[clean] = (platformCounts[clean] || 0) + 1;
-          }
+        getNormalizedGamePlatforms(g).forEach(function(clean) {
+          platformCounts[clean] = (platformCounts[clean] || 0) + 1;
         });
       });
       const topPlatforms = Object.keys(platformCounts)
         .map(function(k) { return { name: k, count: platformCounts[k] }; })
-        .sort(function(a, b) { return b.count - a.count; })
-        .slice(0, 8);
+        .sort(function(a, b) { return b.count - a.count || a.name.localeCompare(b.name); })
+        .slice(0, 10);
 
       // 3. Note moyenne & Hall of Fame (5 étoiles)
       const rated = games.filter(function(g) { return Number(g.rating) > 0; });
@@ -2648,10 +3723,50 @@
         : '—';
       const hallOfFame = games.filter(function(g) { return Number(g.rating) >= 5; }).slice(0, 6);
 
-      // 4. Fiches incomplètes (jaquette placeholder ou année N/A)
-      const incomplete = games.filter(function(g) {
-        return !g.coverUrl || g.coverUrl.indexOf('placehold.co') !== -1 || !g.releaseYear || g.releaseYear === 'N/A';
+      // 4. Bilan annuel (Gaming Wrapped) basé sur completedAt (fallback updatedAt)
+      const finishedGames = games.filter(function(g) { return g.status === 'Terminé'; });
+      const byYear = {};
+      finishedGames.forEach(function(g) {
+        const rawDate = g.completedAt || g.updatedAt || '';
+        const yrMatch = String(rawDate).match(/^(\d{4})/);
+        const yrKey = yrMatch ? yrMatch[1] : 'Autres';
+        if (!byYear[yrKey]) byYear[yrKey] = [];
+        byYear[yrKey].push(g);
       });
+      const recapYears = Object.keys(byYear).sort(function(a, b) {
+        if (a === 'Autres') return 1;
+        if (b === 'Autres') return -1;
+        return Number(b) - Number(a);
+      });
+      const annualRecapHtml = recapYears.map(function(yr) {
+        const yrGames = byYear[yr];
+        const yrRated = yrGames.filter(function(g) { return Number(g.rating) > 0; });
+        const yrAvg = yrRated.length > 0
+          ? (yrRated.reduce(function(acc, g) { return acc + Number(g.rating); }, 0) / yrRated.length).toFixed(1) + ' ★'
+          : '';
+        const topTitles = yrGames.slice(0, 4).map(function(g) {
+          return '<button type="button" onclick="closeAnalyticsModal(); openDetailModal(\'' + escapeQuotes(g.id) + '\')" class="px-2 py-0.5 rounded-lg text-[11px] bg-white/5 hover:bg-white/15 text-slate-200 border border-white/10 transition truncate max-w-[160px]">' + escapeHtml(g.title) + '</button>';
+        }).join('');
+        return (
+          '<div class="p-3 rounded-xl bg-white/5 border border-white/10 space-y-2">' +
+            '<div class="flex items-center justify-between gap-2">' +
+              '<span class="font-display font-bold text-sm text-white">' + escapeHtml(yr) + '</span>' +
+              '<div class="flex items-center gap-2 text-xs">' +
+                (yrAvg ? '<span class="text-amber-300 font-semibold">' + yrAvg + '</span>' : '') +
+                '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">' +
+                  yrGames.length + (yrGames.length > 1 ? ' terminés' : ' terminé') +
+                '</span>' +
+              '</div>' +
+            '</div>' +
+            '<div class="flex flex-wrap gap-1.5">' + topTitles +
+              (yrGames.length > 4 ? '<span class="text-[11px] text-slate-400 self-center">+' + (yrGames.length - 4) + ' autres</span>' : '') +
+            '</div>' +
+          '</div>'
+        );
+      }).join('');
+
+      // 5. Fiches incomplètes (jaquette placeholder ou année N/A)
+      const incomplete = games.filter(isGameIncomplete);
 
       container.innerHTML =
         '<div class="grid grid-cols-3 gap-2.5">' +
@@ -2660,7 +3775,7 @@
             '<p class="font-display text-xl font-extrabold text-amber-400 mt-0.5">' + avgRating + ' ★</p>' +
           '</div>' +
           '<div class="p-3 rounded-2xl bg-slate-950/70 border border-white/10 text-center">' +
-            '<p class="text-[10px] uppercase text-slate-400 font-semibold">Coups de cœur</p>' +
+            '<p class="text-[10px] uppercase text-slate-400 font-semibold">5 étoiles</p>' +
             '<p class="font-display text-xl font-extrabold text-violet-300 mt-0.5">' + hallOfFame.length + '</p>' +
           '</div>' +
           '<div class="p-3 rounded-2xl bg-slate-950/70 border border-white/10 text-center">' +
@@ -2669,17 +3784,32 @@
           '</div>' +
         '</div>' +
 
+        '<div class="p-4 rounded-2xl bg-slate-950/60 border border-white/10 space-y-2.5">' +
+          '<div class="flex items-center justify-between">' +
+            '<h4 class="text-xs font-bold uppercase tracking-wider text-emerald-300">📅 Bilan annuel</h4>' +
+            '<span class="text-[11px] text-slate-400">' + finishedGames.length + ' jeu(x) terminé(s)</span>' +
+          '</div>' +
+          (annualRecapHtml || '<p class="text-xs text-slate-400">Cochez un jeu comme « Terminé » pour démarrer votre bilan annuel.</p>') +
+        '</div>' +
+
         '<div class="p-4 rounded-2xl bg-slate-950/60 border border-white/10 space-y-3">' +
           '<h4 class="text-xs font-bold uppercase tracking-wider text-violet-300">Progression par liste</h4>' +
           (catStatsHtml || '<p class="text-xs text-slate-400">Aucune donnée.</p>') +
         '</div>' +
 
         '<div class="p-4 rounded-2xl bg-slate-950/60 border border-white/10 space-y-2.5">' +
-          '<h4 class="text-xs font-bold uppercase tracking-wider text-cyan-300">Top Consoles & Plateformes</h4>' +
+          '<div class="flex items-center justify-between gap-2">' +
+            '<h4 class="text-xs font-bold uppercase tracking-wider text-cyan-300">Top Consoles & Plateformes</h4>' +
+            '<span class="text-[10px] text-slate-400">Touchez pour filtrer</span>' +
+          '</div>' +
           '<div class="flex flex-wrap gap-1.5">' +
             (topPlatforms.length > 0
               ? topPlatforms.map(function(p) {
-                  return '<span class="px-2.5 py-1 rounded-xl text-xs font-semibold bg-cyan-500/15 text-cyan-200 border border-cyan-500/30">' + escapeHtml(p.name) + ' <strong class="text-white">' + p.count + '</strong></span>';
+                  return '<button type="button" onclick="filterByPlatformFromAnalytics(\'' + escapeQuotes(p.name) + '\')" ' +
+                    'class="inline-flex items-center gap-1.5 pl-2.5 pr-1.5 py-1 rounded-xl text-xs font-semibold bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-200 border border-cyan-500/30 transition active:scale-95">' +
+                    '<span>' + escapeHtml(p.name) + '</span>' +
+                    '<span class="px-1.5 py-0.5 rounded-lg text-[10px] font-extrabold bg-violet-600 text-white keep-white-text leading-none">' + p.count + '</span>' +
+                  '</button>';
                 }).join('')
               : '<span class="text-xs text-slate-400">Aucune plateforme enregistrée.</span>') +
           '</div>' +
@@ -2712,7 +3842,7 @@
 
       modal.classList.remove('hidden');
       modal.classList.add('flex');
-      lucide.createIcons();
+      safeCreateIcons();
     }
 
     function closeAnalyticsModal() {
@@ -2723,14 +3853,16 @@
 
     // --- GESTIONNAIRE DE LISTES / CATÉGORIES PERSONNALISÉES ---
     function openCategoriesModal() {
+      state.editingCategoryIdx = -1;
       const modal = document.getElementById('categoriesModal');
       renderCategoriesManager();
       modal.classList.remove('hidden');
       modal.classList.add('flex');
-      lucide.createIcons();
+      safeCreateIcons();
     }
 
     function closeCategoriesModal() {
+      state.editingCategoryIdx = -1;
       const modal = document.getElementById('categoriesModal');
       modal.classList.add('hidden');
       modal.classList.remove('flex');
@@ -2739,22 +3871,117 @@
     function renderCategoriesManager() {
       const listEl = document.getElementById('categoriesManagerList');
       if (!listEl) return;
-      listEl.innerHTML = state.categories.map(function(cat) {
+      listEl.innerHTML = state.categories.map(function(cat, idx) {
         const count = state.games.filter(function(g) { return g.category === cat; }).length;
+        const isEditing = state.editingCategoryIdx === idx;
+        if (isEditing) {
+          return (
+            '<div class="flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-slate-950/75 border border-violet-500/60">' +
+              '<input id="renameCategoryInput_' + idx + '" type="text" value="' + escapeHtml(cat) + '" ' +
+                'onkeydown="if(event.key===\'Enter\'){ event.preventDefault(); confirmRenameCategory(' + idx + '); }" ' +
+                'class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-slate-900 border border-white/15 text-xs text-white focus:outline-none focus:border-violet-400" />' +
+              '<button type="button" onclick="confirmRenameCategory(' + idx + ')" aria-label="Valider le nouveau nom" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-gradient-to-r from-violet-600 to-cyan-600 text-white shrink-0">OK</button>' +
+              '<button type="button" onclick="cancelRenameCategory()" aria-label="Annuler le renommage" class="p-1.5 rounded-lg text-slate-400 hover:text-white bg-white/5 shrink-0"><i data-lucide="x" class="w-3.5 h-3.5 shrink-0"></i></button>' +
+            '</div>'
+          );
+        }
         return (
           '<div class="flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl bg-slate-950/75 border border-white/10">' +
-            '<div class="flex items-center gap-2 min-w-0">' +
+            '<div class="flex items-center gap-2 min-w-0 flex-1">' +
               '<i data-lucide="' + getCategoryIcon(cat) + '" class="w-4 h-4 text-violet-400 shrink-0"></i>' +
               '<span class="text-xs font-semibold text-white truncate">' + escapeHtml(cat) + '</span>' +
-              '<span class="px-1.5 py-0.5 rounded-md text-[10px] bg-white/10 text-slate-300">' + count + '</span>' +
+              '<span class="px-1.5 py-0.5 rounded-md text-[10px] bg-white/10 text-slate-300 shrink-0">' + count + '</span>' +
             '</div>' +
-            (state.categories.length > 1 && count === 0
-              ? '<button type="button" onclick="removeCustomCategory(\'' + escapeQuotes(cat) + '\')" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 transition" title="Supprimer cette liste vide"><i data-lucide="trash-2" class="w-4 h-4"></i></button>'
-              : '<span class="text-[10px] text-slate-500">' + (count > 0 ? 'Utilisée' : '') + '</span>') +
+            '<div class="flex items-center gap-1 shrink-0">' +
+              '<button type="button" onclick="moveCategory(' + idx + ', -1)" ' + (idx === 0 ? 'disabled ' : '') + 'aria-label="Monter la liste" title="Monter" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 disabled:opacity-30 transition"><i data-lucide="arrow-up" class="w-3.5 h-3.5 shrink-0"></i></button>' +
+              '<button type="button" onclick="moveCategory(' + idx + ', 1)" ' + (idx === state.categories.length - 1 ? 'disabled ' : '') + 'aria-label="Descendre la liste" title="Descendre" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 disabled:opacity-30 transition"><i data-lucide="arrow-down" class="w-3.5 h-3.5 shrink-0"></i></button>' +
+              '<button type="button" onclick="startRenameCategory(' + idx + ')" aria-label="Renommer ' + escapeHtml(cat) + '" title="Renommer cette liste" class="p-1.5 rounded-lg text-slate-400 hover:text-cyan-300 hover:bg-cyan-500/10 transition"><i data-lucide="pencil" class="w-3.5 h-3.5 shrink-0"></i></button>' +
+              (state.categories.length > 1 && count === 0
+                ? '<button type="button" onclick="removeCustomCategory(\'' + escapeQuotes(cat) + '\')" aria-label="Supprimer ' + escapeHtml(cat) + '" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 transition" title="Supprimer cette liste vide"><i data-lucide="trash-2" class="w-3.5 h-3.5 shrink-0"></i></button>'
+                : '') +
+            '</div>' +
           '</div>'
         );
       }).join('');
-      lucide.createIcons();
+      safeCreateIcons();
+      if (state.editingCategoryIdx >= 0) {
+        const inp = document.getElementById('renameCategoryInput_' + state.editingCategoryIdx);
+        if (inp) {
+          inp.focus();
+          inp.select();
+        }
+      }
+    }
+
+    function moveCategory(idx, delta) {
+      const target = idx + delta;
+      if (target < 0 || target >= state.categories.length) return;
+      const tmp = state.categories[idx];
+      state.categories[idx] = state.categories[target];
+      state.categories[target] = tmp;
+      populateCategorySelect();
+      renderCategoriesManager();
+      renderAll();
+      persistCategories();
+    }
+
+    function startRenameCategory(idx) {
+      state.editingCategoryIdx = idx;
+      renderCategoriesManager();
+    }
+
+    function cancelRenameCategory() {
+      state.editingCategoryIdx = -1;
+      renderCategoriesManager();
+    }
+
+    function confirmRenameCategory(idx) {
+      const oldName = state.categories[idx];
+      const inp = document.getElementById('renameCategoryInput_' + idx);
+      const newName = inp ? inp.value.trim() : '';
+      if (!oldName || !newName) {
+        showToast('Saisissez un nom de liste valide.', 'error');
+        return;
+      }
+      if (newName === oldName) {
+        cancelRenameCategory();
+        return;
+      }
+      if (state.categories.some(function(c, i) { return i !== idx && c.toLowerCase() === newName.toLowerCase(); })) {
+        showToast('Une liste porte déjà ce nom.', 'error');
+        return;
+      }
+
+      state.categories[idx] = newName;
+      state.games.forEach(function(g) {
+        if (g.category === oldName) g.category = newName;
+      });
+      if (state.selectedCategory === oldName) {
+        state.selectedCategory = newName;
+      }
+      state.editingCategoryIdx = -1;
+      try { localStorage.setItem('gamecheck_custom_categories', JSON.stringify(state.categories)); } catch (e) {}
+      populateCategorySelect();
+      renderCategoriesManager();
+      renderAll();
+
+      if (typeof google !== 'undefined' && google.script && google.script.run) {
+        google.script.run
+          .withSuccessHandler(function() {
+            showToast('Liste renommée en « ' + newName + ' » !', 'success');
+          })
+          .withFailureHandler(function(err) {
+            showToast('Erreur renommage : ' + err.message, 'error');
+          })
+          .renameCategory(oldName, newName);
+      } else if (isAndroidApk() && typeof window.AndroidBridge.renameCategoryAndSync === 'function') {
+        const synced = hasRemoteSyncConfigured();
+        setSyncIndicatorState(synced ? 'syncing' : 'local');
+        window.AndroidBridge.renameCategoryAndSync(oldName, newName);
+        showToast('Liste renommée en « ' + newName + ' »' + (synced ? ' — synchro…' : ' sur l\'appareil !'), 'success');
+      } else {
+        persistCategories();
+      }
     }
 
     function addCustomCategory() {
@@ -2782,9 +4009,12 @@
         row.classList.remove('hidden');
         if (input) {
           input.value = '';
-          setTimeout(function() { input.focus(); }, 30);
+          setTimeout(function() {
+            input.focus();
+            input.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }, 80);
         }
-        lucide.createIcons();
+        safeCreateIcons();
       } else {
         row.classList.add('hidden');
         if (input) input.value = '';
@@ -2807,7 +4037,7 @@
         state.categories.push(finalName);
         populateCategorySelect();
         renderCategoryTabs();
-        lucide.createIcons();
+        safeCreateIcons();
         persistCategories();
       } else {
         showToast('Catégorie « ' + finalName + ' » sélectionnée.', 'info');
@@ -2931,25 +4161,28 @@
             showToast('Erreur sauvegarde listes : ' + err.message, 'error');
           })
           .saveCategories(state.categories);
+      } else if (isAndroidApk() && typeof window.AndroidBridge.saveCategories === 'function') {
+        window.AndroidBridge.saveCategories(JSON.stringify(state.categories));
+        showToast(hasRemoteSyncConfigured() ? 'Liste mise à jour et synchronisée !' : 'Liste enregistrée sur l\'appareil !', 'success');
       } else {
         showToast('Liste mise à jour !', 'success');
       }
     }
 
-    // --- EXPORT & SAUVEGARDE LOCALE (JSON / CSV) ---
+    // --- EXPORT & IMPORT LOCAL (JSON / CSV) ---
     function exportCollection(format) {
       if (state.games.length === 0) {
         showToast('Aucun jeu à exporter.', 'info');
         return;
       }
       let content = '';
-      let mime = 'application/json;charset=utf-8';
+      let mime = 'application/json';
       let ext = 'json';
 
       if (format === 'csv') {
-        mime = 'text/csv;charset=utf-8';
+        mime = 'text/csv';
         ext = 'csv';
-        const cols = ['title', 'category', 'status', 'releaseYear', 'platforms', 'rating', 'notes', 'coverUrl'];
+        const cols = ['title', 'category', 'status', 'releaseYear', 'platforms', 'rating', 'notes', 'completedAt', 'coverUrl'];
         const csvEsc = function(v) { return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; };
         content = '\uFEFF' + cols.join(';') + '\n' + state.games.map(function(g) {
           return cols.map(function(c) { return csvEsc(g[c]); }).join(';');
@@ -2958,17 +4191,262 @@
         content = JSON.stringify({ version: APP_VERSION, exportedAt: new Date().toISOString(), categories: state.categories, games: state.games }, null, 2);
       }
 
-      const blob = new Blob([content], { type: mime });
+      const filename = 'GameCheck-backup-' + new Date().toISOString().slice(0, 10) + '.' + ext;
+
+      if (isAndroidApk() && typeof window.AndroidBridge.exportFileToDownloads === 'function') {
+        try {
+          const rawRes = window.AndroidBridge.exportFileToDownloads(filename, mime, content, false);
+          const res = JSON.parse(rawRes || '{}');
+          if (res.ok) {
+            showToast('Fichier enregistré dans Téléchargements : ' + (res.filename || filename), 'success');
+          } else {
+            showToast('Échec de l\'export : ' + (res.error || 'erreur inconnue'), 'error');
+          }
+        } catch (e) {
+          showToast('Échec de l\'export : ' + e.message, 'error');
+        }
+        return;
+      }
+
+      const blob = new Blob([content], { type: mime + ';charset=utf-8' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = 'GameCheck-backup-' + new Date().toISOString().slice(0, 10) + '.' + ext;
+      a.download = filename;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
       setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
       showToast('Export ' + ext.toUpperCase() + ' téléchargé (' + state.games.length + ' jeux) !', 'success');
     }
+
+    function triggerImportJson() {
+      const inp = document.getElementById('importJsonInput');
+      if (inp) {
+        inp.value = '';
+        inp.click();
+      }
+    }
+
+    function handleImportJsonFile(event) {
+      const file = event && event.target && event.target.files ? event.target.files[0] : null;
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(ev) {
+        try {
+          const parsed = JSON.parse(String(ev.target.result || ''));
+          const importedGames = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.games) ? parsed.games : []);
+          const importedCats = Array.isArray(parsed.categories) ? parsed.categories : [];
+          if (importedGames.length === 0) {
+            showToast('Aucun jeu trouvé dans ce fichier JSON.', 'error');
+            return;
+          }
+          if (importedCats.length > 0) {
+            mergeAllCategories(importedCats);
+            persistCategories();
+          }
+          let added = 0;
+          importedGames.forEach(function(g) {
+            if (!g || !g.title) return;
+            const exists = state.games.some(function(ex) {
+              return (g.id && ex.id === g.id) || normalizeForMatch(ex.title) === normalizeForMatch(g.title);
+            });
+            if (!exists) {
+              if (isAndroidApk()) {
+                const savedJson = window.AndroidBridge.upsertGameAndSync(JSON.stringify(g));
+                if (savedJson) {
+                  try { state.games.unshift(JSON.parse(savedJson)); } catch (e) {}
+                }
+              } else {
+                state.games.unshift(g);
+              }
+              added++;
+            }
+          });
+          renderAll();
+          closeSettingsModal();
+          showToast(added + ' jeu(x) importé(s) depuis le fichier JSON !', 'success');
+        } catch (err) {
+          showToast('Fichier JSON invalide : ' + err.message, 'error');
+        }
+      };
+      reader.readAsText(file, 'UTF-8');
+    }
+
+    // =========================================================================
+    // SYSTÈME DE MISE À JOUR OTA (GITHUB RELEASES — INSPIRÉ DE LITERA)
+    // =========================================================================
+    function formatFileSizeFr(bytes) {
+      const n = Number(bytes || 0);
+      if (!n || n <= 0) return '';
+      if (n >= 1024 * 1024) return (n / (1024 * 1024)).toFixed(1).replace('.', ',') + ' Mo';
+      return Math.round(n / 1024) + ' Ko';
+    }
+
+    function initOtaUi() {
+      const section = document.getElementById('otaSettingsSection');
+      if (!section) return;
+      if (!isAndroidApk() || typeof window.AndroidBridge.checkForAppUpdate !== 'function') {
+        section.classList.add('hidden');
+        return;
+      }
+      section.classList.remove('hidden');
+      const badge = document.getElementById('otaVersionBadge');
+      const hint = document.getElementById('otaSettingsHint');
+      try {
+        const meta = JSON.parse(window.AndroidBridge.getAppUpdateMetaJson() || '{}');
+        if (badge) {
+          badge.textContent = meta.availableVersion
+            ? ('v' + APP_VERSION + ' → v' + meta.availableVersion)
+            : ('v' + (meta.currentVersion || APP_VERSION));
+        }
+        if (hint && meta.availableVersion) {
+          hint.textContent = 'Nouvelle version v' + meta.availableVersion + ' disponible sur GitHub !';
+        }
+      } catch (e) {}
+    }
+
+    function triggerManualOtaCheck() {
+      if (!isAndroidApk() || typeof window.AndroidBridge.checkForAppUpdate !== 'function') return;
+      const btn = document.getElementById('checkOtaUpdateBtn');
+      const lbl = document.getElementById('checkOtaUpdateBtnLabel');
+      if (btn) btn.disabled = true;
+      if (lbl) lbl.textContent = 'Vérification en cours…';
+      window.AndroidBridge.checkForAppUpdate(true);
+    }
+
+    function openOtaUpdateModal(releaseObj) {
+      state.otaRelease = releaseObj;
+      state.otaBusy = false;
+      const modal = document.getElementById('updateModal');
+      const titleEl = document.getElementById('otaModalTitle');
+      const subEl = document.getElementById('otaModalSubtitle');
+      const notesEl = document.getElementById('otaModalChangelog');
+      const progWrap = document.getElementById('otaProgressWrap');
+      const installBtn = document.getElementById('otaInstallBtn');
+      const installTxt = document.getElementById('otaInstallBtnText');
+
+      if (titleEl) titleEl.textContent = 'Mise à jour v' + (releaseObj.version || '');
+      const sizeTxt = formatFileSizeFr(releaseObj.sizeBytes);
+      if (subEl) {
+        subEl.textContent = 'v' + (releaseObj.currentVersion || APP_VERSION) + ' → v' + releaseObj.version + (sizeTxt ? ' (' + sizeTxt + ')' : '');
+      }
+      if (notesEl) {
+        notesEl.textContent = (releaseObj.changelog && releaseObj.changelog.trim())
+          ? releaseObj.changelog.trim()
+          : 'Améliorations de stabilité, performances et nouvelles fonctionnalités.';
+      }
+      if (progWrap) progWrap.classList.add('hidden');
+      if (installBtn) installBtn.disabled = false;
+      if (installTxt) installTxt.textContent = 'Installer la mise à jour';
+
+      closeSettingsModal();
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      safeCreateIcons();
+    }
+
+    function closeOtaUpdateModal() {
+      const modal = document.getElementById('updateModal');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+      state.otaBusy = false;
+    }
+
+    function postponeCurrentOtaUpdate() {
+      const ver = state.otaRelease && state.otaRelease.version;
+      closeOtaUpdateModal();
+      if (ver && isAndroidApk() && typeof window.AndroidBridge.postponeAppUpdate === 'function') {
+        window.AndroidBridge.postponeAppUpdate(ver);
+      }
+    }
+
+    function startOtaDownloadAndInstall() {
+      const rel = state.otaRelease;
+      if (!rel || !isAndroidApk() || typeof window.AndroidBridge.downloadAndInstallUpdate !== 'function') return;
+      state.otaBusy = true;
+      const installBtn = document.getElementById('otaInstallBtn');
+      const installTxt = document.getElementById('otaInstallBtnText');
+      const progWrap = document.getElementById('otaProgressWrap');
+      if (installBtn) installBtn.disabled = true;
+      if (installTxt) installTxt.textContent = 'Téléchargement…';
+      if (progWrap) progWrap.classList.remove('hidden');
+      window.AndroidBridge.downloadAndInstallUpdate(
+        String(rel.version || ''),
+        String(rel.downloadUrl || ''),
+        String(rel.fileName || ''),
+        Number(rel.sizeBytes || 0),
+        String(rel.sha256 || '')
+      );
+    }
+
+    function openOtaInBrowser() {
+      const rel = state.otaRelease;
+      if (!rel || !rel.downloadUrl) return;
+      if (isAndroidApk() && typeof window.AndroidBridge.openUpdateInBrowser === 'function') {
+        if (window.AndroidBridge.openUpdateInBrowser(rel.downloadUrl)) {
+          closeOtaUpdateModal();
+        }
+      } else {
+        window.open(rel.downloadUrl, '_blank', 'noopener');
+      }
+    }
+
+    window.onAndroidOtaStateChanged = function(evt) {
+      if (!evt) return;
+      const checkBtn = document.getElementById('checkOtaUpdateBtn');
+      const checkLbl = document.getElementById('checkOtaUpdateBtnLabel');
+      const hint = document.getElementById('otaSettingsHint');
+      const status = evt.status;
+
+      if (status === 'checking') {
+        if (checkBtn) checkBtn.disabled = true;
+        if (checkLbl) checkLbl.textContent = 'Vérification en cours…';
+        return;
+      }
+
+      if (checkBtn) checkBtn.disabled = false;
+      if (checkLbl) checkLbl.textContent = 'Vérifier les mises à jour';
+
+      if (status === 'available') {
+        initOtaUi();
+        openOtaUpdateModal(evt);
+      } else if (status === 'up_to_date') {
+        if (hint) hint.textContent = evt.message || ('GameCheck v' + APP_VERSION + ' est à jour !');
+        showToast(evt.message || ('GameCheck v' + APP_VERSION + ' est à jour !'), 'success');
+      } else if (status === 'downloading') {
+        state.otaBusy = true;
+        const pct = Math.max(0, Math.min(100, Number(evt.progress || 0)));
+        const progWrap = document.getElementById('otaProgressWrap');
+        const progBar = document.getElementById('otaProgressBar');
+        const progPct = document.getElementById('otaProgressPct');
+        const progLbl = document.getElementById('otaProgressLabel');
+        if (progWrap) progWrap.classList.remove('hidden');
+        if (progBar) progBar.style.width = pct + '%';
+        if (progPct) progPct.textContent = pct + '%';
+        if (progLbl) progLbl.textContent = pct >= 100 ? 'Vérification de l\'APK…' : 'Téléchargement de l\'APK…';
+      } else if (status === 'need_permission') {
+        state.otaBusy = false;
+        const installBtn = document.getElementById('otaInstallBtn');
+        const installTxt = document.getElementById('otaInstallBtnText');
+        if (installBtn) installBtn.disabled = false;
+        if (installTxt) installTxt.textContent = 'Réessayer l\'installation';
+        showToast(evt.message || 'Autorisez l\'installation depuis cette source puis réessayez.', 'info', 4500);
+      } else if (status === 'installing') {
+        state.otaBusy = false;
+        closeOtaUpdateModal();
+        showToast('Installateur Android lancé !', 'success');
+      } else if (status === 'error') {
+        state.otaBusy = false;
+        const installBtn = document.getElementById('otaInstallBtn');
+        const installTxt = document.getElementById('otaInstallBtnText');
+        if (installBtn) installBtn.disabled = false;
+        if (installTxt) installTxt.textContent = 'Installer la mise à jour';
+        showToast(evt.message || 'Erreur lors de la mise à jour OTA.', 'error');
+      }
+    };
 
     function escapeHtml(str) {
       return String(str || '')
