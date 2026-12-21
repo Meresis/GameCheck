@@ -261,16 +261,22 @@
 
     @media (max-width: 639px) {
       body {
-        padding-bottom: calc(84px + env(safe-area-inset-bottom));
+        padding-bottom: calc(64px + env(safe-area-inset-bottom));
+      }
+      html.android-apk body {
+        padding-bottom: 62px !important;
       }
 
-      /* En-tête compact sur 2 lignes + masquage barre de recherche au scroll */
+      /* En-tête ultra-compact collé au haut de l'écran + masquage barre de recherche au scroll */
       header.app-header {
         padding-top: env(safe-area-inset-top);
       }
+      html.android-apk header.app-header {
+        padding-top: 0 !important;
+      }
       header.app-header #headerSearchWrap {
         transition: max-height 0.22s ease, opacity 0.2s ease, margin 0.22s ease;
-        max-height: 54px;
+        max-height: 46px;
         opacity: 1;
         overflow: hidden;
       }
@@ -281,25 +287,25 @@
         pointer-events: none;
       }
 
-      /* Contenu principal plus aéré mais compact */
+      /* Contenu principal optimisé pour afficher un maximum de jeux */
       main.app-main {
-        padding: 12px 12px 0 12px !important;
+        padding: 8px 10px 0 10px !important;
       }
       main.app-main > section + section {
-        margin-top: 12px !important;
+        margin-top: 8px !important;
       }
 
-      /* Statistiques : 4 tuiles compactes sur une seule ligne */
+      /* Statistiques : 4 tuiles fines sur une seule ligne */
       .stats-grid {
         grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
-        gap: 8px !important;
+        gap: 6px !important;
       }
       .stats-grid > div {
         flex-direction: column;
         justify-content: center !important;
         text-align: center;
-        padding: 10px 4px !important;
-        border-radius: 16px !important;
+        padding: 6px 4px !important;
+        border-radius: 12px !important;
       }
       .stats-grid > div > div:first-child {
         min-width: 0;
@@ -314,25 +320,30 @@
         white-space: nowrap;
       }
       .stats-grid p:nth-child(2) {
-        font-size: 22px !important;
+        font-size: 18px !important;
         line-height: 1.1 !important;
-        margin-top: 2px !important;
+        margin-top: 1px !important;
       }
       .stats-grid p:nth-child(3) {
         font-size: 9px !important;
-        margin-top: 2px !important;
+        margin-top: 1px !important;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
       }
 
-      /* Filtres : plus de place, grille 2x2 sans coupure pour les statuts */
+      /* Filtres : compacts sur 2 rangées fines */
       .filters-panel {
-        padding: 10px !important;
-        border-radius: 18px !important;
+        padding: 8px !important;
+        border-radius: 14px !important;
+      }
+      .filters-panel > * + * {
+        margin-top: 6px !important;
       }
       .filters-panel #categoryTabs button {
-        min-height: 36px;
+        min-height: 32px;
+        padding-top: 4px !important;
+        padding-bottom: 4px !important;
       }
       .filters-panel #statusPills {
         display: none !important;
@@ -340,7 +351,7 @@
       .filters-panel .filters-bottom-row {
         flex-direction: row;
         align-items: center !important;
-        padding-top: 8px !important;
+        padding-top: 6px !important;
       }
       .filters-panel .filters-bottom-row > div:last-child {
         margin-left: 0 !important;
@@ -350,7 +361,8 @@
         flex: 1 1 0%;
         min-width: 0;
         width: 0;
-        min-height: 38px;
+        min-height: 36px;
+        height: 36px;
       }
 
       /* Cartes de jeux : grille 2 colonnes optimisée pour le pouce */
@@ -475,18 +487,38 @@
 
       /* Notifications ancrées en haut sur mobile pour ne jamais masquer modales, candidats ni clavier */
       #toastContainer {
-        left: 12px !important;
-        right: 12px !important;
+        left: 10px !important;
+        right: 10px !important;
         width: auto !important;
         max-width: none !important;
-        top: calc(12px + env(safe-area-inset-top)) !important;
+        top: calc(8px + env(safe-area-inset-top)) !important;
         bottom: auto !important;
         z-index: 60 !important;
       }
+      html.android-apk #toastContainer {
+        top: 8px !important;
+      }
 
-      /* Barre de navigation inférieure */
+      /* Barre de navigation inférieure compacte et collée en bas */
       nav.bottom-nav {
-        padding-bottom: calc(8px + env(safe-area-inset-bottom)) !important;
+        padding-top: 4px !important;
+        padding-bottom: calc(4px + env(safe-area-inset-bottom)) !important;
+      }
+      html.android-apk nav.bottom-nav {
+        padding-bottom: 4px !important;
+      }
+      html.android-apk #gameModal .modal-sticky-footer,
+      html.android-apk #batchActionBar {
+        padding-bottom: 10px !important;
+      }
+      html.android-apk #detailModal > div,
+      html.android-apk #settingsModal > div,
+      html.android-apk #randomizerModal > div,
+      html.android-apk #analyticsModal > div,
+      html.android-apk #categoriesModal > div,
+      html.android-apk #filtersModal > div,
+      html.android-apk #updateModal > div {
+        padding-bottom: 8px !important;
       }
     }
 
@@ -511,7 +543,7 @@
 
   <!-- TOP NAVIGATION BAR -->
   <header id="appHeader" class="app-header sticky top-0 z-30 glass-panel border-b border-white/10">
-    <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2 sm:py-0 sm:h-20 flex flex-wrap sm:flex-nowrap items-center justify-between gap-x-2 gap-y-2 sm:gap-4">
+    <div class="max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8 py-1.5 sm:py-0 sm:h-20 flex flex-wrap sm:flex-nowrap items-center justify-between gap-x-2 gap-y-1.5 sm:gap-4">
       <div class="flex items-center gap-2 sm:gap-3.5 order-1 sm:order-none min-w-0 flex-1 sm:flex-none">
         <div class="w-8 h-8 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl bg-gradient-to-br from-violet-600 via-indigo-600 to-cyan-500 flex items-center justify-center shadow-lg shadow-violet-500/30 ring-1 ring-white/20 shrink-0">
           <i data-lucide="gamepad-2" class="w-4 h-4 sm:w-6 sm:h-6 text-white shrink-0"></i>
@@ -522,7 +554,7 @@
               GameCheck
             </h1>
             <span id="appVersionBadge" class="inline-flex items-center px-1.5 sm:px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-bold bg-violet-500/20 text-violet-300 border border-violet-500/35 shrink-0">
-              v5.0
+              v5.1
             </span>
           </div>
           <p class="text-xs text-slate-400 hidden lg:block">Collection & Avancement Gaming synchronisé avec Google Sheets</p>
@@ -532,13 +564,13 @@
       <!-- Barre de recherche centrale (pleine largeur sur smartphone, repliable au scroll) -->
       <div id="headerSearchWrap" class="order-3 w-full sm:order-none sm:w-auto sm:flex-1 sm:max-w-md sm:mx-2">
         <div class="relative">
-          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
           <input
             id="searchInput"
             type="text"
             oninput="handleSearch(this.value)"
             placeholder="Rechercher un jeu, console, note..."
-            class="w-full pl-10 pr-9 py-2 sm:py-2.5 rounded-xl bg-slate-900/80 border border-white/10 text-[15px] sm:text-sm text-white placeholder-slate-400 focus:outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-500/25 transition"
+            class="w-full pl-9 pr-9 py-1.5 sm:py-2.5 rounded-xl bg-slate-900/80 border border-white/10 text-[14px] sm:text-sm text-white placeholder-slate-400 focus:outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-500/25 transition"
           />
           <button
             id="clearSearchBtn"
@@ -579,7 +611,7 @@
           id="randomizerBtn"
           onclick="openRandomizerModal()"
           aria-label="Roulette : choisir un jeu au hasard"
-          class="inline-flex items-center justify-center gap-1.5 min-w-[40px] h-10 sm:h-auto px-2 sm:px-3 py-1.5 sm:py-2.5 rounded-xl text-xs font-semibold bg-amber-500/15 hover:bg-amber-500/25 text-amber-200 border border-amber-500/30 active:scale-95 transition shrink-0"
+          class="inline-flex items-center justify-center gap-1.5 min-w-[36px] sm:min-w-[40px] h-9 sm:h-auto px-2 sm:px-3 py-1.5 sm:py-2.5 rounded-xl text-xs font-semibold bg-amber-500/15 hover:bg-amber-500/25 text-amber-200 border border-amber-500/30 active:scale-95 transition shrink-0"
           title="Roulette : Quel jeu lancer ? (Raccourci : R)"
         >
           <i data-lucide="dices" class="w-4 h-4 text-amber-400 shrink-0"></i>
@@ -590,7 +622,7 @@
           id="analyticsBtn"
           onclick="openAnalyticsModal()"
           aria-label="Statistiques et progression"
-          class="inline-flex items-center justify-center gap-1.5 min-w-[40px] h-10 sm:h-auto px-2 sm:px-3 py-1.5 sm:py-2.5 rounded-xl text-xs font-semibold bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-200 border border-emerald-500/30 active:scale-95 transition shrink-0"
+          class="inline-flex items-center justify-center gap-1.5 min-w-[36px] sm:min-w-[40px] h-9 sm:h-auto px-2 sm:px-3 py-1.5 sm:py-2.5 rounded-xl text-xs font-semibold bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-200 border border-emerald-500/30 active:scale-95 transition shrink-0"
           title="Statistiques & Progression détaillée"
         >
           <i data-lucide="bar-chart-3" class="w-4 h-4 text-emerald-400 shrink-0"></i>
@@ -601,7 +633,7 @@
           id="settingsSyncBtn"
           onclick="openSettingsModal()"
           aria-label="Paramètres et synchronisation Google Sheets"
-          class="inline-flex items-center justify-center gap-1.5 sm:gap-2 min-w-[44px] h-10 sm:h-auto px-2 sm:px-3 py-1.5 sm:py-2.5 rounded-xl text-xs font-semibold bg-slate-900/90 hover:bg-slate-800 text-slate-200 border border-white/10 active:scale-95 transition shrink-0"
+          class="inline-flex items-center justify-center gap-1.5 sm:gap-2 min-w-[42px] sm:min-w-[44px] h-9 sm:h-auto px-2 sm:px-3 py-1.5 sm:py-2.5 rounded-xl text-xs font-semibold bg-slate-900/90 hover:bg-slate-800 text-slate-200 border border-white/10 active:scale-95 transition shrink-0"
           title="Paramètres & Synchronisation Google Sheet"
         >
           <span id="syncStatusDot" class="w-2 h-2 rounded-full bg-slate-400 shrink-0"></span>
@@ -709,7 +741,7 @@
             id="mobileViewToggle"
             onclick="setViewMode(state.viewMode === 'grid' ? 'list' : 'grid')"
             aria-label="Basculer l'affichage grille ou liste"
-            class="sm:hidden inline-flex items-center justify-center gap-1.5 h-[40px] px-2.5 rounded-xl text-xs font-semibold bg-slate-900/90 text-slate-200 border border-white/10 active:scale-95 transition shrink-0"
+            class="sm:hidden inline-flex items-center justify-center gap-1.5 h-[36px] px-2.5 rounded-xl text-xs font-semibold bg-slate-900/90 text-slate-200 border border-white/10 active:scale-95 transition shrink-0"
             title="Changer l'affichage"
           >
             <i data-lucide="list" class="w-4 h-4 text-emerald-400 shrink-0"></i>
@@ -719,7 +751,7 @@
             id="sortSelect"
             aria-label="Trier les jeux"
             onchange="handleSortChange(this.value)"
-            class="min-w-0 w-0 flex-1 sm:w-auto sm:flex-none h-[40px] sm:h-auto bg-slate-900/90 border border-white/10 rounded-xl px-2.5 sm:px-3 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-violet-500"
+            class="min-w-0 w-0 flex-1 sm:w-auto sm:flex-none h-[36px] sm:h-auto bg-slate-900/90 border border-white/10 rounded-xl px-2.5 sm:px-3 py-1 text-xs text-slate-200 focus:outline-none focus:border-violet-500"
           >
             <option value="recent">Tri : Récent</option>
             <option value="alpha">Tri : A → Z</option>
@@ -732,7 +764,7 @@
             id="openFiltersBtn"
             onclick="openFiltersModal()"
             aria-label="Filtres avancés"
-            class="relative inline-flex items-center justify-center gap-1.5 min-w-[40px] h-[40px] sm:h-auto px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-900/90 hover:bg-slate-800 text-slate-300 border border-white/10 active:scale-95 transition shrink-0"
+            class="relative inline-flex items-center justify-center gap-1.5 min-w-[36px] h-[36px] sm:h-auto px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-900/90 hover:bg-slate-800 text-slate-300 border border-white/10 active:scale-95 transition shrink-0"
             title="Filtres avancés (plateforme, décennie, note, fiches incomplètes)"
           >
             <i data-lucide="sliders-horizontal" class="w-4 h-4 text-cyan-400 shrink-0"></i>
@@ -744,7 +776,7 @@
             id="batchModeToggle"
             onclick="toggleBatchMode()"
             aria-label="Activer la sélection multiple"
-            class="inline-flex items-center justify-center gap-1.5 min-w-[40px] h-[40px] sm:h-auto px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-900/90 hover:bg-slate-800 text-slate-300 border border-white/10 active:scale-95 transition shrink-0"
+            class="inline-flex items-center justify-center gap-1.5 min-w-[36px] h-[36px] sm:h-auto px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-900/90 hover:bg-slate-800 text-slate-300 border border-white/10 active:scale-95 transition shrink-0"
             title="Sélection multiple (actions par lot)"
           >
             <i data-lucide="list-checks" class="w-4 h-4 text-violet-400 shrink-0"></i>
@@ -903,35 +935,35 @@
 
   </main>
 
-  <!-- BARRE DE NAVIGATION MOBILE FIXE EN BAS (zone du pouce, avec compteurs intégrés) -->
-  <nav id="mobileBottomNav" class="bottom-nav sm:hidden fixed bottom-0 inset-x-0 z-30 glass-panel border-t border-white/10 px-2 pt-2 pb-2 grid grid-cols-5 items-end">
-    <button onclick="setStatusFilter('ALL')" data-nav-status="ALL" aria-label="Afficher tous les jeux" class="nav-item relative flex flex-col items-center justify-center gap-0.5 h-14 mx-0.5 rounded-2xl text-[10px] text-slate-400 active:scale-95 transition">
-      <span id="navCountAll" class="absolute top-1 right-1 px-1 rounded-full text-[9px] font-bold bg-white/15 text-slate-200 leading-tight">0</span>
-      <i data-lucide="layers" class="w-5 h-5 text-violet-400 shrink-0"></i>
+  <!-- BARRE DE NAVIGATION MOBILE FIXE EN BAS (compacte, opaque, collée au bord inférieur) -->
+  <nav id="mobileBottomNav" class="bottom-nav sm:hidden fixed bottom-0 inset-x-0 z-30 modal-sticky-footer border-t border-white/10 px-1.5 pt-1 pb-1 grid grid-cols-5 items-center shadow-2xl">
+    <button onclick="setStatusFilter('ALL')" data-nav-status="ALL" aria-label="Afficher tous les jeux" class="nav-item relative flex flex-col items-center justify-center gap-0.5 h-12 mx-0.5 rounded-xl text-[10px] text-slate-400 active:scale-95 transition">
+      <span id="navCountAll" class="absolute top-0.5 right-1 px-1 rounded-full text-[9px] font-bold bg-white/15 text-slate-200 leading-tight">0</span>
+      <i data-lucide="layers" class="w-[18px] h-[18px] text-violet-400 shrink-0"></i>
       <span class="whitespace-nowrap">Tous</span>
     </button>
-    <button onclick="setStatusFilter('À faire')" data-nav-status="À faire" aria-label="Afficher les jeux à faire" class="nav-item relative flex flex-col items-center justify-center gap-0.5 h-14 mx-0.5 rounded-2xl text-[10px] text-slate-400 active:scale-95 transition">
-      <span id="navCountTodo" class="absolute top-1 right-1 px-1 rounded-full text-[9px] font-bold bg-amber-500/20 text-amber-300 leading-tight">0</span>
-      <i data-lucide="bookmark" class="w-5 h-5 text-amber-400 shrink-0"></i>
+    <button onclick="setStatusFilter('À faire')" data-nav-status="À faire" aria-label="Afficher les jeux à faire" class="nav-item relative flex flex-col items-center justify-center gap-0.5 h-12 mx-0.5 rounded-xl text-[10px] text-slate-400 active:scale-95 transition">
+      <span id="navCountTodo" class="absolute top-0.5 right-1 px-1 rounded-full text-[9px] font-bold bg-amber-500/20 text-amber-300 leading-tight">0</span>
+      <i data-lucide="bookmark" class="w-[18px] h-[18px] text-amber-400 shrink-0"></i>
       <span class="whitespace-nowrap">À faire</span>
     </button>
     <div class="flex items-center justify-center">
       <button
         onclick="openGameModal()"
         aria-label="Ajouter un jeu"
-        class="w-14 h-14 -mt-7 rounded-2xl bg-gradient-to-tr from-violet-600 to-cyan-500 text-white flex items-center justify-center shadow-xl shadow-violet-600/50 border border-white/25 active:scale-90 transition"
+        class="w-12 h-12 -mt-2 rounded-2xl bg-gradient-to-tr from-violet-600 to-cyan-500 text-white flex items-center justify-center shadow-lg shadow-violet-600/45 border border-white/25 active:scale-90 transition"
       >
-        <i data-lucide="plus" class="w-7 h-7 shrink-0"></i>
+        <i data-lucide="plus" class="w-6 h-6 shrink-0"></i>
       </button>
     </div>
-    <button onclick="setStatusFilter('En cours')" data-nav-status="En cours" aria-label="Afficher les jeux en cours" class="nav-item relative flex flex-col items-center justify-center gap-0.5 h-14 mx-0.5 rounded-2xl text-[10px] text-slate-400 active:scale-95 transition">
-      <span id="navCountPlaying" class="absolute top-1 right-1 px-1 rounded-full text-[9px] font-bold bg-cyan-500/20 text-cyan-300 leading-tight">0</span>
-      <i data-lucide="flame" class="w-5 h-5 text-cyan-400 shrink-0"></i>
+    <button onclick="setStatusFilter('En cours')" data-nav-status="En cours" aria-label="Afficher les jeux en cours" class="nav-item relative flex flex-col items-center justify-center gap-0.5 h-12 mx-0.5 rounded-xl text-[10px] text-slate-400 active:scale-95 transition">
+      <span id="navCountPlaying" class="absolute top-0.5 right-1 px-1 rounded-full text-[9px] font-bold bg-cyan-500/20 text-cyan-300 leading-tight">0</span>
+      <i data-lucide="flame" class="w-[18px] h-[18px] text-cyan-400 shrink-0"></i>
       <span class="whitespace-nowrap">En cours</span>
     </button>
-    <button onclick="setStatusFilter('Terminé')" data-nav-status="Terminé" aria-label="Afficher les jeux terminés" class="nav-item relative flex flex-col items-center justify-center gap-0.5 h-14 mx-0.5 rounded-2xl text-[10px] text-slate-400 active:scale-95 transition">
-      <span id="navCountDone" class="absolute top-1 right-1 px-1 rounded-full text-[9px] font-bold bg-emerald-500/20 text-emerald-300 leading-tight">0</span>
-      <i data-lucide="trophy" class="w-5 h-5 text-emerald-400 shrink-0"></i>
+    <button onclick="setStatusFilter('Terminé')" data-nav-status="Terminé" aria-label="Afficher les jeux terminés" class="nav-item relative flex flex-col items-center justify-center gap-0.5 h-12 mx-0.5 rounded-xl text-[10px] text-slate-400 active:scale-95 transition">
+      <span id="navCountDone" class="absolute top-0.5 right-1 px-1 rounded-full text-[9px] font-bold bg-emerald-500/20 text-emerald-300 leading-tight">0</span>
+      <i data-lucide="trophy" class="w-[18px] h-[18px] text-emerald-400 shrink-0"></i>
       <span class="whitespace-nowrap">Terminés</span>
     </button>
   </nav>
@@ -1373,7 +1405,7 @@
           <div id="otaSettingsSection" class="hidden pt-3 border-t border-white/10 space-y-2">
             <div class="flex items-center justify-between gap-2">
               <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Mise à jour (OTA)</p>
-              <span id="otaVersionBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-violet-500/20 text-violet-300 border border-violet-500/30">v5.0</span>
+              <span id="otaVersionBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-violet-500/20 text-violet-300 border border-violet-500/30">v5.1</span>
             </div>
             <button
               type="button"
@@ -1637,7 +1669,7 @@
 
   <!-- LOGIQUE JAVASCRIPT FRONTEND -->
   <script>
-    const APP_VERSION = '5.0';
+    const APP_VERSION = '5.1';
 
     const state = {
       games: [],
@@ -1689,6 +1721,9 @@
     }
 
     document.addEventListener('DOMContentLoaded', function() {
+      if (isAndroidApk()) {
+        document.documentElement.classList.add('android-apk');
+      }
       initTheme();
       safeCreateIcons();
       populateCategorySelect();
